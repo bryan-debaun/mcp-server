@@ -63,3 +63,6 @@ backups/
 # Generated MCP client (issue #205): regenerated from openapi/openapi.json by build:spec
 packages/mcp-client/src/api-client.ts
 packages/mcp-client/dist/
+
+# BDD HTML report (pnpm run test:bdd:report)
+reports/
