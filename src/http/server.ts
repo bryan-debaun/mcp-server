@@ -14,6 +14,7 @@ import { dbContextMiddleware } from './middleware/db-context.js'
 import { registerPlaybackRoute } from './playback-route.js'
 import { registerProtectedResourceMetadata } from './protected-resource-metadata.js'
 import { registerSwaggerRoute } from './swagger-route.js'
+import { applyTrustProxy } from './trust-proxy.js'
 import { RegisterRoutes } from './tsoa-routes.js'
 
 export async function createHttpApp(): Promise<express.Application> {
@@ -21,6 +22,7 @@ export async function createHttpApp(): Promise<express.Application> {
     // before the app is returned.
     await initPrisma()
     const app = express()
+    applyTrustProxy(app)
     app.use(cors())
     app.use(express.json())
     // Opens the per-request DB identity scope. Must precede every auth gate —
@@ -145,6 +147,7 @@ export async function createHttpApp(): Promise<express.Application> {
 // New helper: create a minimal app that can listen early and expose liveness/readiness
 export function createBasicApp(): express.Application {
     const app = express()
+    applyTrustProxy(app)
     app.use(cors())
     app.use(express.json())
     // Opens the per-request DB identity scope. Must precede every auth gate —

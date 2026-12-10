@@ -92,6 +92,19 @@ const envSchema = z.object({
     ADMIN_DEBUG_ENABLED: boolFlag,
     ADMIN_IP_ALLOWLIST: csvArray,
     INTERNAL_ADMIN_KEY: z.string().optional(),
+    // How many reverse proxies sit in front of the server (Express `trust proxy`).
+    // Defaults to 1 in production (Render's proxy) and 0 elsewhere. Overstating it
+    // lets a client choose its own req.ip via X-Forwarded-For (#216).
+    TRUST_PROXY_HOPS: z
+        .string()
+        .optional()
+        .transform((val) =>
+            val === undefined || val === '' ? undefined : Number(val),
+        )
+        .refine(
+            (val) => val === undefined || (Number.isInteger(val) && val >= 0),
+            { message: 'TRUST_PROXY_HOPS must be a non-negative integer' },
+        ),
 
     // ── Database ──────────────────────────────────────────────────────────
     DATABASE_URL: z.string().url().optional(),
@@ -318,6 +331,8 @@ export const config = {
         adminDebugEnabled: env.ADMIN_DEBUG_ENABLED,
         adminIpAllowlist: env.ADMIN_IP_ALLOWLIST,
         internalAdminKey: env.INTERNAL_ADMIN_KEY,
+        trustProxyHops:
+            env.TRUST_PROXY_HOPS ?? (env.NODE_ENV === 'production' ? 1 : 0),
     },
 
     database: {

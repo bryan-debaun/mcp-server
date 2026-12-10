@@ -21,10 +21,9 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
     if (user && user.service) {
         const internalKey = config.security.internalAdminKey
         const allowlist = config.security.adminIpAllowlist
-        const clientIp = ((req.headers['x-forwarded-for'] || req.ip) as string)
-            .toString()
-            .split(',')[0]
-            .trim()
+        // req.ip only: the raw X-Forwarded-For header is client-controlled.
+        // Express derives req.ip from it only as far as `trust proxy` allows (#216).
+        const clientIp = req.ip ?? ''
 
         const headerOk = internalKey
             ? req.headers['x-internal-key'] === internalKey
