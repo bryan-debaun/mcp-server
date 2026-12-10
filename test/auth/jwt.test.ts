@@ -5,6 +5,7 @@ import {
     afterAll,
     afterEach,
     beforeAll,
+    beforeEach,
     describe,
     expect,
     it,
@@ -17,6 +18,7 @@ import {
 } from '../../src/auth/jwt'
 import { requireAdmin } from '../../src/auth/requireAdmin'
 import { config } from '../../src/config.js'
+import { applyTrustProxy } from '../../src/http/trust-proxy.js'
 
 let publicJwk: any
 let privateKey: CryptoKey
@@ -259,6 +261,70 @@ describe('JWT middleware', () => {
         expect(res2.status).toBe(200)
         expect(p.prisma.auditLog.create).toHaveBeenCalled()
         expect(incSpy).toHaveBeenCalled()
+    })
+
+    // --- Issue #216: the IP allowlist must not trust client-written headers ---
+
+    describe('service-role IP allowlist vs X-Forwarded-For (#216)', () => {
+        const serviceKey = 'super-secret-service-key'
+        const allowlisted = '203.0.113.7'
+        let origHops: number
+
+        beforeEach(async () => {
+            origHops = config.security.trustProxyHops
+            config.auth.serviceRoleKey = serviceKey
+            config.security.internalAdminKey = 'my-internal-key'
+            config.security.adminIpAllowlist = [allowlisted]
+            const p = (await import('../../src/db/index.js')) as any
+            p.prisma.auditLog = { create: vi.fn().mockResolvedValue({ id: 1 }) }
+            const m = (await import('../../src/http/metrics-route.js')) as any
+            vi.spyOn(m.serviceRoleBypassTotal, 'inc').mockImplementation(
+                () => {},
+            )
+        })
+
+        afterEach(() => {
+            config.security.trustProxyHops = origHops
+            config.security.adminIpAllowlist = origAdminIpAllowlist
+            config.security.internalAdminKey = origInternalAdminKey
+        })
+
+        const appWithHops = async (hops: number) => {
+            config.security.trustProxyHops = hops
+            const app = express()
+            applyTrustProxy(app)
+            app.get('/admin', jwtMiddleware, requireAdmin, (_req, res) =>
+                res.json({ ok: true }),
+            )
+            return app
+        }
+
+        const asService = (app: express.Application, forwardedFor: string) =>
+            request(app)
+                .get('/admin')
+                .set('Authorization', `Bearer ${serviceKey}`)
+                .set('x-internal-key', 'my-internal-key')
+                .set('X-Forwarded-For', forwardedFor)
+
+        it('refuses a spoofed X-Forwarded-For when no proxy is trusted', async () => {
+            const res = await asService(await appWithHops(0), allowlisted)
+            expect(res.status).toBe(403)
+        })
+
+        it('accepts the address the trusted proxy appended', async () => {
+            const res = await asService(await appWithHops(1), allowlisted)
+            expect(res.status).toBe(200)
+        })
+
+        it('ignores an allowlisted address the client put ahead of the proxy entry', async () => {
+            // Client sent "X-Forwarded-For: 203.0.113.7"; the proxy appended the
+            // real peer. Only the proxy-appended (right-most) entry is trusted.
+            const res = await asService(
+                await appWithHops(1),
+                `${allowlisted}, 198.51.100.9`,
+            )
+            expect(res.status).toBe(403)
+        })
     })
 
     // --- Issues #90 / #151: JWT admin auth resolution -----------------------
