@@ -6,7 +6,7 @@
     "main": "dist/index.js",
     "scripts": {
         "build": "prisma generate && pnpm run build:spec && tsc && pnpm run build:seed",
-        "build:spec": "tsoa spec-and-routes && tsx scripts/fix-tsoa-imports.ts && pnpm run client:generate",
+        "build:spec": "tsoa spec-and-routes && tsx scripts/fix-tsoa-imports.ts && tsx scripts/merge-zod-openapi.ts && pnpm run client:generate",
         "client:generate": "swagger-typescript-api generate -p openapi/openapi.json -o packages/mcp-client/src -n api-client.ts --axios --silent",
         "client:build": "tsc -p packages/mcp-client/tsconfig.json",
         "build:seed": "tsc prisma/seed.ts --ignoreConfig --outDir dist --module NodeNext --target ES2022 --moduleResolution NodeNext --esModuleInterop --allowSyntheticDefaultImports --resolveJsonModule --skipLibCheck",
@@ -54,6 +54,7 @@
         "pnpm": ">=11.0.0"
     },
     "dependencies": {
+        "@asteasolutions/zod-to-openapi": "9.1.0",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "@octokit/graphql": "^9.0.6",
         "@octokit/rest": "^22.0.1",

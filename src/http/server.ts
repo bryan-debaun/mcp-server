@@ -13,6 +13,7 @@ import { auditAdminCatalogMutations } from './middleware/audit.js'
 import { dbContextMiddleware } from './middleware/db-context.js'
 import { registerPlaybackRoute } from './playback-route.js'
 import { registerProtectedResourceMetadata } from './protected-resource-metadata.js'
+import { registerRoutes } from './routes/index.js'
 import { registerSwaggerRoute } from './swagger-route.js'
 import { applyTrustProxy } from './trust-proxy.js'
 import { RegisterRoutes } from './tsoa-routes.js'
@@ -78,6 +79,8 @@ export async function createHttpApp(): Promise<express.Application> {
     app.use(auditAdminCatalogMutations)
     // Register tsoa-generated routes
     RegisterRoutes(app)
+    // Zod-first routes (ADR 0010) sit right beside them, behind the same middleware
+    registerRoutes(app)
 
     // Register Swagger UI documentation
     registerSwaggerRoute(app)
@@ -222,6 +225,8 @@ export async function registerDbDependentRoutes(app: any) {
 
     // Register tsoa-generated routes
     RegisterRoutes(app)
+    // Zod-first routes (ADR 0010) sit right beside them, behind the same middleware
+    registerRoutes(app)
 
     // Register Swagger UI documentation
     registerSwaggerRoute(app)

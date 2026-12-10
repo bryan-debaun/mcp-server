@@ -16,7 +16,7 @@ vi.mock('../../src/tools/local.js', () => ({
 
 import { startHttpServer } from '../../src/http/server.js'
 
-describe('tsoa books controller', () => {
+describe('books routes (Zod-first) and authors (TSOA)', () => {
     let server: Server
     let baseUrl: string
 
@@ -36,7 +36,7 @@ describe('tsoa books controller', () => {
         await new Promise<void>((resolve) => server.close(() => resolve()))
     })
 
-    it('should return books via tsoa controller GET /api/books', async () => {
+    it('should return books GET /api/books', async () => {
         const response = await fetch(`${baseUrl}/api/books`, {
             headers: authHeaders,
         })
@@ -72,7 +72,7 @@ describe('tsoa books controller', () => {
     })
 
     it('should reject an invalid status query parameter for GET /api/books', async () => {
-        // TSOA validates against the ItemStatus enum (NOT_STARTED|IN_PROGRESS|COMPLETED).
+        // The route validates the query against the ItemStatus enum (NOT_STARTED|IN_PROGRESS|COMPLETED).
         const response = await fetch(
             `${baseUrl}/api/books?status=Not%20started`,
             { headers: authHeaders },
@@ -122,7 +122,7 @@ describe('tsoa books controller', () => {
         expect(response.status).toBe(404)
     })
 
-    it('should return authors via tsoa controller GET /api/authors', async () => {
+    it('should return authors GET /api/authors', async () => {
         const response = await fetch(`${baseUrl}/api/authors`, {
             headers: authHeaders,
         })

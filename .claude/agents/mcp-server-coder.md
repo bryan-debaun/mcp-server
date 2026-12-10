@@ -11,7 +11,7 @@ You implement features, fixes, and refactors for this repository. Follow the pro
 
 ## Repository
 
-`bryan-debaun/mcp-server` — Personal MCP (Model Context Protocol) server for VS Code Copilot. Exposes tools for GitHub Issues/Projects, a book/movie/game catalog, Spotify playback, and more. Deployed on Render (HTTP mode); also runs as a stdio extension host locally. The same tool logic is exposed both as MCP tools (`src/tools/**`) and as a REST API (TSOA controllers delegating via `callTool`).
+`bryan-debaun/mcp-server` — Personal MCP (Model Context Protocol) server for VS Code Copilot. Exposes tools for GitHub Issues/Projects, a book/movie/game catalog, Spotify playback, and more. Deployed on Render (HTTP mode); also runs as a stdio extension host locally. The same tool logic is exposed both as MCP tools (`src/tools/**`) and as a REST API (routes delegating via `callTool`; new routes use the Zod route helper, remaining TSOA controllers are being migrated per ADR 0010).
 
 **Project board:** BAD MCP — https://github.com/users/bryan-debaun/projects/5
 
@@ -20,7 +20,7 @@ You implement features, fixes, and refactors for this repository. Follow the pro
 | Layer | Technology |
 |-------|-----------|
 | Language | TypeScript (ESM, strict, Node ≥20) |
-| HTTP server | Express 4 + TSOA (OpenAPI controllers) |
+| HTTP server | Express 4 + Zod-first routes (`src/http/zod-route.ts`); TSOA controllers until migrated |
 | Database | Prisma 7 + PostgreSQL (Supabase), via `@prisma/adapter-pg` |
 | Auth | Supabase JWT (JWKS), MCP API key, magic-link, session JWT |
 | Validation | Zod (tool inputs; env config via `src/config.ts`) |
@@ -47,7 +47,9 @@ src/
     server.ts                 ← Express app factory + startHttpServer()
     mcp-http.ts               ← HTTP Stream + SSE transport for /mcp
     middleware/mcp-auth.ts    ← MCP API key auth middleware
-    controllers/              ← TSOA controllers (thin facades over callTool)
+    zod-route.ts              ← defineRoute(): validation + security + OpenAPI registration
+    routes/                   ← Zod-first routes (thin facades over callTool)
+    controllers/              ← legacy TSOA controllers (being migrated, ADR 0010)
     authentication.ts         ← TSOA expressAuthentication (Supabase JWT)
   auth/                       ← jwt.ts, magic-link.ts, session.ts, requireAdmin.ts
   adapters/spotify/           ← Spotify OAuth + polling adapter
@@ -99,12 +101,12 @@ pnpm run typecheck; pnpm run test
 
 ### MCP Tools & the dual surface
 - Tool names are kebab-case. Each tool = its own file exporting `registerXxxTool(server)`; aggregate in the category `index.ts`; register the category in `src/tools/index.ts`.
-- Business logic lives **once** in `src/tools/**`. To expose it over REST, add a TSOA controller method that delegates via `callTool(...)` — do **not** duplicate logic in the controller.
+- Business logic lives **once** in `src/tools/**`. To expose it over REST, add a route with `defineRoute` (`src/http/routes/`) that delegates via `callTool(...)` — do **not** duplicate logic in the controller.
 - Add new tools to the README tool table.
 
-### Express / HTTP / TSOA
-- Routes needing OpenAPI docs go through TSOA controllers (`src/http/controllers/`); plain Express for internal/MCP-only routes.
-- **After editing a controller's routes/params/DTOs, run `pnpm run build:spec`** to regenerate `src/http/tsoa-routes.ts` (gitignored) + `openapi/openapi.json` (**committed**: CI fails if it differs from what the controllers generate). The post-step adds `.js` import extensions.
+### Express / HTTP / OpenAPI
+- Routes needing OpenAPI docs are declared with the Zod route helper (`defineRoute`, files in `src/http/routes/`), **not** new TSOA controllers; migrate a TSOA controller when you touch it (ADR 0010). Plain Express for internal/MCP-only routes.
+- **After editing a Zod route or a controller's routes/params/DTOs, run `pnpm run build:spec`** to regenerate `src/http/tsoa-routes.ts` (gitignored) + `openapi/openapi.json` (**committed**: CI fails if it differs from what the controllers generate). The post-step adds `.js` import extensions.
 - All API error handlers must return JSON — never HTML.
 - Auth-sensitive routes must be exercised with and without `MCP_API_KEY` set.
 

@@ -11,8 +11,8 @@ ESM project (`"type": "module"`), Node 24 (active LTS; 20+ supported), TypeScrip
 ## Commands
 
 ```powershell
-pnpm run build          # FULL build: prisma generate → tsoa spec+routes → fix imports → tsc → seed
-pnpm run build:spec     # Regenerate tsoa routes + openapi/openapi.json ONLY (run after editing controllers)
+pnpm run build          # FULL build: prisma generate → tsoa spec+routes → fix imports → merge Zod routes → tsc → seed
+pnpm run build:spec     # Regenerate tsoa routes + openapi/openapi.json ONLY (run after editing controllers or Zod routes)
 pnpm run dev            # tsc --watch
 pnpm start              # node dist/index.js (transport auto-selected)
 pnpm run start:http     # force HTTP transport (MCP_TRANSPORT=http)
@@ -56,15 +56,22 @@ pnpm run sql:validate             # apply-validate a migration SQL file
 Business logic lives **once** in `src/tools/**`. Each tool is its own file exporting a `registerXxxTool(server)` that calls `server.registerTool(name, config, handler)`. The handler returns an MCP `CallToolResult` (`{ content: [{ type, text }], isError? }`). Inputs are validated with **Zod** schemas (`schemas.ts` per category).
 
 - **MCP surface:** `src/tools/index.ts` → `registerTools()` registers every category onto the real `McpServer`.
-- **REST surface:** `src/tools/local.ts` registers the *same* tools onto a **fake server** that captures handlers into a `Map`, and exposes `callTool(name, args)` (parses the JSON text result, throws on `isError`). TSOA controllers in `src/http/controllers/*Controller.ts` are thin facades that call `callTool(...)`.
+- **REST surface:** `src/tools/local.ts` registers the *same* tools onto a **fake server** that captures handlers into a `Map`, and exposes `callTool(name, args)` (parses the JSON text result, throws on `isError`). REST routes are thin facades that call `callTool(...)`: new and migrated routes are declared with the Zod route helper (`src/http/routes/*.ts`, see section 2); controllers not yet migrated are TSOA classes in `src/http/controllers/*Controller.ts`.
 
-**Implication:** to add catalog functionality, write the tool under `src/tools/db/<category>/`, register it, then add a controller method that delegates via `callTool`. Don't duplicate logic in the controller.
+**Implication:** to add catalog functionality, write the tool under `src/tools/db/<category>/`, register it, then add a route that delegates via `callTool`. Don't duplicate logic in the route.
 
-### 2. TSOA code generation (REST routes + OpenAPI)
-Controllers are decorated TSOA classes. `pnpm run build:spec` runs `tsoa spec-and-routes` to generate `src/http/tsoa-routes.ts` and `openapi/openapi.json`, then `scripts/fix-tsoa-imports.ts` rewrites the generated relative imports to add `.js` extensions (TSOA emits extensionless imports, which break ESM at runtime).
+### 2. REST routes and the OpenAPI spec (Zod-first, retiring TSOA)
+[ADR 0010](docs/adr/0010-zod-first-openapi.md): Zod is the single source of truth for request and response shapes, and TSOA is being retired one controller per PR. **New routes, and any controller you migrate, use the Zod route helper, not TSOA.**
+
+- `src/http/zod-route.ts` `defineRoute({ method, path, operationId, security, params, query, body, success, errors, handler })` registers the path in the OpenAPI registry (`src/openapi/registry.ts`), authenticates through `src/http/authentication.ts`, validates `params`/`query`/`body` (numbers in the path and query are coerced; failures are `400 { error }`), runs the handler, and outside production checks the result against the success schema (a mismatch is logged, and fails the request under test).
+- Declare routes in `src/http/routes/<resource>.ts` and add them to `src/http/routes/index.ts`. Request schemas reuse the tool input schemas from `src/tools/db/<category>/schemas.ts`; response schemas live next to them (#206 will use them as the tools' `outputSchema`). Import `src/openapi/extend.ts` in a schema file before calling `.openapi()`.
+- Keep TSOA's spec conventions while migrating: `.strict()` request bodies, `additionalProperties: false` on responses, component names via `.openapi('Name', { description })`, the same `operationId`s. Numbers get `format: double` automatically in `scripts/merge-zod-openapi.ts`; use `.int()` only as a deliberate contract change. Don't `.describe()` a property that is a `$ref` (Zod wraps it in `allOf`).
+- Mount Zod routes where `RegisterRoutes(app)` is called (`src/http/server.ts`) so they sit behind the same middleware.
+
+Still on TSOA until migrated: Controllers are decorated TSOA classes. `pnpm run build:spec` runs `tsoa spec-and-routes` to generate `src/http/tsoa-routes.ts` and `openapi/openapi.json`, then `scripts/fix-tsoa-imports.ts` rewrites the generated relative imports to add `.js` extensions (TSOA emits extensionless imports, which break ESM at runtime), then `scripts/merge-zod-openapi.ts` merges the Zod routes' paths and components into the same `openapi/openapi.json` (deterministic: TSOA's content first, then Zod's in declaration order).
 
 The two outputs are treated differently:
-- **`openapi/openapi.json` is committed.** It is the REST contract `bryandebaun.dev` is built against, so a change to it must be visible in review. CI regenerates it and fails if the result differs from the committed file (issue #203): after changing a controller's routes, params, security or DTO interfaces, run `build:spec` and commit the spec with the change. The server serves it at `/docs/swagger.json`.
+- **`openapi/openapi.json` is committed.** It is the REST contract `bryandebaun.dev` is built against, so a change to it must be visible in review. CI regenerates it and fails if the result differs from the committed file (issue #203): after changing a controller's or Zod route's path, params, security or schemas, run `build:spec` and commit the spec with the change. The server serves it at `/docs/swagger.json`.
 - **`src/http/tsoa-routes.ts` is gitignored** and regenerated by the build pipeline (`pnpm run build` runs `build:spec` first). Config: [tsoa.json](tsoa.json). Auth integrates via `src/http/authentication.ts` (`expressAuthentication`), invoked by `@Security('jwt', [scopes])` / `@Security('api_key')`.
 
 **The published client (issue #205).** `build:spec` also regenerates `packages/mcp-client/src/api-client.ts` (gitignored) from the committed spec. Together with the hand-written `createMcpClient` factory (`packages/mcp-client/src/client.ts`, which owns the gateway-key/JWT header rules), it is published to npm as `@bryandebaun/mcp-client`, which is what `bryandebaun.dev` depends on. `.github/workflows/publish-mcp-client.yml` publishes on push to `main` via npm trusted publishing (no token); `scripts/next-mcp-client-version.sh` picks the version by diffing the spec against the last `mcp-client-v*` tag (breaking → major, other spec change → minor, package-only → patch). PR CI compiles the package (`pnpm run client:build`), and `test/mcp-client/` covers the factory. One-time setup and versioning details: [packages/mcp-client/README.md](packages/mcp-client/README.md).
@@ -88,7 +95,7 @@ The two outputs are treated differently:
 
 ### 7. Security layers
 - `mcpAuthMiddleware` ([src/http/middleware/mcp-auth.ts](src/http/middleware/mcp-auth.ts)): when `MCP_API_KEY` is set, the gateway key is required on DB-dependent `/api/*` routes and `/mcp`, via either `Authorization: Bearer <MCP_API_KEY>` (pure MCP clients) or the `X-Mcp-Api-Key` header (first-class second factor for callers whose `Authorization` already carries a Supabase user JWT).
-- TSOA `@Security('jwt', ['admin'])`: Supabase-issued JWT verification (`src/auth/jwt.ts`) for user/admin REST endpoints.
+- `security: [{ jwt: ['admin'] }]` on a Zod route (or TSOA `@Security('jwt', ['admin'])`): Supabase-issued JWT verification (`src/auth/jwt.ts`) for user/admin REST endpoints, both via `expressAuthentication`.
 
 ### 8. Observability
 - **Logging:** [src/logger.ts](src/logger.ts) is a pino-backed structured logger (pretty in dev, JSON in prod, silent in tests). Use `logger.{debug,info,warn,error}` — never `console.*` (enforced by eslint `no-console`, except `config.ts`/`logger.ts`). It exposes a single error choke point via `setErrorReporter`.
