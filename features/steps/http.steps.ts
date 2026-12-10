@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { type DataTable, Given, Then, When } from '@cucumber/cucumber'
 import { config } from '../../src/config.js'
 import { mutableConfig, type ServerWorld } from '../support/world.js'
@@ -53,6 +54,23 @@ When(
     'GET {word} is requested with header X-Mcp-Api-Key {string}',
     async function (this: ServerWorld, path: string, key: string) {
         await this.request('GET', path, { 'x-mcp-api-key': key })
+    },
+)
+
+// The website's admin calls: the user's JWT takes Authorization, so the
+// gateway key travels in X-Mcp-Api-Key at the same time.
+When(
+    'GET {word} is requested with bearer {string} and header X-Mcp-Api-Key {string}',
+    async function (
+        this: ServerWorld,
+        path: string,
+        token: string,
+        key: string,
+    ) {
+        await this.request('GET', path, {
+            authorization: `Bearer ${token}`,
+            'x-mcp-api-key': key,
+        })
     },
 )
 
@@ -133,6 +151,11 @@ Then(
         assert.equal(typeof this.body?.uptime_seconds, 'number')
     },
 )
+
+Then('the body is the committed OpenAPI spec', function (this: ServerWorld) {
+    const committed = JSON.parse(readFileSync('openapi/openapi.json', 'utf8'))
+    assert.deepEqual(this.body, committed)
+})
 
 Then(
     'the body reports the database as {string}',

@@ -26,6 +26,11 @@ Feature: MCP_API_KEY gates the API in exactly two header shapes
       When GET /api/books is requested with no credentials
       Then the response status is 401
 
+    Scenario: A user JWT does not stand in for the key
+      Given MCP_API_KEY is "secret-key"
+      When GET /api/books is requested with bearer "a-user-jwt" and header X-Mcp-Api-Key "wrong-key"
+      Then the response status is 401
+
   Rule: Both header shapes open the gate
 
     Scenario: The bearer form opens the MCP transport
@@ -41,6 +46,11 @@ Feature: MCP_API_KEY gates the API in exactly two header shapes
     Scenario: The second-factor header opens the catalog API
       Given MCP_API_KEY is "secret-key"
       When GET /api/books is requested with header X-Mcp-Api-Key "secret-key"
+      Then the response status is not 401
+
+    Scenario: The website's admin shape gets through: a user JWT in Authorization, the key alongside
+      Given MCP_API_KEY is "secret-key"
+      When GET /api/books is requested with bearer "a-user-jwt" and header X-Mcp-Api-Key "secret-key"
       Then the response status is not 401
 
   Rule: Without a configured key the gate is open
