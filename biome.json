@@ -1,7 +1,7 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-	"files": { "includes": ["**", "!!**/dist", "!!**/__snapshots__", "!!**/openapi"] },
+	"files": { "includes": ["**", "!!**/dist", "!!**/__snapshots__", "!!**/openapi", "!!**/packages/mcp-client/src/api-client.ts", "!!**/packages/mcp-client/dist"] },
 	"formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 4 },
 	"linter": {
 		"enabled": true,

@@ -78,6 +78,11 @@ jobs:
             git --no-pager diff -- openapi | head -200
             exit 1
           fi
+      # build:spec also regenerated packages/mcp-client/src/api-client.ts from
+      # that spec. Compile the package here so a generator or factory problem
+      # fails the PR rather than the npm publish after merge (issue #205).
+      - name: Build the MCP client package
+        run: pnpm run client:build
       # Lint + typecheck. `verify` already existed in package.json but nothing
       # ran it, so it rotted unnoticed (see .gitattributes — a missing
       # line-ending policy made it fail on every Windows checkout while passing

@@ -1,0 +1,18 @@
+{
+    // Standalone on purpose: the root tsconfig carries server-only settings
+    // (decorators, vitest/node types) that a published client must not depend on.
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "lib": ["ES2022", "DOM"],
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "declaration": true,
+        "strict": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "types": []
+    },
+    "include": ["src/**/*.ts"]
+}
