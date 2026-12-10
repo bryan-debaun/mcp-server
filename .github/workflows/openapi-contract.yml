@@ -1,0 +1,61 @@
+name: OpenAPI contract
+
+# Fails a PR that breaks the REST contract bryandebaun.dev is built against
+# (issue #204), unless the PR is labelled `breaking-change`. The committed spec
+# itself is kept honest by the drift check in ci-deploy-render.yml (#203); this
+# workflow compares it with the base branch's copy.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'openapi/**'
+      - '.github/oasdiff-levels.txt'
+      - 'scripts/check-openapi-breaking.sh'
+      - '.github/workflows/openapi-contract.yml'
+    # labeled/unlabeled so adding or removing `breaking-change` re-runs the check.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+env:
+  # Pinned and checksum-verified. Fetched from GitHub releases rather than
+  # Docker Hub, whose CDN has been unreliable from here.
+  OASDIFF_VERSION: 1.42.0
+  OASDIFF_SHA256: 38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462
+
+jobs:
+  breaking-changes:
+    name: Breaking REST contract changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install oasdiff
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/oasdiff.tgz" \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "${OASDIFF_SHA256}  $RUNNER_TEMP/oasdiff.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/oasdiff.tgz" -C "$RUNNER_TEMP" oasdiff
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Fetch the base branch's spec
+        id: base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git show "origin/${BASE_REF}:openapi/openapi.json" > "$RUNNER_TEMP/base.json" 2>/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            # True until the spec is first committed (#203); nothing to compare.
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::origin/${BASE_REF} has no openapi/openapi.json yet, so there is no contract to compare against."
+          fi
+
+      - name: Compare
+        if: steps.base.outputs.exists == 'true'
+        env:
+          ALLOW_BREAKING: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
+        run: SUMMARY_FILE="$GITHUB_STEP_SUMMARY" sh scripts/check-openapi-breaking.sh "$RUNNER_TEMP/base.json" openapi/openapi.json
