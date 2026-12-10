@@ -4,6 +4,15 @@ import { prisma } from '../db/index.js'
 import { serviceRoleBypassTotal } from '../http/metrics-route.js'
 import { logger } from '../logger.js'
 
+/**
+ * Compare IPs in one form. Node reports an IPv4 client as either `127.0.0.1`
+ * or the IPv4-mapped IPv6 `::ffff:127.0.0.1`, depending on how the listening
+ * socket was bound, so an allowlist written in one form must match the other.
+ */
+export function normalizeIp(ip: string): string {
+    return ip.trim().replace(/^::ffff:(?=\d{1,3}(?:\.\d{1,3}){3}$)/i, '')
+}
+
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
     const user = (req as any).user
 
@@ -20,7 +29,10 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
         const headerOk = internalKey
             ? req.headers['x-internal-key'] === internalKey
             : false
-        const ipOk = allowlist.length > 0 ? allowlist.includes(clientIp) : false
+        const ipOk =
+            allowlist.length > 0
+                ? allowlist.map(normalizeIp).includes(normalizeIp(clientIp))
+                : false
 
         if (!(headerOk && ipOk)) {
             logger.warn(
