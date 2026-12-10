@@ -44,4 +44,4 @@ The tag folders are regenerated from the OpenAPI spec — which is itself genera
 pnpm run bruno:sync
 ```
 
-This runs `build:spec` (regenerating `build/swagger.json`) then `scripts/sync-bruno.ts`, which uses Bruno's own `bru import openapi` and replaces only the generated folders — the hand-authored `environments/` and `Ops/` folders are preserved. Run it after adding/changing a controller route and commit the result. A test (`test/tools/bruno-collection.test.ts`) guards that the committed collection hasn't drifted from the spec.
+This runs `build:spec` (regenerating `openapi/openapi.json`) then `scripts/sync-bruno.ts`, which uses Bruno's own `bru import openapi` and replaces only the generated folders — the hand-authored `environments/` and `Ops/` folders are preserved. Run it after adding/changing a controller route and commit the result. A test (`test/tools/bruno-collection.test.ts`) guards that the committed collection hasn't drifted from the spec.

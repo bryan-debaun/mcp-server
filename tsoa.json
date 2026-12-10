@@ -5,7 +5,8 @@
         "src/http/controllers/**/*Controller.ts"
     ],
     "spec": {
-        "outputDirectory": "build",
+        "outputDirectory": "openapi",
+        "specFileBaseName": "openapi",
         "specVersion": 3,
         "name": "MCP Server API",
         "version": "0.1.0",

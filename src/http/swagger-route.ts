@@ -11,7 +11,7 @@ const __dirname = dirname(__filename)
 export function registerSwaggerRoute(app: Application) {
     try {
         // Load the generated OpenAPI spec
-        const swaggerPath = join(__dirname, '../../build/swagger.json')
+        const swaggerPath = join(__dirname, '../../openapi/openapi.json')
         const swaggerDocument = JSON.parse(readFileSync(swaggerPath, 'utf8'))
 
         // Serve the raw spec at /docs/swagger.json BEFORE Swagger UI
