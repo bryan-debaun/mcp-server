@@ -1,0 +1,33 @@
+{
+    "name": "@bryandebaun/mcp-client",
+    "version": "0.0.0-development",
+    "description": "Typed client for the bad-mcp REST API, generated from its committed OpenAPI spec.",
+    "license": "MIT",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": ["dist"],
+    "sideEffects": false,
+    "dependencies": {
+        "axios": "^1.19.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/bryan-debaun/mcp-server.git",
+        "directory": "packages/mcp-client"
+    },
+    "homepage": "https://github.com/bryan-debaun/mcp-server/tree/main/packages/mcp-client#readme",
+    "publishConfig": {
+        "access": "public"
+    },
+    "engines": {
+        "node": ">=20"
+    }
+}

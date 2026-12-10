@@ -1,0 +1,106 @@
+name: Publish MCP client
+
+# Publishes @bryandebaun/mcp-client to npm when the REST contract or the
+# package changes on main (issue #205). The version comes from comparing the
+# spec with the last published one (scripts/next-mcp-client-version.sh):
+# breaking -> major, other spec change -> minor, package-only change -> patch.
+#
+# Auth is npm trusted publishing (OIDC): no npm token is stored anywhere. The
+# trusted publisher on npmjs.com must name this repo and this file
+# (`publish-mcp-client.yml`); renaming the file breaks publishing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'openapi/**'
+      - 'packages/mcp-client/**'
+      - 'scripts/next-mcp-client-version.sh'
+      - '.github/workflows/publish-mcp-client.yml'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Publish even if nothing changed (e.g. to check trusted publishing). Never lowers a computed bump.'
+        type: choice
+        options: ['', patch, minor, major]
+        default: ''
+
+# Two merges in quick succession must not compute the same version.
+concurrency:
+  group: publish-mcp-client
+  cancel-in-progress: false
+
+permissions:
+  contents: write # push the mcp-client-v* tag
+  id-token: write # npm trusted publishing (OIDC)
+
+env:
+  OASDIFF_VERSION: 1.42.0
+  OASDIFF_SHA256: 38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest # trusted publishing needs a GitHub-hosted runner
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags + history, to find the last published spec
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm >= 11.5.1.
+      - name: Update npm
+        run: npm install -g npm@latest && npm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install oasdiff
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/oasdiff.tgz" \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "${OASDIFF_SHA256}  $RUNNER_TEMP/oasdiff.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/oasdiff.tgz" -C "$RUNNER_TEMP" oasdiff
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Decide the version
+        id: version
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          sh scripts/next-mcp-client-version.sh | tee -a "$GITHUB_OUTPUT"
+
+      - name: Nothing to publish
+        if: steps.version.outputs.bump == 'none'
+        run: echo "::notice::Spec and package unchanged since mcp-client-v${{ steps.version.outputs.previous }}; nothing published."
+
+      # The committed spec is kept current by the drift check in
+      # ci-deploy-render.yml, so generate from it rather than rebuilding it.
+      - name: Build
+        if: steps.version.outputs.bump != 'none'
+        run: pnpm run client:generate && pnpm run client:build
+
+      - name: Publish
+        if: steps.version.outputs.bump != 'none'
+        working-directory: packages/mcp-client
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          npm version "$NEXT" --no-git-tag-version
+          npm publish
+
+      - name: Tag the release
+        if: steps.version.outputs.bump != 'none'
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+          BUMP: ${{ steps.version.outputs.bump }}
+        run: |
+          git tag "mcp-client-v${NEXT}" "$GITHUB_SHA"
+          git push origin "mcp-client-v${NEXT}"
+          echo "Published @bryandebaun/mcp-client@${NEXT} (${BUMP})" >> "$GITHUB_STEP_SUMMARY"
