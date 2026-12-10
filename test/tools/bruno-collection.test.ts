@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const BRUNO = path.join(ROOT, 'tools', 'bruno')
-const SPEC = path.join(ROOT, 'build', 'swagger.json')
+const SPEC = path.join(ROOT, 'openapi', 'openapi.json')
 
 /** Recursively collect request .bru files (excludes folder.bru, collection.bru, environments/). */
 function requestFiles(dir: string): string[] {

@@ -63,6 +63,21 @@ jobs:
         run: pnpm exec prisma db push && pnpm exec prisma generate
       - name: Generate tsoa routes (required for tests)
         run: pnpm run build:spec
+      # The OpenAPI spec is the REST contract bryandebaun.dev is built against,
+      # so it is committed and changes to it show up in review (issue #203).
+      # build:spec just regenerated it from the controllers; if that differs
+      # from what the PR committed, the PR changed the contract without saying
+      # so. `status --porcelain` rather than `diff` so a spec that was never
+      # added (untracked) fails too.
+      - name: OpenAPI spec is committed and current
+        run: |
+          if [ -n "$(git status --porcelain -- openapi)" ]; then
+            echo "::error file=openapi/openapi.json::The committed OpenAPI spec does not match the controllers. Run 'pnpm run build:spec' and commit openapi/openapi.json."
+            git --no-pager status --porcelain -- openapi
+            git --no-pager diff --stat -- openapi
+            git --no-pager diff -- openapi | head -200
+            exit 1
+          fi
       # Lint + typecheck. `verify` already existed in package.json but nothing
       # ran it, so it rotted unnoticed (see .gitattributes — a missing
       # line-ending policy made it fail on every Windows checkout while passing

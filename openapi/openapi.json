@@ -1,0 +1,4349 @@
+{
+	"openapi": "3.0.0",
+	"components": {
+		"examples": {},
+		"headers": {},
+		"parameters": {},
+		"requestBodies": {},
+		"responses": {},
+		"schemas": {
+			"VideoGame": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"platform": {
+						"type": "string"
+					},
+					"igdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"platform",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListVideoGamesResponse": {
+				"properties": {
+					"videoGames": {
+						"items": {
+							"$ref": "#/components/schemas/VideoGame"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"videoGames",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateVideoGameRequest": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"platform": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"igdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"platform"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateVideoGameRequest": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"platform": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"igdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Track": {
+				"properties": {
+					"duration_ms": {
+						"type": "number",
+						"format": "double"
+					},
+					"album": {
+						"type": "string",
+						"nullable": true
+					},
+					"artists": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"title": {
+						"type": "string"
+					},
+					"id": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"duration_ms",
+					"artists",
+					"title",
+					"id"
+				],
+				"type": "object"
+			},
+			"Device": {
+				"properties": {
+					"volume_percent": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"id": {
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"PlaybackState": {
+				"properties": {
+					"shuffle_state": {
+						"type": "boolean",
+						"nullable": true
+					},
+					"repeat_state": {
+						"type": "string",
+						"enum": [
+							"track",
+							"context",
+							"off",
+							null
+						],
+						"nullable": true
+					},
+					"device": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/Device"
+							}
+						],
+						"nullable": true
+					},
+					"track": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/Track"
+							}
+						],
+						"nullable": true
+					},
+					"progress_ms": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"is_playing": {
+						"type": "boolean"
+					},
+					"timestamp": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string",
+						"enum": [
+							"spotify"
+						],
+						"nullable": false
+					}
+				},
+				"required": [
+					"is_playing",
+					"timestamp",
+					"source"
+				],
+				"type": "object"
+			},
+			"LikedTrackItem": {
+				"description": "Minimal typed responses for client generation. These intentionally mirror\nthe subset of fields the website currently needs — the adapter returns\nthe full Spotify payload for liked/playlists and we cast to these shapes.",
+				"properties": {
+					"added_at": {
+						"type": "string"
+					},
+					"track": {
+						"properties": {
+							"duration_ms": {
+								"type": "number",
+								"format": "double"
+							},
+							"album": {
+								"properties": {
+									"name": {
+										"type": "string"
+									}
+								},
+								"type": "object",
+								"nullable": true
+							},
+							"artists": {
+								"items": {
+									"properties": {
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"name"
+									],
+									"type": "object"
+								},
+								"type": "array"
+							},
+							"name": {
+								"type": "string"
+							},
+							"id": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"duration_ms",
+							"artists",
+							"name",
+							"id"
+						],
+						"type": "object"
+					}
+				},
+				"required": [
+					"added_at",
+					"track"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LikedTracksResponse": {
+				"properties": {
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/LikedTrackItem"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"items",
+					"total",
+					"limit",
+					"offset"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"PlaylistItem": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"tracks": {
+						"properties": {
+							"total": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"required": [
+							"total"
+						],
+						"type": "object"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"tracks"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"PlaylistsResponse": {
+				"properties": {
+					"items": {
+						"items": {
+							"$ref": "#/components/schemas/PlaylistItem"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"items",
+					"total",
+					"limit",
+					"offset"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"SeedResponse": {
+				"properties": {
+					"success": {
+						"type": "boolean"
+					},
+					"persistedToEnvFile": {
+						"type": "boolean"
+					},
+					"message": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"success"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"SeedRequest": {
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"refreshToken": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ResumeDownloadStatus": {
+				"type": "string",
+				"enum": [
+					"pending",
+					"approved",
+					"denied",
+					"fulfilled",
+					"expired"
+				]
+			},
+			"ResumeDownloadRequest": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"userId": {
+						"type": "string"
+					},
+					"userEmail": {
+						"type": "string"
+					},
+					"reason": {
+						"type": "string",
+						"nullable": true
+					},
+					"status": {
+						"$ref": "#/components/schemas/ResumeDownloadStatus"
+					},
+					"adminNote": {
+						"type": "string",
+						"nullable": true
+					},
+					"downloadCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"approvedAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"expiresAt": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"userId",
+					"userEmail",
+					"status",
+					"downloadCount",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateResumeDownloadRequestBody": {
+				"properties": {
+					"reason": {
+						"type": "string",
+						"description": "Optional note from the user explaining the request."
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListResumeDownloadRequestsResponse": {
+				"properties": {
+					"requests": {
+						"items": {
+							"$ref": "#/components/schemas/ResumeDownloadRequest"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"requests",
+					"total",
+					"limit",
+					"offset"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ResumeDownloadReadStatus": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/ResumeDownloadStatus"
+					},
+					{
+						"type": "string",
+						"enum": [
+							"all"
+						]
+					}
+				],
+				"description": "List filter; `all` returns every status."
+			},
+			"AdminNoteBody": {
+				"properties": {
+					"adminNote": {
+						"type": "string",
+						"description": "Optional internal admin note."
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ResumePrivateContact": {
+				"description": "JSON Resume private contact fields — never returned by the public GET.",
+				"properties": {
+					"email": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": {}
+			},
+			"ResumeBasics": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					},
+					"summary": {
+						"type": "string"
+					},
+					"privateContact": {
+						"$ref": "#/components/schemas/ResumePrivateContact"
+					}
+				},
+				"required": [
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": {}
+			},
+			"ResumeDocument": {
+				"description": "The JSON Resume document. Open-ended (index signatures) — JSON Resume is extensible.",
+				"properties": {
+					"basics": {
+						"$ref": "#/components/schemas/ResumeBasics"
+					},
+					"work": {
+						"items": {},
+						"type": "array"
+					},
+					"education": {
+						"items": {},
+						"type": "array"
+					},
+					"skills": {
+						"items": {},
+						"type": "array"
+					},
+					"projects": {
+						"items": {},
+						"type": "array"
+					}
+				},
+				"required": [
+					"basics"
+				],
+				"type": "object",
+				"additionalProperties": {}
+			},
+			"ResumeResponse": {
+				"properties": {
+					"document": {
+						"$ref": "#/components/schemas/ResumeDocument"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"document",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Movie": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"iasn": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListMoviesResponse": {
+				"properties": {
+					"movies": {
+						"items": {
+							"$ref": "#/components/schemas/Movie"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"movies",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateMovieRequest": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"iasn": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateMovieRequest": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"iasn": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ContentCreator": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"website": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListContentCreatorsResponse": {
+				"properties": {
+					"creators": {
+						"items": {
+							"$ref": "#/components/schemas/ContentCreator"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"creators",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateContentCreatorRequest": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"website": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateContentCreatorRequest": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"website": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ItemStatus": {
+				"type": "string",
+				"enum": [
+					"NOT_STARTED",
+					"IN_PROGRESS",
+					"COMPLETED"
+				]
+			},
+			"BookWithAuthors": {
+				"description": "Book with author information",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"isbn": {
+						"type": "string"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"authors": {
+						"items": {
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"id": {
+									"type": "number",
+									"format": "double"
+								}
+							},
+							"required": [
+								"name",
+								"id"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListBooksResponse": {
+				"description": "List books response",
+				"properties": {
+					"books": {
+						"items": {
+							"$ref": "#/components/schemas/BookWithAuthors"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"books",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Book": {
+				"description": "Book representation - force TSOA refresh",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"isbn": {
+						"type": "string"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateBookRequest": {
+				"description": "Create book request",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"description": {
+						"type": "string"
+					},
+					"isbn": {
+						"type": "string"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"authorIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateBookRequest": {
+				"description": "Update book request",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"description": {
+						"type": "string"
+					},
+					"isbn": {
+						"type": "string"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"authorIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"BetMarket": {
+				"type": "string",
+				"enum": [
+					"moneyline",
+					"spread",
+					"total",
+					"prop",
+					"parlay"
+				]
+			},
+			"BetStatus": {
+				"type": "string",
+				"enum": [
+					"PENDING",
+					"WON",
+					"LOST",
+					"PUSH",
+					"VOID"
+				]
+			},
+			"BetSource": {
+				"type": "string",
+				"enum": [
+					"INTUITION",
+					"AI_ASSISTED"
+				]
+			},
+			"Bet": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"placedAt": {
+						"type": "string"
+					},
+					"sport": {
+						"type": "string"
+					},
+					"league": {
+						"type": "string",
+						"nullable": true
+					},
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"$ref": "#/components/schemas/BetMarket"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"line": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"stake": {
+						"type": "number",
+						"format": "double"
+					},
+					"book": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/BetStatus"
+					},
+					"settledAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"payout": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"source": {
+						"$ref": "#/components/schemas/BetSource"
+					},
+					"aiModel": {
+						"type": "string",
+						"nullable": true
+					},
+					"aiRationale": {
+						"type": "string",
+						"nullable": true
+					},
+					"aiEstProb": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"aiEV": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"closingLine": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"closingOddsAmerican": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"legs": {},
+					"notes": {
+						"type": "string",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"placedAt",
+					"sport",
+					"event",
+					"market",
+					"selection",
+					"oddsAmerican",
+					"stake",
+					"book",
+					"status",
+					"source",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListBetsResponse": {
+				"properties": {
+					"bets": {
+						"items": {
+							"$ref": "#/components/schemas/Bet"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"bets",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"BetMetrics": {
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"pending": {
+						"type": "number",
+						"format": "double"
+					},
+					"settled": {
+						"type": "number",
+						"format": "double"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double"
+					},
+					"losses": {
+						"type": "number",
+						"format": "double"
+					},
+					"pushes": {
+						"type": "number",
+						"format": "double"
+					},
+					"voids": {
+						"type": "number",
+						"format": "double"
+					},
+					"hitRate": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"staked": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					},
+					"roi": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"units": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"clvCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"avgClvPct": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					}
+				},
+				"required": [
+					"count",
+					"pending",
+					"settled",
+					"wins",
+					"losses",
+					"pushes",
+					"voids",
+					"hitRate",
+					"staked",
+					"profit",
+					"roi",
+					"units",
+					"clvCount",
+					"avgClvPct"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"BetAnalyticsResponse": {
+				"properties": {
+					"overall": {
+						"$ref": "#/components/schemas/BetMetrics"
+					},
+					"bySource": {
+						"properties": {
+							"AI_ASSISTED": {
+								"$ref": "#/components/schemas/BetMetrics"
+							},
+							"INTUITION": {
+								"$ref": "#/components/schemas/BetMetrics"
+							}
+						},
+						"required": [
+							"AI_ASSISTED",
+							"INTUITION"
+						],
+						"type": "object"
+					}
+				},
+				"required": [
+					"overall",
+					"bySource"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"BetLeg": {
+				"properties": {
+					"event": {
+						"type": "string"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double",
+						"description": "Optional: same-game parlays expose only the combined price, not per-leg odds (#137)."
+					},
+					"line": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"event",
+					"selection"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateBetRequest": {
+				"properties": {
+					"sport": {
+						"type": "string"
+					},
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"$ref": "#/components/schemas/BetMarket"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"stake": {
+						"type": "number",
+						"format": "double"
+					},
+					"source": {
+						"$ref": "#/components/schemas/BetSource"
+					},
+					"league": {
+						"type": "string"
+					},
+					"line": {
+						"type": "number",
+						"format": "double"
+					},
+					"book": {
+						"type": "string"
+					},
+					"placedAt": {
+						"type": "string"
+					},
+					"aiModel": {
+						"type": "string"
+					},
+					"aiRationale": {
+						"type": "string"
+					},
+					"aiEstProb": {
+						"type": "number",
+						"format": "double"
+					},
+					"aiEV": {
+						"type": "number",
+						"format": "double"
+					},
+					"legs": {
+						"items": {
+							"$ref": "#/components/schemas/BetLeg"
+						},
+						"type": "array"
+					},
+					"notes": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"sport",
+					"event",
+					"market",
+					"selection",
+					"oddsAmerican",
+					"stake",
+					"source"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateBetRequest": {
+				"properties": {
+					"sport": {
+						"type": "string"
+					},
+					"league": {
+						"type": "string"
+					},
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"$ref": "#/components/schemas/BetMarket"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"line": {
+						"type": "number",
+						"format": "double"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"stake": {
+						"type": "number",
+						"format": "double"
+					},
+					"book": {
+						"type": "string"
+					},
+					"source": {
+						"$ref": "#/components/schemas/BetSource"
+					},
+					"aiModel": {
+						"type": "string"
+					},
+					"aiRationale": {
+						"type": "string"
+					},
+					"aiEstProb": {
+						"type": "number",
+						"format": "double"
+					},
+					"aiEV": {
+						"type": "number",
+						"format": "double"
+					},
+					"closingLine": {
+						"type": "number",
+						"format": "double"
+					},
+					"closingOddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"legs": {
+						"items": {
+							"$ref": "#/components/schemas/BetLeg"
+						},
+						"type": "array"
+					},
+					"notes": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"SettleBetRequest": {
+				"properties": {
+					"status": {
+						"type": "string",
+						"enum": [
+							"WON",
+							"LOST",
+							"PUSH",
+							"VOID"
+						]
+					},
+					"payout": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"AuthorWithBooks": {
+				"description": "Author with books",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"bio": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"books": {
+						"items": {
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"id": {
+									"type": "number",
+									"format": "double"
+								}
+							},
+							"required": [
+								"title",
+								"id"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListAuthorsResponse": {
+				"description": "List authors response",
+				"properties": {
+					"authors": {
+						"items": {
+							"$ref": "#/components/schemas/AuthorWithBooks"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"authors",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Author": {
+				"description": "Author representation",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"bio": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateAuthorRequest": {
+				"description": "Create author request",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"bio": {
+						"type": "string"
+					},
+					"website": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateAuthorRequest": {
+				"description": "Update author request",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"bio": {
+						"type": "string"
+					},
+					"website": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ArticleStatus": {
+				"type": "string",
+				"enum": [
+					"draft",
+					"published"
+				]
+			},
+			"Article": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"slug": {
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					},
+					"summary": {
+						"type": "string",
+						"nullable": true
+					},
+					"body": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ArticleStatus"
+					},
+					"tags": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"publishedAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"slug",
+					"title",
+					"body",
+					"status",
+					"tags",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListArticlesResponse": {
+				"properties": {
+					"articles": {
+						"items": {
+							"$ref": "#/components/schemas/Article"
+						},
+						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"articles",
+					"total"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ArticleReadStatus": {
+				"type": "string",
+				"enum": [
+					"draft",
+					"published",
+					"all"
+				],
+				"description": "Read visibility filter. `all` returns both; `draft`/`all` require admin."
+			},
+			"CreateArticleRequest": {
+				"properties": {
+					"slug": {
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					},
+					"body": {
+						"type": "string"
+					},
+					"summary": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ArticleStatus"
+					},
+					"tags": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"publishedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"slug",
+					"title",
+					"body"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateArticleRequest": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"body": {
+						"type": "string"
+					},
+					"summary": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ArticleStatus"
+					},
+					"tags": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"newSlug": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			}
+		},
+		"securitySchemes": {
+			"jwt": {
+				"type": "http",
+				"scheme": "bearer",
+				"bearerFormat": "JWT"
+			},
+			"api_key": {
+				"type": "apiKey",
+				"name": "X-Mcp-Api-Key",
+				"in": "header",
+				"description": "MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients."
+			}
+		}
+	},
+	"info": {
+		"title": "MCP Server API",
+		"version": "0.1.0",
+		"description": "REST API for MCP Server with books, authors, ratings, and admin operations",
+		"license": {
+			"name": "MIT"
+		},
+		"contact": {
+			"name": "Bryan DeBaun",
+			"email": "bryan@debaun.dev"
+		}
+	},
+	"paths": {
+		"/api/videogames": {
+			"get": {
+				"operationId": "ListVideoGames",
+				"responses": {
+					"200": {
+						"description": "Video games retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListVideoGamesResponse"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"VideoGames"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "platform",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "search",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateVideoGame",
+				"responses": {
+					"201": {
+						"description": "Video game created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/VideoGame"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"VideoGames"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateVideoGameRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/videogames/{id}": {
+			"get": {
+				"operationId": "GetVideoGame",
+				"responses": {
+					"200": {
+						"description": "Video game retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/VideoGame"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Video game not found"
+					}
+				},
+				"tags": [
+					"VideoGames"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateVideoGame",
+				"responses": {
+					"200": {
+						"description": "Video game updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/VideoGame"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Video game not found"
+					}
+				},
+				"tags": [
+					"VideoGames"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateVideoGameRequest"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteVideoGame",
+				"responses": {
+					"200": {
+						"description": "Video game deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Video game not found"
+					}
+				},
+				"tags": [
+					"VideoGames"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/spotify/now-playing": {
+			"get": {
+				"operationId": "NowPlaying",
+				"responses": {
+					"200": {
+						"description": "Current playback state",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlaybackState"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/spotify/liked": {
+			"get": {
+				"operationId": "Liked",
+				"responses": {
+					"200": {
+						"description": "Currently liked tracks (Spotify)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LikedTracksResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Spotify adapter not configured or failed"
+					}
+				},
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/spotify/playlists": {
+			"get": {
+				"operationId": "Playlists",
+				"responses": {
+					"200": {
+						"description": "User playlists (Spotify)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlaylistsResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Spotify adapter not configured or failed"
+					}
+				},
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/admin/spotify/oauth-callback": {
+			"post": {
+				"operationId": "SeedRefreshToken",
+				"responses": {
+					"200": {
+						"description": "Refresh token seeded",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SeedResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"500": {
+						"description": "Server error"
+					}
+				},
+				"description": "Accept a Spotify OAuth `code` (server-side exchange) or a `refreshToken` and seed\nthe server's SPOTIFY_REFRESH_TOKEN value so the adapter can start.\n\nNotes:\n- This endpoint is intended as a one-time admin helper. In production prefer setting\n  `SPOTIFY_REFRESH_TOKEN` via your host/secret manager (Render, etc.).\n- When running in `development` this will also persist the token to `.env.local`.",
+				"tags": [
+					"Admin"
+				],
+				"security": [],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SeedRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/resumeDownloadRequests": {
+			"post": {
+				"operationId": "CreateRequest",
+				"responses": {
+					"201": {
+						"description": "Request created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeDownloadRequest"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"429": {
+						"description": "Quota exceeded"
+					}
+				},
+				"description": "Create a résumé-download request for the authenticated user.\nEnforces a per-user quota (max 3 in the trailing 30 days) → 429.",
+				"tags": [
+					"ResumeDownloadRequests"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateResumeDownloadRequestBody"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "ListRequests",
+				"responses": {
+					"200": {
+						"description": "Requests retrieved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListResumeDownloadRequestsResponse"
+								}
+							}
+						}
+					}
+				},
+				"description": "List résumé-download requests (admin).",
+				"tags": [
+					"ResumeDownloadRequests"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Filter by stored status (default: all)",
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/ResumeDownloadReadStatus"
+						}
+					},
+					{
+						"description": "Filter to a single user",
+						"in": "query",
+						"name": "userId",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Maximum number of results (default 50)",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Number of results to skip (default 0)",
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/resumeDownloadRequests/{id}": {
+			"get": {
+				"operationId": "GetRequest",
+				"responses": {
+					"200": {
+						"description": "Request retrieved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeDownloadRequest"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Request not found"
+					}
+				},
+				"description": "Get a résumé-download request by id (admin).",
+				"tags": [
+					"ResumeDownloadRequests"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Request id",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/resumeDownloadRequests/{id}/approve": {
+			"patch": {
+				"operationId": "ApproveRequest",
+				"responses": {
+					"200": {
+						"description": "Request approved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeDownloadRequest"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Request not found"
+					},
+					"409": {
+						"description": "Request is not pending"
+					}
+				},
+				"description": "Approve a pending request (admin). Sets approvedAt and a 72h window.",
+				"tags": [
+					"ResumeDownloadRequests"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Request id",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AdminNoteBody"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/resumeDownloadRequests/{id}/deny": {
+			"patch": {
+				"operationId": "DenyRequest",
+				"responses": {
+					"200": {
+						"description": "Request denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeDownloadRequest"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Request not found"
+					},
+					"409": {
+						"description": "Request is not pending"
+					}
+				},
+				"description": "Deny a pending request (admin).",
+				"tags": [
+					"ResumeDownloadRequests"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Request id",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AdminNoteBody"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/resumeDownloadRequests/{id}/record-download": {
+			"post": {
+				"operationId": "RecordDownload",
+				"responses": {
+					"200": {
+						"description": "Download recorded",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeDownloadRequest"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Request not found"
+					},
+					"409": {
+						"description": "Download cap reached or request not approved"
+					},
+					"410": {
+						"description": "Download window has expired"
+					}
+				},
+				"description": "Record a download against an approved request and enforce the cap (#145).\nServer-to-server (API-key): the website's download route calls this before\nserving the PDF. Atomically increments downloadCount and flips status to\nfulfilled once the cap (3) is reached.",
+				"tags": [
+					"ResumeDownloadRequests"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Request id",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/resume": {
+			"get": {
+				"operationId": "GetResume",
+				"responses": {
+					"200": {
+						"description": "Résumé retrieved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Résumé not found"
+					}
+				},
+				"description": "Public résumé — private contact fields removed.",
+				"tags": [
+					"Resume"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": []
+			},
+			"put": {
+				"operationId": "PutResume",
+				"responses": {
+					"200": {
+						"description": "Résumé updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid résumé document"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				},
+				"description": "Replace the singleton résumé document (admin only).",
+				"tags": [
+					"Resume"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ResumeDocument"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/resume/full": {
+			"get": {
+				"operationId": "GetResumeFull",
+				"responses": {
+					"200": {
+						"description": "Full résumé retrieved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Résumé not found"
+					}
+				},
+				"description": "Full résumé including private contact. Server-to-server (API-key) or admin.",
+				"tags": [
+					"Resume"
+				],
+				"security": [
+					{
+						"api_key": []
+					},
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/movies": {
+			"get": {
+				"operationId": "ListMovies",
+				"responses": {
+					"200": {
+						"description": "Movies retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListMoviesResponse"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "search",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateMovie",
+				"responses": {
+					"201": {
+						"description": "Movie created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Movie"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateMovieRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/movies/{id}": {
+			"get": {
+				"operationId": "GetMovie",
+				"responses": {
+					"200": {
+						"description": "Movie retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Movie"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				},
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateMovie",
+				"responses": {
+					"200": {
+						"description": "Movie updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Movie"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				},
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateMovieRequest"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteMovie",
+				"responses": {
+					"200": {
+						"description": "Movie deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				},
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/content-creators": {
+			"get": {
+				"operationId": "ListContentCreators",
+				"responses": {
+					"200": {
+						"description": "Content creators retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListContentCreatorsResponse"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"ContentCreators"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "search",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateContentCreator",
+				"responses": {
+					"201": {
+						"description": "Content creator created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ContentCreator"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"ContentCreators"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateContentCreatorRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/content-creators/{id}": {
+			"get": {
+				"operationId": "GetContentCreator",
+				"responses": {
+					"200": {
+						"description": "Content creator retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ContentCreator"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Content creator not found"
+					}
+				},
+				"tags": [
+					"ContentCreators"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateContentCreator",
+				"responses": {
+					"200": {
+						"description": "Content creator updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ContentCreator"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Content creator not found"
+					}
+				},
+				"tags": [
+					"ContentCreators"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateContentCreatorRequest"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteContentCreator",
+				"responses": {
+					"200": {
+						"description": "Content creator deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Content creator not found"
+					}
+				},
+				"tags": [
+					"ContentCreators"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/books": {
+			"get": {
+				"operationId": "ListBooks",
+				"responses": {
+					"200": {
+						"description": "Books retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListBooksResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "List books with optional filtering",
+				"summary": "Get a list of books",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Filter by author ID",
+						"in": "query",
+						"name": "authorId",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Minimum average rating (1-10)",
+						"in": "query",
+						"name": "minRating",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Search in title and description",
+						"in": "query",
+						"name": "search",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/ItemStatus"
+						}
+					},
+					{
+						"description": "Maximum number of results (default 50)",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Number of results to skip (default 0)",
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateBook",
+				"responses": {
+					"201": {
+						"description": "Book created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Book"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "Create a new book (admin only)",
+				"summary": "Create a new book",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"description": "Book data",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateBookRequest",
+								"description": "Book data"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/books/{id}": {
+			"get": {
+				"operationId": "GetBook",
+				"responses": {
+					"200": {
+						"description": "Book retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BookWithAuthors"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid book ID"
+					},
+					"404": {
+						"description": "Book not found"
+					}
+				},
+				"description": "Get a book by ID",
+				"summary": "Get book details by ID",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Book ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateBook",
+				"responses": {
+					"200": {
+						"description": "Book updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Book"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Book not found"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "Update a book (admin only)",
+				"summary": "Update an existing book",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Book ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"description": "Updated book data",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateBookRequest",
+								"description": "Updated book data"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteBook",
+				"responses": {
+					"200": {
+						"description": "Book deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid book ID"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Book not found"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "Delete a book (admin only)",
+				"summary": "Delete a book by ID",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Book ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/bets": {
+			"get": {
+				"operationId": "ListBets",
+				"responses": {
+					"200": {
+						"description": "Bets retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListBetsResponse"
+								}
+							}
+						}
+					}
+				},
+				"description": "List bets with optional filters.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Filter by source (INTUITION | AI_ASSISTED)",
+						"in": "query",
+						"name": "source",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/BetSource"
+						}
+					},
+					{
+						"description": "Filter by status",
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/BetStatus"
+						}
+					},
+					{
+						"description": "Filter by sport",
+						"in": "query",
+						"name": "sport",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Filter by market",
+						"in": "query",
+						"name": "market",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/BetMarket"
+						}
+					},
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateBet",
+				"responses": {
+					"201": {
+						"description": "Bet created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				},
+				"description": "Log a new bet (admin only).",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateBetRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/bets/analytics": {
+			"get": {
+				"operationId": "GetAnalytics",
+				"responses": {
+					"200": {
+						"description": "Analytics computed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BetAnalyticsResponse"
+								}
+							}
+						}
+					}
+				},
+				"description": "Performance analytics (ROI, hit-rate, units, CLV) segmented by source —\nthe intuition-vs-AI scoreboard. Declared before `{id}` to avoid a route clash.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "source",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/BetSource"
+						}
+					},
+					{
+						"in": "query",
+						"name": "sport",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "market",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/BetMarket"
+						}
+					},
+					{
+						"in": "query",
+						"name": "from",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "to",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/bets/{id}": {
+			"get": {
+				"operationId": "GetBet",
+				"responses": {
+					"200": {
+						"description": "Bet retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				},
+				"description": "Get a bet by ID.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Bet ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateBet",
+				"responses": {
+					"200": {
+						"description": "Bet updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				},
+				"description": "Update a bet by ID (admin only) — edit details or set closing line for CLV.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Bet ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateBetRequest"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteBet",
+				"responses": {
+					"200": {
+						"description": "Bet deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				},
+				"description": "Delete a bet by ID (admin only).",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Bet ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/bets/{id}/settle": {
+			"post": {
+				"operationId": "SettleBet",
+				"responses": {
+					"200": {
+						"description": "Bet settled",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				},
+				"description": "Settle a bet outcome (admin only). Payout auto-computed on a win.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Bet ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SettleBetRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/authors": {
+			"get": {
+				"operationId": "ListAuthors",
+				"responses": {
+					"200": {
+						"description": "Authors retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListAuthorsResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "List authors with optional filtering",
+				"summary": "Get a list of authors",
+				"tags": [
+					"Authors"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Search in author name",
+						"in": "query",
+						"name": "search",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Maximum number of results (default 50)",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Number of results to skip (default 0)",
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateAuthor",
+				"responses": {
+					"201": {
+						"description": "Author created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Author"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "Create a new author (admin only)",
+				"summary": "Create a new author",
+				"tags": [
+					"Authors"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"description": "Author data",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAuthorRequest",
+								"description": "Author data"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/authors/{id}": {
+			"get": {
+				"operationId": "GetAuthor",
+				"responses": {
+					"200": {
+						"description": "Author retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthorWithBooks"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid author ID"
+					},
+					"404": {
+						"description": "Author not found"
+					}
+				},
+				"description": "Get an author by ID",
+				"summary": "Get author details by ID",
+				"tags": [
+					"Authors"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Author ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateAuthor",
+				"responses": {
+					"200": {
+						"description": "Author updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Author"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Author not found"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "Update an author (admin only)",
+				"summary": "Update an existing author",
+				"tags": [
+					"Authors"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Author ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"description": "Updated author data",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateAuthorRequest",
+								"description": "Updated author data"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteAuthor",
+				"responses": {
+					"200": {
+						"description": "Author deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid author ID"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Author not found"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				},
+				"description": "Delete an author (admin only)",
+				"summary": "Delete an author by ID",
+				"tags": [
+					"Authors"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Author ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/articles": {
+			"get": {
+				"operationId": "ListArticles",
+				"responses": {
+					"200": {
+						"description": "Articles retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListArticlesResponse"
+								}
+							}
+						}
+					}
+				},
+				"description": "List articles (published-only unless an admin requests drafts).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Visibility filter; `draft`/`all` require an admin JWT.",
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/ArticleReadStatus"
+						}
+					},
+					{
+						"description": "Filter by a single tag",
+						"in": "query",
+						"name": "tag",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Search in title and summary",
+						"in": "query",
+						"name": "search",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Maximum number of results (default 50)",
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "Number of results to skip (default 0)",
+						"in": "query",
+						"name": "offset",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateArticle",
+				"responses": {
+					"201": {
+						"description": "Article created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Article"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				},
+				"description": "Create a new article (admin only).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateArticleRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/articles/{slug}": {
+			"get": {
+				"operationId": "GetArticle",
+				"responses": {
+					"200": {
+						"description": "Article retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Article"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Article not found"
+					}
+				},
+				"description": "Get an article by slug (published-only unless an admin requests drafts).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"description": "Article slug",
+						"in": "path",
+						"name": "slug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Visibility filter; `draft`/`all` require an admin JWT.",
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/ArticleReadStatus"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateArticle",
+				"responses": {
+					"200": {
+						"description": "Article updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Article"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"404": {
+						"description": "Article not found"
+					}
+				},
+				"description": "Update an article by slug (admin only).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Article slug",
+						"in": "path",
+						"name": "slug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateArticleRequest"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteArticle",
+				"responses": {
+					"200": {
+						"description": "Article deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Article not found"
+					}
+				},
+				"description": "Delete an article by slug (admin only).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"description": "Article slug",
+						"in": "path",
+						"name": "slug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		}
+	},
+	"servers": [
+		{
+			"url": "/"
+		}
+	]
+}

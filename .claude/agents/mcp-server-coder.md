@@ -61,7 +61,7 @@ test/                         ← Vitest tests (mirror src structure)
 
 ```powershell
 pnpm run build        # prisma generate → tsoa spec+routes → fix-imports → tsc → seed
-pnpm run build:spec   # regenerate tsoa routes + swagger.json ONLY (after editing a controller)
+pnpm run build:spec   # regenerate tsoa routes + openapi/openapi.json ONLY (after editing a controller)
 pnpm run test         # vitest run (all tests, CI-safe)
 pnpm run test:watch   # vitest (interactive)
 pnpm run typecheck    # tsc -p tsconfig.test.json --noEmit (checks src + test)
@@ -104,7 +104,7 @@ pnpm run typecheck; pnpm run test
 
 ### Express / HTTP / TSOA
 - Routes needing OpenAPI docs go through TSOA controllers (`src/http/controllers/`); plain Express for internal/MCP-only routes.
-- **After editing a controller's routes/params/DTOs, run `pnpm run build:spec`** to regenerate `src/http/tsoa-routes.ts` + `swagger.json` (these are committed). The post-step adds `.js` import extensions.
+- **After editing a controller's routes/params/DTOs, run `pnpm run build:spec`** to regenerate `src/http/tsoa-routes.ts` (gitignored) + `openapi/openapi.json` (**committed**: CI fails if it differs from what the controllers generate). The post-step adds `.js` import extensions.
 - All API error handlers must return JSON — never HTML.
 - Auth-sensitive routes must be exercised with and without `MCP_API_KEY` set.
 

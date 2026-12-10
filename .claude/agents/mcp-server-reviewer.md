@@ -51,7 +51,7 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 - [ ] Zod schemas present for all new MCP tool inputs, with `description` fields
 - [ ] New MCP tools registered in `src/tools/index.ts` and documented in README
 - [ ] REST is added as a TSOA controller delegating to `callTool` — logic not duplicated in the controller
-- [ ] `tsoa-routes.ts` / `swagger.json` regenerated when a controller changed
+- [ ] `openapi/openapi.json` regenerated and committed when a controller changed; review its diff as the REST contract change
 - [ ] ESM import paths use `.js` extension (even for `.ts` source); no `require()`
 - [ ] Prisma schema changes: migration file present, `prisma generate` in build, matching stub method added in `src/db/index.ts`
 

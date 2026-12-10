@@ -17,7 +17,7 @@ const ROOT = process.cwd()
 // Relative paths only: `bru import` parses a source containing a Windows drive
 // letter ("C:\\...") as a URL ("Unsupported protocol c:"), so we pass paths
 // relative to cwd and stage the temp output inside the project tree.
-const SPEC_REL = 'build/swagger.json'
+const SPEC_REL = 'openapi/openapi.json'
 const TMP_REL = 'tools/.bruno-sync-tmp'
 const OUT = path.join(ROOT, 'tools', 'bruno')
 const TMP = path.join(ROOT, TMP_REL)
