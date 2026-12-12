@@ -25,10 +25,26 @@ Prisma records the attempt as failed, and refuses later deploys until you clear 
 3. Mark the attempt rolled back, over the direct (session) connection:
 
    ```sh
+   # Bash, with the secret already exported
    DATABASE_URL="$DATABASE_URL_DIRECT" pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand
    ```
 
+   ```powershell
+   # PowerShell, through Doppler (single quotes, so the inner shell expands $env:)
+   doppler run --config prd -- powershell -NoProfile -Command '$env:DATABASE_URL = $env:DATABASE_URL_DIRECT; pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand'
+   ```
+
+   Don't rely on `prisma migrate status` to confirm the failure first: on 2026-12-12 it listed only the next untried migration and didn't mention the failed one. Read `_prisma_migrations` instead. A failed attempt has `finished_at` and `rolled_back_at` both null and `applied_steps_count` 0.
+
 4. Redeploy.
+
+Deploying a fix without step 3 doesn't help: `migrate deploy` stops at the failed record (P3009) before it reaches any new migration.
+
+### What happened on 2026-12-12
+
+The first production deploy failed with `42804: UNION types "ItemStatus" and text cannot be matched`. In production, `Movie.status` and `VideoGame.status` were still `text`. `20260218225434_remove_legacy_user_table` should have made them `ItemStatus`, and it is recorded as applied, but those columns never changed. `20261212130000_repair_status_drift` now converts them before the expand migration runs, and does nothing on a database built from the migrations.
+
+Production may have drifted in other places that migration was meant to change. Running `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma` against production would list them.
 
 ## Rolling back after it has applied
 
