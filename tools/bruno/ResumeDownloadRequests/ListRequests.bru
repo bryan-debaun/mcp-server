@@ -14,14 +14,30 @@ get {
 }
 
 params:query {
-  ~status: 
+  @description('Filter by stored status (default: all)')
+  ~status: pending
+  @description('Filter by stored status (default: all)')
+  ~status: approved
+  @description('Filter by stored status (default: all)')
+  ~status: denied
+  @description('Filter by stored status (default: all)')
+  ~status: fulfilled
+  @description('Filter by stored status (default: all)')
+  ~status: expired
+  @description('Filter to a single user')
   ~userId: 
+  @description('Maximum number of results (default 50)')
   ~limit: 
+  @description('Number of results to skip (default 0)')
   ~offset: 
 }
 
 auth:bearer {
   token: {{token}}
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {
@@ -37,7 +53,11 @@ example {
     method: GET
     mode: none
     params:query: {
-      ~status: 
+      ~status: pending
+      ~status: approved
+      ~status: denied
+      ~status: fulfilled
+      ~status: expired
       ~userId: 
       ~limit: 
       ~offset: 

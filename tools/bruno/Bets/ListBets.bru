@@ -14,24 +14,38 @@ get {
 }
 
 params:query {
+  @description('Filter by source (INTUITION | AI_ASSISTED)')
   ~source: INTUITION
+  @description('Filter by source (INTUITION | AI_ASSISTED)')
   ~source: AI_ASSISTED
+  @description('Filter by status')
   ~status: PENDING
+  @description('Filter by status')
   ~status: WON
+  @description('Filter by status')
   ~status: LOST
+  @description('Filter by status')
   ~status: PUSH
+  @description('Filter by status')
   ~status: VOID
+  @description('Filter by sport')
   ~sport: 
+  @description('Filter by market')
   ~market: moneyline
+  @description('Filter by market')
   ~market: spread
+  @description('Filter by market')
   ~market: total
+  @description('Filter by market')
   ~market: prop
+  @description('Filter by market')
   ~market: parlay
   ~limit: 
   ~offset: 
 }
 
 headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
   X-Mcp-Api-Key: {{apiKey}}
 }
 
@@ -39,6 +53,10 @@ auth:apikey {
   key: X-Mcp-Api-Key
   value: {{apiKey}}
   placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {

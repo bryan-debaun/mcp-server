@@ -90,13 +90,13 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
 About six files, and no shared file beyond the registry line:
 
 1. **Prisma model** in `prisma/schema.prisma`.
-2. **Migration** (`prisma migrate dev`), including its RLS policies.
+2. **Migration** (`prisma migrate dev`), ending with `SELECT apply_standard_rls('"<Table>"');` ([docs/rls.md](docs/rls.md)). The db-integration job fails if it's missing.
 3. **Kind folder** `src/kinds/<kind>/`: `domain.ts` (the aggregate, draft/patch rules; pure), `definition.ts` (Zod tool inputs and the published resource), `prisma-repository.ts`, `memory-repository.ts`, and `index.ts` (`defineResourceKind({...})`). `src/kinds/movies/` is the model to copy.
 4. **Registry line** in `src/kinds/index.ts`.
 5. **Tests:** `test/kinds/<kind>/repository-contract.ts` (built on `test/kinds/catalog-repository-contract.ts` for titled works, plus the kind's own filters; a kind of another shape, such as ContentCreators, writes its own) with a memory run and a Postgres run, plus the kind through the app (`test/kinds/movies/movies.test.ts` is the model). Run `vitest -u` for the tool-schema snapshot, after reading its diff.
 6. **Seed data** in `prisma/seed.ts`.
 
-Then `pnpm run build:spec` and commit the spec and Bruno changes.
+Then `pnpm run bruno:sync` (spec, then the Bruno collection) and commit both. CI fails if either is stale.
 
 ### 2. REST routes and the OpenAPI spec (Zod-first, retiring TSOA)
 [ADR 0010](docs/adr/0010-zod-first-openapi.md): Zod is the single source of truth for request and response shapes, and TSOA is being retired one controller per PR. **New routes, and any controller you migrate, use the Zod route helper, not TSOA.**

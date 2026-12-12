@@ -87,6 +87,28 @@ describe('RLS enforcement (ORR gap #7)', () => {
         expect(rows.filter((r) => !r.forced).map((r) => r.name)).toEqual([])
     })
 
+    // What `apply_standard_rls()` gives a table (#231). A migration that
+    // creates a table and doesn't call it fails here.
+    it('gives every application table the read and admin-write policies', async () => {
+        const rows = (await base.$queryRaw`
+            SELECT c.relname::text AS name,
+                   coalesce(string_agg(p.polname::text, ','), '') AS policies
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            LEFT JOIN pg_policy p ON p.polrelid = c.oid
+            WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname NOT LIKE '\\_%'
+            GROUP BY c.relname
+        `) as Array<{ name: string; policies: string }>
+
+        expect(rows.length).toBeGreaterThan(0)
+        const wrong = rows.filter(
+            (r) =>
+                r.policies.split(',').sort().join(',') !==
+                `${r.name}_admin_write,${r.name}_read`,
+        )
+        expect(wrong).toEqual([])
+    })
+
     it('allows reads without any identity (public catalog, fast path)', async () => {
         await expect(db.movie.findMany({ take: 1 })).resolves.toBeDefined()
     })

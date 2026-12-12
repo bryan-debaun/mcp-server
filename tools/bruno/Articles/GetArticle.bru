@@ -14,16 +14,21 @@ get {
 }
 
 params:query {
+  @description('Visibility filter; `draft`/`all` require an admin JWT.')
   ~status: draft
+  @description('Visibility filter; `draft`/`all` require an admin JWT.')
   ~status: published
+  @description('Visibility filter; `draft`/`all` require an admin JWT.')
   ~status: all
 }
 
 params:path {
+  @description('Article slug')
   slug: 
 }
 
 headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
   X-Mcp-Api-Key: {{apiKey}}
 }
 
@@ -31,6 +36,10 @@ auth:apikey {
   key: X-Mcp-Api-Key
   value: {{apiKey}}
   placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {

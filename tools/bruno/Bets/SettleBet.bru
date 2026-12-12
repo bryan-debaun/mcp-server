@@ -14,6 +14,7 @@ post {
 }
 
 params:path {
+  @description('Bet ID')
   id: 
 }
 
@@ -26,6 +27,10 @@ body:json {
     "status": "WON",
     "payout": 0
   }
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {

@@ -14,11 +14,16 @@ delete {
 }
 
 params:path {
+  @description('Bet ID')
   id: 
 }
 
 auth:bearer {
   token: {{token}}
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {

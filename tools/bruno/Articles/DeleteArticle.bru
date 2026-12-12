@@ -14,11 +14,16 @@ delete {
 }
 
 params:path {
+  @description('Article slug')
   slug: 
 }
 
 auth:bearer {
   token: {{token}}
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {
