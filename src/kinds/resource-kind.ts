@@ -74,10 +74,23 @@ export interface ResourceKindDefinition<
     name: string
     /** Lower case, plural: "movies". The list tool's suffix and the list result's key. */
     plural: string
-    /** For people, singular: "Movie". Messages, titles, and (without spaces) schema names. */
+    /** For people, singular, sentence case: "Movie", "Video game". REST messages and docs. */
     label: string
-    /** For people, plural: "Movies". Also the OpenAPI tag. */
+    /** For people, plural: "Movies", "Video games". */
     labelPlural: string
+    /**
+     * The type name: schema and operation names, the OpenAPI tag, tool titles.
+     * Defaults to the label in PascalCase ("Video game" → "VideoGame").
+     */
+    typeName?: string
+    /** Plural type name. Defaults to `labelPlural` in PascalCase. */
+    typeNamePlural?: string
+    /**
+     * Keys in results, where they differ from the names: the list's array
+     * (default `plural`) and the deleted resource in the delete tool's result
+     * (default `name`).
+     */
+    keys?: { list?: string; deleted?: string }
     /** The URL segment under `/api`. Defaults to `plural`. */
     segment?: string
 
@@ -148,6 +161,14 @@ export interface ResourceKind {
 
 const DEFAULT_LIMIT = 50
 
+/** "Video game" → "VideoGame". */
+function pascalCase(words: string): string {
+    return words
+        .split(/\s+/)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join('')
+}
+
 /** The operations for `name`, from the services the app was built with. */
 export function operationsOf(services: Services, name: string): KindOperations {
     const ops = services.kinds.get(name)
@@ -184,8 +205,13 @@ export function defineResourceKind<
 ): ResourceKind {
     const name = workKind(def.name)
     const segment = def.segment ?? def.plural
-    const typeName = def.label.replace(/\s+/g, '')
-    const typeNamePlural = def.labelPlural.replace(/\s+/g, '')
+    const typeName = def.typeName ?? pascalCase(def.label)
+    const typeNamePlural = def.typeNamePlural ?? pascalCase(def.labelPlural)
+    const listKey = def.keys?.list ?? def.plural
+    const deletedKey = def.keys?.deleted ?? def.name
+    // In running text: "a video game".
+    const noun = def.label.toLowerCase()
+    const nounPlural = def.labelPlural.toLowerCase()
     const extra = def.additional ?? {}
 
     // -- use cases ----------------------------------------------------------
@@ -208,7 +234,7 @@ export function defineResourceKind<
                 // `total` is the page's size, as it has always been; a true
                 // count would be a contract change.
                 return {
-                    [def.plural]: resources,
+                    [listKey]: resources,
                     total: resources.length,
                     limit,
                     offset,
@@ -252,7 +278,7 @@ export function defineResourceKind<
         })
     const listResponse = z
         .object({
-            [def.plural]: z.array(def.schemas.resource),
+            [listKey]: z.array(def.schemas.resource),
             total: z.number(),
         })
         .openapi(`List${typeNamePlural}Response`, {
@@ -260,7 +286,7 @@ export function defineResourceKind<
         })
     const idParams = z.object({ id: z.number() })
     const notFound = { 404: `${def.label} not found` }
-    const tags = [def.labelPlural]
+    const tags = [typeNamePlural]
     const base = `/api/${segment}`
     const read = [{ api_key: [] }]
     const write = [{ jwt: ['admin'] }]
@@ -355,11 +381,11 @@ export function defineResourceKind<
     // accepts the extra fields a resource carries (`statusLabel`).
     const output = def.schemas.resource.loose()
     const descriptions: Record<Action, string> = {
-        create: `Create a new ${def.name} (admin only)`,
-        get: `Get a ${def.name} by ID (public)`,
-        list: `List ${def.plural} with optional filters (public)`,
-        update: `Update an existing ${def.name} (admin only)`,
-        delete: `Delete a ${def.name} (admin only)`,
+        create: `Create a new ${noun} (admin only)`,
+        get: `Get a ${noun} by ID (public)`,
+        list: `List ${nounPlural} with optional filters (public)`,
+        update: `Update an existing ${noun} (admin only)`,
+        delete: `Delete a ${noun} (admin only)`,
         ...def.toolDescriptions,
     }
 
@@ -368,7 +394,7 @@ export function defineResourceKind<
             server,
             `create-${def.name}`,
             {
-                title: `Create ${def.label}`,
+                title: `Create ${typeName}`,
                 description: descriptions.create,
                 inputSchema: def.schemas.create,
                 outputSchema: output,
@@ -379,7 +405,7 @@ export function defineResourceKind<
             server,
             `update-${def.name}`,
             {
-                title: `Update ${def.label}`,
+                title: `Update ${typeName}`,
                 description: descriptions.update,
                 inputSchema: {
                     id: z.number().describe(`${def.label} ID`),
@@ -394,27 +420,27 @@ export function defineResourceKind<
             server,
             `delete-${def.name}`,
             {
-                title: `Delete ${def.label}`,
+                title: `Delete ${typeName}`,
                 description: descriptions.delete,
                 inputSchema: {
                     id: z.number().describe(`${def.label} ID to delete`),
                 },
                 outputSchema: z.object({
                     message: z.string(),
-                    [def.name]: output,
+                    [deletedKey]: output,
                 }),
             },
             ({ id }) =>
                 toolResult(async () => ({
-                    message: `${def.label} deleted successfully`,
-                    [def.name]: await kindOps.remove(id),
+                    message: `${typeName} deleted successfully`,
+                    [deletedKey]: await kindOps.remove(id),
                 })),
         )
         registerTool(
             server,
             `get-${def.name}`,
             {
-                title: `Get ${def.label}`,
+                title: `Get ${typeName}`,
                 description: descriptions.get,
                 inputSchema: {
                     id: z.number().describe(`${def.label} ID to retrieve`),
@@ -427,7 +453,7 @@ export function defineResourceKind<
             server,
             `list-${def.plural}`,
             {
-                title: `List ${def.labelPlural}`,
+                title: `List ${typeNamePlural}`,
                 description: descriptions.list,
                 inputSchema: {
                     ...def.schemas.filter,
@@ -441,7 +467,7 @@ export function defineResourceKind<
                         .describe('Number of results to skip (default 0)'),
                 },
                 outputSchema: z.object({
-                    [def.plural]: z.array(output),
+                    [listKey]: z.array(output),
                     total: z.number(),
                     limit: z.number(),
                     offset: z.number(),

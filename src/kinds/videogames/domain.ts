@@ -1,0 +1,136 @@
+// The VideoGame aggregate and its rules (ADR 0011). Pure: imports only from
+// `src/domain/` (enforced by Biome).
+//
+// As with books and movies, status and rating still live on the game's own
+// row until the expand migration (#232).
+
+import type { CatalogRepository } from '../../domain/catalog-repository'
+import { ValidationError } from '../../domain/errors'
+import type { ItemStatus } from '../../domain/item-status'
+import { type Rating, ratingChange } from '../../domain/rating'
+
+/** Where I play a game. The database enum lists the same three. */
+export const PLATFORMS = ['PlayStation', 'Xbox', 'PC'] as const
+export type Platform = (typeof PLATFORMS)[number]
+
+/**
+ * Read a platform from loose input, ignoring case ("pc", "Playstation").
+ * Throws `ValidationError` for anything else.
+ */
+export function toPlatform(input: string): Platform {
+    const found = PLATFORMS.find((p) => p.toLowerCase() === input.toLowerCase())
+    if (!found) {
+        throw new ValidationError(
+            `Invalid platform: must be one of ${PLATFORMS.join(', ')}`,
+        )
+    }
+    return found
+}
+
+/** A video game as read. */
+export interface VideoGame {
+    id: number
+    title: string
+    description: string | null
+    platform: Platform
+    igdbId: string | null
+    releasedAt: Date | null
+    status: ItemStatus
+    rating: Rating | null
+    review: string | null
+    ratedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+}
+
+/** Everything needed to store a new game, already validated. */
+export interface VideoGameDraft {
+    title: string
+    description: string | null
+    platform: Platform
+    igdbId: string | null
+    releasedAt: Date | null
+    status: ItemStatus
+    rating: Rating | null
+    ratedAt: Date | null
+    review: string | null
+}
+
+/** A validated change. Absent fields are left alone. */
+export type VideoGamePatch = Partial<VideoGameDraft>
+
+export interface VideoGameFilter {
+    platform?: Platform
+    minRating?: number
+    /** Case-insensitive match on title or description. */
+    search?: string
+}
+
+export type VideoGameRepository = CatalogRepository<
+    VideoGame,
+    VideoGameDraft,
+    VideoGamePatch,
+    VideoGameFilter
+>
+
+/** What a caller may supply when changing a game (before validation). */
+export interface VideoGameChanges {
+    title?: string
+    description?: string | null
+    platform?: string
+    igdbId?: string | null
+    releasedAt?: Date | null
+    status?: ItemStatus
+    rating?: number | null
+    review?: string | null
+}
+
+/** A second game with the same IGDB id. Both adapters say this. */
+export const VIDEO_GAME_CONFLICT_MESSAGE = 'IGDB ID already exists'
+
+function checkTitle(title: string | undefined): string {
+    if (title === undefined || title.trim() === '') {
+        throw new ValidationError('Invalid title: must not be empty')
+    }
+    return title
+}
+
+/** Validate a new game. A platform is required; a rating stamps `ratedAt`. */
+export function draftVideoGame(
+    input: VideoGameChanges,
+    now: Date,
+): VideoGameDraft {
+    if (input.platform === undefined) {
+        throw new ValidationError('Invalid platform: required')
+    }
+    const rated = ratingChange(input.rating, now)
+    return {
+        title: checkTitle(input.title),
+        description: input.description ?? null,
+        platform: toPlatform(input.platform),
+        igdbId: input.igdbId ?? null,
+        releasedAt: input.releasedAt ?? null,
+        status: input.status ?? 'NOT_STARTED',
+        rating: rated.rating ?? null,
+        ratedAt: rated.ratedAt ?? null,
+        review: input.review ?? null,
+    }
+}
+
+/** Validate a change. Only the fields present in `input` are touched. */
+export function patchVideoGame(
+    input: VideoGameChanges,
+    now: Date,
+): VideoGamePatch {
+    const patch: VideoGamePatch = { ...ratingChange(input.rating, now) }
+    if (input.title !== undefined) patch.title = checkTitle(input.title)
+    if (input.description !== undefined) patch.description = input.description
+    if (input.platform !== undefined) {
+        patch.platform = toPlatform(input.platform)
+    }
+    if (input.igdbId !== undefined) patch.igdbId = input.igdbId
+    if (input.releasedAt !== undefined) patch.releasedAt = input.releasedAt
+    if (input.status !== undefined) patch.status = input.status
+    if (input.review !== undefined) patch.review = input.review
+    return patch
+}

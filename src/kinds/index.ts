@@ -7,8 +7,9 @@
 
 import { movies } from './movies/index'
 import { checkRegistry, type ResourceKind } from './resource-kind'
+import { videoGames } from './videogames/index'
 
-export const kinds: readonly ResourceKind[] = [movies]
+export const kinds: readonly ResourceKind[] = [movies, videoGames]
 
 checkRegistry(kinds)
 

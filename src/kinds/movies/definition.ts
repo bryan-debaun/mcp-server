@@ -13,6 +13,10 @@ import {
     CreateRatingInputFields,
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
+import {
+    TsoaCreateRatingFields,
+    TsoaUpdateRatingFields,
+} from '../tsoa-contract'
 
 const StatusEnum = z.enum(ITEM_STATUSES)
 
@@ -99,13 +103,7 @@ export const CreateMovieRequestSchema = z
         imdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         status: z.string().optional(),
-        rating: z
-            .number()
-            .optional()
-            .describe(
-                'Your rating, a whole number from 1 to 10. Checked by the server (#227).',
-            ),
-        review: z.string().optional().describe('Your review text.'),
+        ...TsoaCreateRatingFields,
     })
     .strict()
     .openapi('CreateMovieRequest')
@@ -123,15 +121,7 @@ export const UpdateMovieRequestSchema = z
         imdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         status: z.string().optional(),
-        rating: z.number().nullable().optional().describe(
-            // The line break is TSOA's, from the JSDoc it was generated from.
-            'Your rating, a whole number from 1 to 10. `null` clears it. Checked\nby the server (#227).',
-        ),
-        review: z
-            .string()
-            .nullable()
-            .optional()
-            .describe('Your review text. `null` clears it.'),
+        ...TsoaUpdateRatingFields,
     })
     .strict()
     .openapi('UpdateMovieRequest')

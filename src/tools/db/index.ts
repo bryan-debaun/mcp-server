@@ -51,14 +51,6 @@ import {
     registerListResumeDownloadRequestsTool,
     registerRecordResumeDownloadTool,
 } from './resume-download-requests/index'
-// VideoGame tools
-import {
-    registerCreateVideoGameTool,
-    registerDeleteVideoGameTool,
-    registerGetVideoGameTool,
-    registerListVideoGamesTool,
-    registerUpdateVideoGameTool,
-} from './videogames/index'
 
 /**
  * `services` carries the use cases that no longer reach for the database
@@ -85,13 +77,6 @@ export function registerDbTools(
 
     // Every registered kind's tools (src/kinds/index.ts, #229)
     for (const kind of kinds) kind.registerTools(server, services)
-
-    // VideoGame tools
-    registerCreateVideoGameTool(server)
-    registerGetVideoGameTool(server)
-    registerListVideoGamesTool(server)
-    registerUpdateVideoGameTool(server)
-    registerDeleteVideoGameTool(server)
 
     // ContentCreator tools
     registerCreateContentCreatorTool(server)
