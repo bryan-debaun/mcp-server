@@ -19,7 +19,14 @@ import { fileURLToPath } from 'node:url'
  *   - a parameter's description is not repeated inside its `schema`.
  */
 import { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi'
+import {
+    isReferenceObject,
+    type OpenAPIObject,
+    type PathsObject,
+    type SchemaObject,
+} from 'openapi3-ts/oas30'
 import { zodRoutes } from '../src/http/routes/index.js'
+import { operations } from '../src/openapi/operations.js'
 import { registry } from '../src/openapi/registry.js'
 
 const specPath = join(
@@ -27,30 +34,27 @@ const specPath = join(
     '../openapi/openapi.json',
 )
 
-type Json = any
-
-function normalize(node: Json): void {
+/** Walks the whole tree on purpose: a `number` schema can sit at any depth. */
+function normalize(node: unknown): void {
     if (Array.isArray(node)) {
         node.forEach(normalize)
         return
     }
     if (!node || typeof node !== 'object') return
-    if (node.type === 'number' && node.format === undefined) {
-        node.format = 'double'
+    const schema = node as SchemaObject
+    if (schema.type === 'number' && schema.format === undefined) {
+        schema.format = 'double'
     }
     for (const value of Object.values(node)) normalize(value)
 }
 
-function dedupeParameterDescriptions(paths: Json): void {
-    for (const item of Object.values<Json>(paths)) {
-        for (const op of Object.values<Json>(item)) {
-            for (const param of op?.parameters ?? []) {
-                if (
-                    param.schema &&
-                    param.schema.description === param.description
-                ) {
-                    delete param.schema.description
-                }
+function dedupeParameterDescriptions(paths: PathsObject): void {
+    for (const { operation } of operations(paths)) {
+        for (const param of operation.parameters ?? []) {
+            if (isReferenceObject(param) || !param.schema) continue
+            if (isReferenceObject(param.schema)) continue
+            if (param.schema.description === param.description) {
+                delete param.schema.description
             }
         }
     }
@@ -61,9 +65,9 @@ function main(): void {
     if (zodRoutes.length === 0) throw new Error('no Zod routes registered')
 
     const raw = readFileSync(specPath, 'utf8')
-    const spec: Json = JSON.parse(raw)
+    const spec = JSON.parse(raw) as OpenAPIObject
 
-    const generated: Json = new OpenApiGeneratorV3(
+    const generated = new OpenApiGeneratorV3(
         registry.definitions,
     ).generateDocument({
         openapi: '3.0.0',
@@ -72,28 +76,29 @@ function main(): void {
     normalize(generated)
     dedupeParameterDescriptions(generated.paths)
 
-    for (const [path, item] of Object.entries<Json>(generated.paths)) {
-        for (const method of Object.keys(item)) {
-            if (spec.paths[path]?.[method]) {
-                throw new Error(
-                    `${method.toUpperCase()} ${path} is declared by both TSOA and a Zod route`,
-                )
-            }
+    for (const { path, method } of operations(generated.paths)) {
+        if (spec.paths[path]?.[method]) {
+            throw new Error(
+                `${method.toUpperCase()} ${path} is declared by both TSOA and a Zod route`,
+            )
         }
+    }
+    for (const [path, item] of Object.entries(generated.paths)) {
         spec.paths[path] = { ...spec.paths[path], ...item }
     }
 
-    spec.components.schemas ??= {}
-    for (const [name, schema] of Object.entries<Json>(
+    spec.components ??= {}
+    const schemas = (spec.components.schemas ??= {})
+    for (const [name, schema] of Object.entries(
         generated.components?.schemas ?? {},
     )) {
-        const existing = spec.components.schemas[name]
+        const existing = schemas[name]
         if (existing && JSON.stringify(existing) !== JSON.stringify(schema)) {
             throw new Error(
                 `component schema ${name} differs between TSOA and the Zod declaration`,
             )
         }
-        spec.components.schemas[name] = schema
+        schemas[name] = schema
     }
 
     // TSOA indents with tabs and ends the file without a newline.

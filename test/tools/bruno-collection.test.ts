@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
+import type { OpenAPIObject } from 'openapi3-ts/oas30'
 import { describe, expect, it } from 'vitest'
+import { operations } from '../../src/openapi/operations.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const BRUNO = path.join(ROOT, 'tools', 'bruno')
@@ -91,7 +93,7 @@ describe('Bruno API collection (#8)', () => {
     it.runIf(existsSync(SPEC))(
         'covers every endpoint in the OpenAPI spec',
         () => {
-            const spec = JSON.parse(readFileSync(SPEC, 'utf8'))
+            const spec = JSON.parse(readFileSync(SPEC, 'utf8')) as OpenAPIObject
             const covered = new Set(
                 requestFiles(BRUNO)
                     .map((f) => methodAndPath(readFileSync(f, 'utf8')))
@@ -99,12 +101,10 @@ describe('Bruno API collection (#8)', () => {
             )
 
             const missing: string[] = []
-            for (const [p, methods] of Object.entries<any>(spec.paths)) {
+            for (const { path: p, method } of operations(spec.paths)) {
                 const bruPath = p.replace(/\{(\w+)\}/g, ':$1') // {id} -> :id
-                for (const method of Object.keys(methods)) {
-                    const key = `${method.toLowerCase()} ${bruPath}`
-                    if (!covered.has(key)) missing.push(key)
-                }
+                const key = `${method} ${bruPath}`
+                if (!covered.has(key)) missing.push(key)
             }
             expect(missing).toEqual([])
         },
