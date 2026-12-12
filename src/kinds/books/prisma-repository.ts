@@ -1,17 +1,16 @@
 // BookRepository backed by Prisma. Prisma's types and error codes stay in this
 // file: callers see domain types and domain errors only (ADR 0011).
 
-import { databaseUnavailableReason, initPrisma, prisma } from '../../db/index'
 import type { Page } from '../../domain/catalog-repository'
-import {
-    ConflictError,
-    NotFoundError,
-    UnavailableError,
-    ValidationError,
-} from '../../domain/errors'
+import { NotFoundError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import type { Rating } from '../../domain/rating'
-import { logger } from '../../logger'
+import {
+    type PrismaClientSource,
+    prismaRunner,
+    searchClause,
+    sharedPrismaClient,
+} from '../prisma-support'
 import type {
     Book,
     BookDraft,
@@ -20,19 +19,10 @@ import type {
     BookRepository,
 } from './domain'
 
-/** Resolves the Prisma client, or throws `UnavailableError` if there is none. */
-export type PrismaClientSource = () => Promise<any>
-
-/**
- * The shared client from `src/db`, once initialised. When `DATABASE_URL` is
- * unset or the client failed to load, `src/db` installs stubs whose reads
- * return empty results; this refuses to use them.
- */
-export const sharedPrismaClient: PrismaClientSource = async () => {
-    await initPrisma()
-    const reason = databaseUnavailableReason()
-    if (reason) throw new UnavailableError(reason)
-    return prisma
+const MESSAGES = {
+    entity: 'Book',
+    conflict: 'ISBN already exists',
+    missingReference: 'Invalid authorIds: an author does not exist',
 }
 
 const AUTHORS = { authors: { include: { author: true } } } as const
@@ -57,40 +47,6 @@ function toBook(row: any): Book {
     }
 }
 
-// Connection-level failures: the server, not the request, is the problem.
-// https://www.prisma.io/docs/orm/reference/error-reference
-const CONNECTION_CODES = new Set([
-    'P1000',
-    'P1001',
-    'P1002',
-    'P1008',
-    'P1011',
-    'P1017',
-])
-
-/** Translate a Prisma failure into a domain error. Unknown errors pass through. */
-function translate(err: any, id?: number): unknown {
-    if (err instanceof UnavailableError) return err
-    const code: string | undefined = err?.code
-    if (code === 'P2025' && id !== undefined)
-        return new NotFoundError('Book', id)
-    if (code === 'P2002') return new ConflictError('ISBN already exists')
-    if (code === 'P2003') {
-        return new ValidationError(
-            'Invalid authorIds: an author does not exist',
-        )
-    }
-    if (
-        (code && CONNECTION_CODES.has(code)) ||
-        err?.name === 'PrismaClientInitializationError'
-    ) {
-        // Log the detail; the error a caller sees doesn't carry hostnames.
-        logger.error('book repository: database connection failed', err)
-        return new UnavailableError('connection failed')
-    }
-    return err
-}
-
 function where(filter: BookFilter) {
     const clause: any = {}
     if (filter.authorId !== undefined) {
@@ -100,28 +56,13 @@ function where(filter: BookFilter) {
     if (filter.minRating !== undefined) {
         clause.rating = { gte: filter.minRating }
     }
-    if (filter.search) {
-        clause.OR = [
-            { title: { contains: filter.search, mode: 'insensitive' } },
-            { description: { contains: filter.search, mode: 'insensitive' } },
-        ]
-    }
-    return clause
+    return { ...clause, ...searchClause(filter.search) }
 }
 
 export function createPrismaBookRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): BookRepository {
-    async function run<T>(
-        fn: (db: any) => Promise<T>,
-        id?: number,
-    ): Promise<T> {
-        try {
-            return await fn(await client())
-        } catch (err) {
-            throw translate(err, id)
-        }
-    }
+    const run = prismaRunner(client, MESSAGES)
 
     return {
         list: (filter: BookFilter, page: Page) =>

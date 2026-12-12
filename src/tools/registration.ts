@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import type { ZodRawShape } from 'zod'
+import type { ZodRawShape, z } from 'zod'
 
 /**
  * Configuration for an MCP tool — mirrors the shape the SDK's `registerTool`
@@ -10,6 +10,11 @@ export interface ToolDefinition {
     title?: string
     description: string
     inputSchema?: ZodRawShape
+    /**
+     * What a successful call returns. When set, the handler must also return
+     * the value as `structuredContent`; the SDK checks it against this.
+     */
+    outputSchema?: ZodRawShape | z.ZodObject
 }
 
 /** A tool handler: takes validated args, returns an MCP tool result. */

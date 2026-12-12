@@ -51,13 +51,14 @@ export interface RouteDefinition<
     /** OpenAPI-style path, e.g. `/api/books/{id}`. */
     path: string
     operationId: string
-    summary: string
+    /** Optional: a route moved from TSOA keeps the docs it had, which may be none. */
+    summary?: string
     description?: string
     tags: string[]
     security: SecurityRequirement[]
     params?: P
     query?: Q
-    body?: { schema: NonNullable<B>; description: string }
+    body?: { schema: NonNullable<B>; description?: string }
     /** The success response. `schema` also validates what the handler returns. */
     success: { status: number; description: string; schema: R }
     /** Documented non-success statuses (description only), e.g. `{ 404: 'Book not found' }`. */
@@ -86,8 +87,10 @@ export function defineRoute<
         method: def.method,
         path: def.path,
         operationId: def.operationId,
-        summary: def.summary,
-        description: def.description,
+        ...(def.summary !== undefined && { summary: def.summary }),
+        ...(def.description !== undefined && {
+            description: def.description,
+        }),
         tags: def.tags,
         security: def.security.map((s) => ({ ...s })),
         request: {
@@ -96,7 +99,9 @@ export function defineRoute<
             ...(def.body
                 ? {
                       body: {
-                          description: def.body.description,
+                          ...(def.body.description !== undefined && {
+                              description: def.body.description,
+                          }),
                           required: true,
                           content: {
                               'application/json': { schema: def.body.schema },

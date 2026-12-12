@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { NextFunction, Request, Response } from 'express'
+import { kindAuditEntities } from '../../kinds/index'
 import { logger } from '../../logger'
 
 /**
@@ -19,13 +20,17 @@ import { logger } from '../../logger'
  * tokens are logged, so no secrets leak into the audit trail.
  */
 
-/** Catalog route segment → singular entity name used in the audit record. */
+/**
+ * Catalog route segment → singular entity name used in the audit record. The
+ * registered kinds contribute their own (#229); the rest are listed until
+ * they move onto the factory (#230).
+ */
 const ENTITY_BY_SEGMENT: Record<string, string> = {
     books: 'book',
     authors: 'author',
-    movies: 'movie',
     videogames: 'videogame',
     'content-creators': 'content-creator',
+    ...kindAuditEntities(),
 }
 
 /** HTTP method → audit action. Reads (GET) are intentionally absent. */

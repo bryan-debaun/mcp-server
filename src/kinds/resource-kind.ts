@@ -1,0 +1,494 @@
+// `defineResourceKind()`: one definition per catalog kind becomes everything
+// that used to be hand-written per kind (ADR 0011, #229):
+//
+//   - the use cases (list/get/create/update/remove), shared by both surfaces;
+//   - the five MCP tools, with input and output schemas;
+//   - the five REST routes, through `defineRoute` (so the OpenAPI paths and
+//     components come with them);
+//   - the audit-log entity mapping;
+//   - the no-database registration (the Prisma models the kind owns).
+//
+// A kind lives in `src/kinds/<kind>/` and is one line in `src/kinds/index.ts`.
+// Anything a kind needs beyond its own CRUD goes in `additional`, so it never
+// has to edit a shared file.
+
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { type ZodRawShape, z } from 'zod'
+import '../openapi/extend'
+import type { Services } from '../composition'
+import type { CatalogRepository, Clock } from '../domain/catalog-repository'
+import { type WorkKind, workKind } from '../domain/work-kind'
+import { servicesOf } from '../http/services'
+import { defineRoute, type ZodRoute } from '../http/zod-route'
+import { createErrorResult } from '../tools/github-issues/results'
+import { registerTool } from '../tools/registration'
+
+export type AnyRepository = CatalogRepository<any, any, any, any>
+
+/** Loose input, as a tool call or request body delivers it. */
+export type KindInput = Record<string, unknown>
+
+/** A page of a kind's resources, under the kind's plural name. */
+export type KindPage = Record<string, unknown> & {
+    total: number
+    limit: number
+    offset: number
+}
+
+/** The use cases of one kind. The tools and the routes both call these. */
+export interface KindOperations {
+    list(input: KindInput): Promise<KindPage>
+    get(id: number): Promise<object>
+    create(input: KindInput): Promise<object>
+    update(id: number, input: KindInput): Promise<object>
+    remove(id: number): Promise<object>
+}
+
+type Action = 'create' | 'get' | 'list' | 'update' | 'delete'
+
+/**
+ * The escape hatch: resources a kind owns besides its own CRUD, e.g. Team,
+ * League and Venue for a sports-game kind (ADR 0011). They're contributed
+ * through the registry like everything else, so no shared file changes.
+ */
+export interface AdditionalResources {
+    /** Extra REST routes, declared with `defineRoute`. */
+    routes?: ZodRoute[]
+    /** Extra MCP tools. */
+    registerTools?(server: McpServer, services: Services): void
+    /** Audit entities for the extra routes: URL segment â†’ entity name. */
+    auditEntities?: Record<string, string>
+    /** Prisma models the extras own. */
+    prismaModels?: string[]
+}
+
+export interface ResourceKindDefinition<
+    View,
+    Draft,
+    Patch,
+    Filter,
+    Resource extends object,
+> {
+    /** Lower case, singular: "movie". The `WorkKind`, and the suffix of most tool names. */
+    name: string
+    /** Lower case, plural: "movies". The list tool's suffix and the list result's key. */
+    plural: string
+    /** For people, singular: "Movie". Messages, titles, and (without spaces) schema names. */
+    label: string
+    /** For people, plural: "Movies". Also the OpenAPI tag. */
+    labelPlural: string
+    /** The URL segment under `/api`. Defaults to `plural`. */
+    segment?: string
+
+    schemas: {
+        /** The resource as published: an OpenAPI component, and what the tools return. */
+        resource: z.ZodObject
+        /** Tool input for create. */
+        create: ZodRawShape
+        /** Tool input for update, without `id` (the factory adds it). */
+        update: ZodRawShape
+        /** Tool input for list, without `limit`/`offset` (the factory adds them). */
+        filter: ZodRawShape
+    }
+
+    /**
+     * REST shapes where they differ from the tool inputs. Left out, each is
+     * derived: the bodies are the tool inputs made strict, the query is the
+     * filter plus paging. A kind with a published contract to keep overrides
+     * them so the spec doesn't move.
+     */
+    http?: {
+        createBody?: z.ZodType
+        updateBody?: z.ZodType
+        listQuery?: z.ZodObject
+    }
+
+    /** Turn loose input into the domain's terms; the domain validates. */
+    draft(input: KindInput, now: Date): Draft
+    patch(input: KindInput, now: Date): Patch
+    filter(input: KindInput): Filter
+
+    /** A domain view â†’ the published representation. */
+    toResource(view: View): Resource
+
+    repositories: {
+        /** The Prisma adapter. */
+        production(): CatalogRepository<View, Draft, Patch, Filter>
+        /** The in-memory adapter, for tests. */
+        memory(clock: Clock): CatalogRepository<View, Draft, Patch, Filter>
+    }
+
+    /** Prisma models the kind owns (the no-database registration). */
+    prismaModels: string[]
+
+    /** Tool descriptions, where the defaults read badly ("a" vs "an"). */
+    toolDescriptions?: Partial<Record<Action, string>>
+
+    additional?: AdditionalResources
+}
+
+/** A kind, ready for the registry. */
+export interface ResourceKind {
+    name: WorkKind
+    /** The URL segment under `/api`. */
+    segment: string
+    /** URL segment â†’ audit entity name, for this kind and its extras. */
+    auditEntities: Record<string, string>
+    /** Prisma models the kind and its extras own. */
+    prismaModels: string[]
+    /** The REST routes, the kind's own and its extras'. */
+    routes: ZodRoute[]
+    createOperations(repository: AnyRepository, clock: Clock): KindOperations
+    productionRepository(): AnyRepository
+    memoryRepository(clock: Clock): AnyRepository
+    /** Register the MCP tools, the kind's own and its extras'. */
+    registerTools(server: McpServer, services: Services): void
+}
+
+const DEFAULT_LIMIT = 50
+
+/** The operations for `name`, from the services the app was built with. */
+export function operationsOf(services: Services, name: string): KindOperations {
+    const ops = services.kinds.get(name)
+    if (!ops) throw new Error(`no services for kind "${name}"`)
+    return ops
+}
+
+/** A success result carrying both the JSON text and the structured value. */
+function success(data: object): CallToolResult {
+    return {
+        content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+        structuredContent: data as Record<string, unknown>,
+    }
+}
+
+async function toolResult(fn: () => Promise<object>): Promise<CallToolResult> {
+    try {
+        return success(await fn())
+    } catch (error) {
+        return createErrorResult(
+            error instanceof Error ? error.message : String(error),
+        )
+    }
+}
+
+export function defineResourceKind<
+    View,
+    Draft,
+    Patch,
+    Filter,
+    Resource extends object,
+>(
+    def: ResourceKindDefinition<View, Draft, Patch, Filter, Resource>,
+): ResourceKind {
+    const name = workKind(def.name)
+    const segment = def.segment ?? def.plural
+    const typeName = def.label.replace(/\s+/g, '')
+    const typeNamePlural = def.labelPlural.replace(/\s+/g, '')
+    const extra = def.additional ?? {}
+
+    // -- use cases ----------------------------------------------------------
+
+    function createOperations(
+        repository: CatalogRepository<View, Draft, Patch, Filter>,
+        clock: Clock,
+    ): KindOperations {
+        const publish = (view: View) => def.toResource(view)
+        return {
+            async list(input) {
+                const limit =
+                    (input.limit as number | undefined) ?? DEFAULT_LIMIT
+                const offset = (input.offset as number | undefined) ?? 0
+                const found = await repository.list(def.filter(input), {
+                    limit,
+                    offset,
+                })
+                const resources = found.map(publish)
+                // `total` is the page's size, as it has always been; a true
+                // count would be a contract change.
+                return {
+                    [def.plural]: resources,
+                    total: resources.length,
+                    limit,
+                    offset,
+                }
+            },
+            get: async (id) => publish(await repository.get(id)),
+            create: async (input) =>
+                publish(await repository.create(def.draft(input, clock()))),
+            update: async (id, input) =>
+                publish(await repository.update(id, def.patch(input, clock()))),
+            remove: async (id) => publish(await repository.delete(id)),
+        }
+    }
+
+    // -- REST ---------------------------------------------------------------
+
+    const ops = (req: Parameters<typeof servicesOf>[0]) =>
+        operationsOf(servicesOf(req), name)
+    // The operations are typed for any kind; what they return is checked
+    // against the declared response schema at runtime (outside production).
+    const sent = (result: Promise<object>): Promise<any> => result
+
+    const createBody =
+        def.http?.createBody ??
+        z
+            .object(def.schemas.create)
+            .strict()
+            .openapi(`Create${typeName}Request`)
+    const updateBody =
+        def.http?.updateBody ??
+        z
+            .object(def.schemas.update)
+            .strict()
+            .openapi(`Update${typeName}Request`)
+    const listQuery =
+        def.http?.listQuery ??
+        z.object({
+            ...def.schemas.filter,
+            limit: z.number().optional(),
+            offset: z.number().optional(),
+        })
+    const listResponse = z
+        .object({
+            [def.plural]: z.array(def.schemas.resource),
+            total: z.number(),
+        })
+        .openapi(`List${typeNamePlural}Response`, {
+            additionalProperties: false,
+        })
+    const idParams = z.object({ id: z.number() })
+    const notFound = { 404: `${def.label} not found` }
+    const tags = [def.labelPlural]
+    const base = `/api/${segment}`
+    const read = [{ api_key: [] }]
+    const write = [{ jwt: ['admin'] }]
+
+    const ownRoutes = [
+        defineRoute({
+            method: 'get',
+            path: base,
+            operationId: `List${typeNamePlural}`,
+            tags,
+            security: read,
+            query: listQuery,
+            success: {
+                status: 200,
+                description: `${def.labelPlural} retrieved successfully`,
+                schema: listResponse,
+            },
+            handler: ({ req, query }) =>
+                sent(ops(req).list(query as KindInput)),
+        }),
+        defineRoute({
+            method: 'post',
+            path: base,
+            operationId: `Create${typeName}`,
+            tags,
+            security: write,
+            body: { schema: createBody },
+            success: {
+                status: 201,
+                description: `${def.label} created successfully`,
+                schema: def.schemas.resource,
+            },
+            handler: ({ req, body }) =>
+                sent(ops(req).create(body as KindInput)),
+        }),
+        defineRoute({
+            method: 'get',
+            path: `${base}/{id}`,
+            operationId: `Get${typeName}`,
+            tags,
+            security: read,
+            params: idParams,
+            success: {
+                status: 200,
+                description: `${def.label} retrieved successfully`,
+                schema: def.schemas.resource,
+            },
+            errors: notFound,
+            handler: ({ req, params }) => sent(ops(req).get(params.id)),
+        }),
+        defineRoute({
+            method: 'put',
+            path: `${base}/{id}`,
+            operationId: `Update${typeName}`,
+            tags,
+            security: write,
+            params: idParams,
+            body: { schema: updateBody },
+            success: {
+                status: 200,
+                description: `${def.label} updated successfully`,
+                schema: def.schemas.resource,
+            },
+            errors: notFound,
+            // The path decides which row; an `id` in the body is ignored.
+            handler: ({ req, params, body }) =>
+                sent(ops(req).update(params.id, body as KindInput)),
+        }),
+        defineRoute({
+            method: 'delete',
+            path: `${base}/{id}`,
+            operationId: `Delete${typeName}`,
+            tags,
+            security: write,
+            params: idParams,
+            success: {
+                status: 200,
+                description: `${def.label} deleted successfully`,
+                schema: z.object({ success: z.boolean() }),
+            },
+            errors: notFound,
+            handler: async ({ req, params }) => {
+                await ops(req).remove(params.id)
+                return { success: true }
+            },
+        }),
+    ]
+
+    // -- MCP tools ----------------------------------------------------------
+
+    // Loose, so a client that checks results against the advertised schema
+    // accepts the extra fields a resource carries (`statusLabel`).
+    const output = def.schemas.resource.loose()
+    const descriptions: Record<Action, string> = {
+        create: `Create a new ${def.name} (admin only)`,
+        get: `Get a ${def.name} by ID (public)`,
+        list: `List ${def.plural} with optional filters (public)`,
+        update: `Update an existing ${def.name} (admin only)`,
+        delete: `Delete a ${def.name} (admin only)`,
+        ...def.toolDescriptions,
+    }
+
+    function registerOwnTools(server: McpServer, kindOps: KindOperations) {
+        registerTool(
+            server,
+            `create-${def.name}`,
+            {
+                title: `Create ${def.label}`,
+                description: descriptions.create,
+                inputSchema: def.schemas.create,
+                outputSchema: output,
+            },
+            (args) => toolResult(() => kindOps.create(args)),
+        )
+        registerTool(
+            server,
+            `update-${def.name}`,
+            {
+                title: `Update ${def.label}`,
+                description: descriptions.update,
+                inputSchema: {
+                    id: z.number().describe(`${def.label} ID`),
+                    ...def.schemas.update,
+                },
+                outputSchema: output,
+            },
+            ({ id, ...changes }) =>
+                toolResult(() => kindOps.update(id, changes)),
+        )
+        registerTool(
+            server,
+            `delete-${def.name}`,
+            {
+                title: `Delete ${def.label}`,
+                description: descriptions.delete,
+                inputSchema: {
+                    id: z.number().describe(`${def.label} ID to delete`),
+                },
+                outputSchema: z.object({
+                    message: z.string(),
+                    [def.name]: output,
+                }),
+            },
+            ({ id }) =>
+                toolResult(async () => ({
+                    message: `${def.label} deleted successfully`,
+                    [def.name]: await kindOps.remove(id),
+                })),
+        )
+        registerTool(
+            server,
+            `get-${def.name}`,
+            {
+                title: `Get ${def.label}`,
+                description: descriptions.get,
+                inputSchema: {
+                    id: z.number().describe(`${def.label} ID to retrieve`),
+                },
+                outputSchema: output,
+            },
+            ({ id }) => toolResult(() => kindOps.get(id)),
+        )
+        registerTool(
+            server,
+            `list-${def.plural}`,
+            {
+                title: `List ${def.labelPlural}`,
+                description: descriptions.list,
+                inputSchema: {
+                    ...def.schemas.filter,
+                    limit: z
+                        .number()
+                        .optional()
+                        .describe('Maximum number of results (default 50)'),
+                    offset: z
+                        .number()
+                        .optional()
+                        .describe('Number of results to skip (default 0)'),
+                },
+                outputSchema: z.object({
+                    [def.plural]: z.array(output),
+                    total: z.number(),
+                    limit: z.number(),
+                    offset: z.number(),
+                }),
+            },
+            (args) => toolResult(() => kindOps.list(args)),
+        )
+    }
+
+    return {
+        name,
+        segment,
+        auditEntities: { [segment]: def.name, ...extra.auditEntities },
+        prismaModels: [...def.prismaModels, ...(extra.prismaModels ?? [])],
+        routes: [...ownRoutes, ...(extra.routes ?? [])],
+        createOperations: (repository, clock) =>
+            createOperations(repository, clock),
+        productionRepository: () => def.repositories.production(),
+        memoryRepository: (clock) => def.repositories.memory(clock),
+        registerTools(server, services) {
+            registerOwnTools(server, operationsOf(services, name))
+            extra.registerTools?.(server, services)
+        },
+    }
+}
+
+/**
+ * Check a registry: kind names, URL segments and Prisma models must not
+ * collide. Called once, where the registry is built.
+ */
+export function checkRegistry(kinds: readonly ResourceKind[]): void {
+    const seen = {
+        name: new Set<string>(),
+        segment: new Set<string>(),
+        model: new Set<string>(),
+    }
+    const claim = (what: keyof typeof seen, value: string) => {
+        if (seen[what].has(value)) {
+            throw new Error(`two kinds claim the ${what} "${value}"`)
+        }
+        seen[what].add(value)
+    }
+    for (const kind of kinds) {
+        claim('name', kind.name)
+        for (const segment of Object.keys(kind.auditEntities)) {
+            claim('segment', segment)
+        }
+        for (const model of kind.prismaModels) claim('model', model)
+    }
+}
