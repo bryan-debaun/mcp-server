@@ -30,14 +30,6 @@ import {
 } from './bets/index'
 // Book tools
 import { registerBookTools } from './books/index'
-// ContentCreator tools
-import {
-    registerCreateContentCreatorTool,
-    registerDeleteContentCreatorTool,
-    registerGetContentCreatorTool,
-    registerListContentCreatorsTool,
-    registerUpdateContentCreatorTool,
-} from './content-creators/index'
 import { registerGetUserTool } from './get-user'
 import { registerListUsersTool } from './list-users'
 // Résumé content (singleton) tools (#147)
@@ -77,13 +69,6 @@ export function registerDbTools(
 
     // Every registered kind's tools (src/kinds/index.ts, #229)
     for (const kind of kinds) kind.registerTools(server, services)
-
-    // ContentCreator tools
-    registerCreateContentCreatorTool(server)
-    registerGetContentCreatorTool(server)
-    registerListContentCreatorsTool(server)
-    registerUpdateContentCreatorTool(server)
-    registerDeleteContentCreatorTool(server)
 
     // Article tools
     registerCreateArticleTool(server)
