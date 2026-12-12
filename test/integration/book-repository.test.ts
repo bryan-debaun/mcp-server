@@ -14,12 +14,18 @@ if (!RUN_DB_TESTS) {
         it.skip('skipped - requires RUN_DB_INTEGRATION=true', () => {})
     })
 } else {
-    const tag = `contract-${randomUUID().slice(0, 8)}`
+    // One prefix per run (for cleanup), one tag per test (for isolation: the
+    // rows of earlier tests stay in the table until afterAll, and a list
+    // filtered by the run prefix alone would see them).
+    const runTag = `contract-${randomUUID().slice(0, 8)}`
+    let testSeq = 0
 
     afterAll(async () => {
         await initPrisma()
-        await prisma.book.deleteMany({ where: { title: { contains: tag } } })
-        await prisma.author.deleteMany({ where: { name: { contains: tag } } })
+        await prisma.book.deleteMany({ where: { title: { contains: runTag } } })
+        await prisma.author.deleteMany({
+            where: { name: { contains: runTag } },
+        })
     })
 
     bookRepositoryContract('Prisma', async () => {
@@ -28,7 +34,7 @@ if (!RUN_DB_TESTS) {
             repo: createPrismaBookRepository(),
             addAuthor: async (name) =>
                 (await prisma.author.create({ data: { name } })).id,
-            tag,
+            tag: `${runTag}-t${++testSeq}-`,
             missingId: 2_000_000_000,
         }
     })

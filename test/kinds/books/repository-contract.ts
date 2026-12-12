@@ -17,9 +17,9 @@ export interface ContractFixture {
     /** Create an author the repository can reference. */
     addAuthor(name: string): Promise<number>
     /**
-     * A string unique to this run, put in every title, so list filters only
-     * see this run's books when the store is shared (the integration DB has
-     * seed data).
+     * A string unique to this test, put in every title, so list filters see
+     * only this test's books when the store is shared (the integration DB has
+     * seed data, and earlier tests' rows until cleanup).
      */
     tag: string
     /** An id that no book has. */
