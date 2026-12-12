@@ -18,7 +18,7 @@ They have already drifted. Comparing each `Create*Request` / `Update*Request` in
 | `UpdateBookRequest` | `rating`, `review` |
 | the other 12 | in sync (`UpdateArticleRequest`'s `slug` is the path parameter, not drift) |
 
-So no HTTP caller can set a book's rating, while the same field works on movies, games and the rest, and nothing flagged it. That check only compared field *names*; types and optionality can drift the same way without even that much visibility.
+So no HTTP caller can set a book's rating, while the same field works on movies, games and the rest, and nothing flagged it (corrected below: it doesn't). That check only compared field *names*; types and optionality can drift the same way without even that much visibility.
 
 TSOA itself carries further costs:
 
@@ -68,3 +68,7 @@ How the migration goes:
 ## Alternatives considered
 
 See *Options considered*. Option 1 was rejected because it keeps the duplicate declarations and only detects drift after the fact. Option 3 was rejected because it is a framework migration whose cost is mostly in the parts of the server that have nothing to do with the REST spec.
+
+## Correction (2026-12-12)
+
+The Context section says the rating field "works on movies, games and the rest". It doesn't. Movies and video games have `rating`/`review`/`ratedAt` columns and return them, but neither their tools nor their HTTP requests accept them, so the drift table above missed it. Both sides were missing the field, so a comparison of the two found no difference. Fixed by #227; the root cause is addressed in [ADR 0011](0011-catalog-library-domain-model.md). The decision in this ADR is unaffected.
