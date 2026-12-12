@@ -38,7 +38,10 @@ import {
     type ResourceKindDefinition,
 } from '../../src/kinds/resource-kind'
 import { registry } from '../../src/openapi/registry'
-import { memoryReviewOperations } from '../support/in-memory-composition'
+import {
+    memoryBetOperations,
+    memoryReviewOperations,
+} from '../support/in-memory-composition'
 
 interface Widget {
     id: number
@@ -140,6 +143,7 @@ function servicesFor(kind: ResourceKind, repository: WidgetRepo): Services {
     return {
         kinds: new Map([[kind.name, kind.createOperations(repository, clock)]]),
         reviews: memoryReviewOperations(clock, { [kind.name]: repository }),
+        bets: memoryBetOperations(clock),
     }
 }
 

@@ -2,11 +2,16 @@
 // `registerDbDependentRoutes`) but must not touch a database: a
 // `vi.mock('../../src/composition', ...)` factory that keeps the real module
 // and makes `createServices()` default to in-memory repositories for every
-// registered kind (#229, #230).
+// registered kind (#229, #230), and the reviews and bets stores too.
 //
 //   vi.mock('../../src/composition', async (original) =>
 //       (await import('../support/in-memory-composition')).withInMemoryRepositories(original),
 //   )
+import { createMemoryBetRepository } from '../../src/betting/memory-repository'
+import {
+    type BetOperations,
+    createBetOperations,
+} from '../../src/betting/operations'
 import type * as Composition from '../../src/composition'
 import type { Clock } from '../../src/domain/catalog-repository'
 import { kinds } from '../../src/kinds/index'
@@ -51,6 +56,11 @@ export function memoryReviewOperations(
     )
 }
 
+/** Bet use cases over a fresh in-memory store (#242). */
+export function memoryBetOperations(clock: Clock): BetOperations {
+    return createBetOperations(createMemoryBetRepository(clock), clock)
+}
+
 export async function withInMemoryRepositories(
     importOriginal: () => Promise<unknown>,
 ): Promise<typeof Composition> {
@@ -65,6 +75,7 @@ export async function withInMemoryRepositories(
                     clock,
                     kinds: repositories,
                     reviews: memoryReviewRepository(repositories, clock),
+                    bets: createMemoryBetRepository(clock),
                 },
             )
         },

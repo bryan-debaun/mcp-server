@@ -1,10 +1,9 @@
-// Pure betting-math helpers + analytics aggregation (#128). No DB access here so
-// it's trivially unit-testable.
+// Betting analytics (#128): profit, ROI, hit rate, units and closing-line
+// value, over any set of bets. Moved into the domain from the tools (#242).
+//
+// This layer imports nothing outside `src/domain/` (enforced by Biome).
 
-/** Convert American odds to decimal odds (total return per 1 unit staked). */
-export function americanToDecimal(odds: number): number {
-    return odds > 0 ? 1 + odds / 100 : 1 + 100 / -odds
-}
+import { americanToDecimal } from './odds'
 
 export interface BetLike {
     status: string

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-    americanToDecimal,
     type BetLike,
     betProfit,
     computeMetrics,
-} from '../../../../src/tools/db/bets/metrics'
+} from '../../../src/domain/betting/metrics'
+import { americanToDecimal } from '../../../src/domain/betting/odds'
 
 describe('betting metrics math (#128)', () => {
     it('converts American odds to decimal', () => {

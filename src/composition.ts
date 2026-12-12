@@ -3,6 +3,9 @@
 // importing the database client, so tests can hand them in-memory adapters.
 // (No IoC container: ADR 0011 keeps this to plain functions.)
 
+import { type BetOperations, createBetOperations } from './betting/operations'
+import { createPrismaBetRepository } from './betting/prisma-repository'
+import type { BetRepository } from './domain/betting/repository'
 import { type Clock, systemClock } from './domain/catalog-repository'
 import type { ReviewRepository } from './domain/review'
 import { kinds } from './kinds/index'
@@ -23,6 +26,8 @@ export interface Dependencies {
     kinds?: Readonly<Record<string, AnyRepository>>
     /** The reviews of every kind (#238). Defaults to the Prisma adapter. */
     reviews?: ReviewRepository
+    /** The bet tracker's store (#242). Defaults to the Prisma adapter. */
+    bets?: BetRepository
 }
 
 /** The use cases built on them, shared by tools and routes. */
@@ -31,6 +36,8 @@ export interface Services {
     kinds: ReadonlyMap<string, KindOperations>
     /** Reviews of anything a kind registers. */
     reviews: ReviewOperations
+    /** The bet tracker: log, edit, settle, analyse (#242). */
+    bets: BetOperations
 }
 
 /** Production wiring: Prisma-backed repositories and the system clock. */
@@ -60,6 +67,10 @@ export function createServices(
                 ),
             deps.clock,
             kinds.map((kind) => kind.name),
+        ),
+        bets: createBetOperations(
+            deps.bets ?? createPrismaBetRepository(),
+            deps.clock,
         ),
     }
 }

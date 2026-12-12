@@ -101,6 +101,12 @@ export const SettleBetInputSchema = {
         .number()
         .optional()
         .describe('Total returned on a win (incl. stake); computed if omitted'),
+    correction: z
+        .boolean()
+        .optional()
+        .describe(
+            'Set true to change the result of a bet that is already settled; otherwise a settled bet is refused',
+        ),
 }
 
 export const BetAnalyticsInputSchema = {
