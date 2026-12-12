@@ -42,7 +42,7 @@ Writing my thoughts and a rating should work the same way for **everything worth
 
 ### What is not in scope
 
-- Bets, articles, the résumé, résumé requests and profiles keep their current shape. They are named below only so that nothing drags them into the catalog machinery.
+- Bets, articles, the résumé, résumé requests and profiles keep their current *schema*. They are named below only so that nothing drags them into the catalog machinery. (Amended: Betting and Publishing do take the layering, without the factory. See the amendment at the end.)
 - The GitHub Issues/Projects tools are integration code, not domain code. They are untouched.
 
 ## Decision
@@ -53,8 +53,8 @@ Writing my thoughts and a rating should work the same way for **everything worth
 | --- | --- | --- |
 | **Catalog** | Works (books, movies, video games, future kinds) and the creators who make them | Facts about the world. True whoever is reading. |
 | **Library** | My status with a work, and my reviews of works and creators | Facts about me. References works and creators by id and nothing more. |
-| **Betting** | Bets and their legs | Unchanged. A future kind (see the sports-games walk-through) may be *referenced* by a bet, by id. |
-| **Publishing** | Articles, the résumé, résumé download requests | Unchanged. |
+| **Betting** | Bets and their legs | Schema unchanged. Gets the domain layer and a repository port, but not the factory (amendment, #242). A future kind (see the sports-games walk-through) may be *referenced* by a bet, by id. |
+| **Publishing** | Articles, the résumé, résumé download requests | Schema unchanged. Gets the domain layer and repository ports, but not the factory (amendment, #243). |
 | **Identity** | Profiles, issuers, admin flag | Unchanged (#151 settled its shape). |
 
 The Catalog/Library split is the one this ADR acts on.
@@ -274,3 +274,28 @@ These are the places where this decision refines what the issues already say:
 - **#233:** it also drops `Creator.legacyContentCreatorId`, the singular `platform` and the per-kind rating columns, through the deprecation path.
 
 ADR 0010's context is corrected by #227's finding: it says ratings worked on movies and games, and they don't. See the correction note added to that ADR.
+
+## Amendment (2026-12-12): Betting and Publishing take the layering, not the factory
+
+The decision above applied the layering only to Catalog and Library, and left the other contexts "unchanged". #228 put Books behind a repository port, and that showed the payoff comes from the **layering**: a pure domain, ports with Prisma and in-memory adapters, use cases shared by the tools and the routes, an injected clock, and domain errors mapped by class. The factory is a separate thing, a convenience for catalog-style create/read/update/delete.
+
+Betting and Publishing have more real rules than any catalog kind:
+- **Betting:** settlement and payout, the status transitions (today a settled bet can be settled again), and closing-line value.
+- **Publishing:**
+  - the résumé-request quota (3 per trailing 30 days);
+  - the 72-hour download window and the 3-download cap;
+  - expiry computed when a request is read;
+  - the draft → published rule for articles.
+
+These are the rules most worth testing without a database. Being time-dependent, they're also the ones the injected clock exists for.
+
+**Decision:**
+- **Betting (#242) and Publishing (#243) get the same layering as Books:**
+  - their aggregates and rules in `src/domain/<context>/`, under the same import rule;
+  - repository ports, with Prisma and in-memory adapters held to shared contract tests;
+  - use cases shared by tools and routes.
+- **They do not use `defineResourceKind()`.** Their operations aren't uniform CRUD (settling a bet, approving a request, publishing an article), and forcing them into the factory would mean special cases or an "additional resources" hatch for nearly everything.
+- **Each context's move happens in the same PR as its controller's Zod-route migration (#219)**, so no controller is rewritten twice.
+- **Their schemas don't change.** The public contract doesn't either: oasdiff stays empty, unless a rule such as bet transitions deliberately changes a response.
+- **Identity (profiles) and the Spotify integration stay as they are.** Profiles carry little logic, and Spotify is an external API that already sits behind its own adapter.
+
