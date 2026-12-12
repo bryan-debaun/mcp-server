@@ -1,5 +1,30 @@
 import request from 'supertest'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest'
+
+// Pin the gateway key, as production has one. Without this the read tests
+// depended on the machine: config.ts loads a developer's .env.local (which sets
+// MCP_API_KEY, so unauthenticated reads 401) while CI has none (so the api_key
+// check is a no-op). vi.hoisted runs before the imports below, so before
+// config.ts parses the environment; dotenv never overrides a variable that is
+// already set, so this value wins over .env.local.
+const gatewayKey = vi.hoisted(() => {
+    const previous = process.env.MCP_API_KEY
+    process.env.MCP_API_KEY = 'test-gateway-key'
+    return { value: 'test-gateway-key', previous }
+})
+
+afterAll(() => {
+    if (gatewayKey.previous === undefined) delete process.env.MCP_API_KEY
+    else process.env.MCP_API_KEY = gatewayKey.previous
+})
 
 vi.mock('../../src/auth/jwt.js', () => ({
     verifyAccessToken: vi.fn(),
@@ -113,10 +138,20 @@ describe('Books routes (Zod-first, #218)', () => {
         expect(mockCallTool).not.toHaveBeenCalled()
     })
 
+    it('rejects a read without the gateway key (401)', async () => {
+        const missing = await request(app).get('/api/books')
+        expect(missing.status).toBe(401)
+        const wrong = await request(app)
+            .get('/api/books/7')
+            .set('X-Mcp-Api-Key', 'not-the-key')
+        expect(wrong.status).toBe(401)
+        expect(mockCallTool).not.toHaveBeenCalled()
+    })
+
     it('coerces list query parameters before calling the tool', async () => {
-        const res = await request(app).get(
-            '/api/books?limit=10&offset=5&minRating=7.5&status=COMPLETED',
-        )
+        const res = await request(app)
+            .get('/api/books?limit=10&offset=5&minRating=7.5&status=COMPLETED')
+            .set('X-Mcp-Api-Key', gatewayKey.value)
         expect(res.status).toBe(200)
         expect(mockCallTool).toHaveBeenCalledWith('list-books', {
             limit: 10,
@@ -127,14 +162,18 @@ describe('Books routes (Zod-first, #218)', () => {
     })
 
     it('GET /api/books/:id returns the book with authors', async () => {
-        const res = await request(app).get('/api/books/7')
+        const res = await request(app)
+            .get('/api/books/7')
+            .set('X-Mcp-Api-Key', gatewayKey.value)
         expect(res.status).toBe(200)
         expect(res.body.authors).toEqual([{ id: 1, name: 'FH' }])
         expect(mockCallTool).toHaveBeenCalledWith('get-book', { id: 7 })
     })
 
     it('rejects a non-numeric id (400)', async () => {
-        const res = await request(app).get('/api/books/abc')
+        const res = await request(app)
+            .get('/api/books/abc')
+            .set('X-Mcp-Api-Key', gatewayKey.value)
         expect(res.status).toBe(400)
         expect(mockCallTool).not.toHaveBeenCalled()
     })
