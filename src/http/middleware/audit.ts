@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { NextFunction, Request, Response } from 'express'
 import { kindAuditEntities } from '../../kinds/index'
 import { logger } from '../../logger'
+import { REVIEWS_SEGMENT } from '../../reviews/routes'
 
 /**
  * Admin **catalog mutation** audit logging (#37).
@@ -25,7 +26,10 @@ import { logger } from '../../logger'
  * registered kinds contribute their own (#229); the rest are listed until
  * they move onto the factory (#230).
  */
-const ENTITY_BY_SEGMENT: Record<string, string> = kindAuditEntities()
+const ENTITY_BY_SEGMENT: Record<string, string> = {
+    ...kindAuditEntities(),
+    [REVIEWS_SEGMENT]: 'review',
+}
 
 /** HTTP method → audit action. Reads (GET) are intentionally absent. */
 const ACTION_BY_METHOD: Record<string, 'create' | 'update' | 'delete'> = {
@@ -35,7 +39,8 @@ const ACTION_BY_METHOD: Record<string, 'create' | 'update' | 'delete'> = {
     DELETE: 'delete',
 }
 
-const CATALOG_PATH = /^\/api\/([^/]+)(?:\/([^/?]+))?\/?$/
+// `/api/{segment}[/{id}]`, or `/api/{segment}/{id}/reviews` to review it (#238).
+const CATALOG_PATH = /^\/api\/([^/]+)(?:\/([^/?]+))?(?:\/(reviews))?\/?$/
 
 export function auditAdminCatalogMutations(
     req: Request,
@@ -46,10 +51,13 @@ export function auditAdminCatalogMutations(
     if (!action) return next()
 
     const match = CATALOG_PATH.exec(req.path)
-    const entityType = match ? ENTITY_BY_SEGMENT[match[1]] : undefined
-    if (!entityType) return next()
+    const parentType = match ? ENTITY_BY_SEGMENT[match[1]] : undefined
+    if (!match || !parentType) return next()
 
-    const pathId = match?.[2]
+    // A new review of something: the review is the entity, the thing its subject.
+    const reviewOf = match[3] ? { type: parentType, id: match[2] } : undefined
+    const entityType = reviewOf ? 'review' : parentType
+    const pathId = reviewOf ? undefined : match[2]
     const requestId =
         (req.headers['x-request-id'] as string | undefined) || randomUUID()
 
@@ -85,6 +93,7 @@ export function auditAdminCatalogMutations(
                 action,
                 entityType,
                 entityId,
+                ...(reviewOf && { subject: reviewOf }),
                 actor,
                 requestId,
                 ip: req.ip,

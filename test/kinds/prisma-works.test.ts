@@ -61,6 +61,31 @@ describe('workFields', () => {
         })
     })
 
+    it('keeps showing the last rating when a newer review has only text (#238)', () => {
+        const fields = workFields(
+            work({
+                reviews: [
+                    {
+                        rating: null,
+                        body: 'Halfway again',
+                        reviewedAt: at('2026-05-01'),
+                    },
+                    { rating: 8, body: null, reviewedAt: at('2026-03-01') },
+                    {
+                        rating: 5,
+                        body: 'Slow start',
+                        reviewedAt: at('2020-01-01'),
+                    },
+                ],
+            }),
+        )
+        expect(fields).toMatchObject({
+            rating: 8,
+            ratedAt: at('2026-03-01'),
+            review: 'Halfway again',
+        })
+    })
+
     it('has no ratedAt for a review without a rating, as before', () => {
         const fields = workFields(
             work({
@@ -93,12 +118,11 @@ describe('workFields', () => {
 })
 
 describe('workWhere', () => {
-    it('filters on the library entry, the reviews and the work', () => {
+    it('filters on the library entry and the work, leaving minRating to list', () => {
         expect(
             workWhere({ status: 'IN_PROGRESS', minRating: 7, search: 'arr' }),
         ).toEqual({
             libraryEntry: { status: 'IN_PROGRESS' },
-            reviews: { some: { rating: { gte: 7 } } },
             OR: [
                 { title: { contains: 'arr', mode: 'insensitive' } },
                 { description: { contains: 'arr', mode: 'insensitive' } },
@@ -141,7 +165,7 @@ describe('updateWork', () => {
             work: { update: vi.fn(async () => ({})) },
             libraryEntry: { upsert: vi.fn(async () => ({})) },
             review: {
-                findFirst: vi.fn(async () => latest),
+                findMany: vi.fn(async () => [latest]),
                 create: vi.fn(async () => ({})),
                 update: vi.fn(async () => ({})),
                 delete: vi.fn(async () => ({})),
@@ -174,8 +198,36 @@ describe('updateWork', () => {
         expect(tx.review.update).not.toHaveBeenCalled()
     })
 
+    it('clears a rating on the review it is shown from, and puts a new one on the newest (#238)', async () => {
+        const note = {
+            id: 6,
+            rating: null,
+            body: 'Halfway',
+            reviewedAt: at('2026-03-01'),
+        }
+        tx.review.findMany.mockResolvedValueOnce([note, latest])
+        await updateWork(tx, 10, { rating: null, ratedAt: null })
+        // The newest is a note: the rating shown is review 5's.
+        expect(tx.review.update).toHaveBeenCalledWith({
+            where: { id: 5 },
+            data: { rating: null, body: 'Fine' },
+        })
+
+        tx.review.update.mockClear()
+        tx.review.findMany.mockResolvedValueOnce([note, latest])
+        await updateWork(tx, 10, {
+            rating: 9 as Rating,
+            ratedAt: at('2026-04-01'),
+        })
+        expect(tx.review.update).toHaveBeenCalledTimes(1)
+        expect(tx.review.update).toHaveBeenCalledWith({
+            where: { id: 6 },
+            data: { rating: 9, body: 'Halfway', reviewedAt: at('2026-04-01') },
+        })
+    })
+
     it('creates a review when there is none', async () => {
-        tx.review.findFirst.mockResolvedValueOnce(null)
+        tx.review.findMany.mockResolvedValueOnce([])
         await updateWork(tx, 10, {
             rating: 8 as Rating,
             ratedAt: at('2026-02-01'),
@@ -196,7 +248,7 @@ describe('updateWork', () => {
             where: { id: 10 },
             data: { title: 'Renamed', updatedAt: expect.any(Date) },
         })
-        expect(tx.review.findFirst).not.toHaveBeenCalled()
+        expect(tx.review.findMany).not.toHaveBeenCalled()
         expect(tx.libraryEntry.upsert).not.toHaveBeenCalled()
     })
 
@@ -219,10 +271,12 @@ describe('createPrismaWorkRepository', () => {
         work: work(),
     }
     let movie: any
-    const client = async () => ({ movie })
+    let queryRaw: any
+    const client = async () => ({ movie, $queryRaw: queryRaw })
 
     beforeEach(() => {
         registered.length = 0
+        queryRaw = vi.fn(async () => [])
         movie = {
             findMany: vi.fn(async () => [row]),
             findUnique: vi.fn(async () => row),
@@ -238,15 +292,36 @@ describe('createPrismaWorkRepository', () => {
 
     it('lists newest work first, the detail id breaking ties', async () => {
         await createPrismaMovieRepository(client).list(
-            { minRating: 7 },
+            { search: 'arr' },
             { limit: 10, offset: 20 },
         )
         expect(movie.findMany).toHaveBeenCalledWith(
             expect.objectContaining({
-                where: { work: { reviews: { some: { rating: { gte: 7 } } } } },
+                where: {
+                    work: expect.objectContaining({ OR: expect.any(Array) }),
+                },
                 take: 10,
                 skip: 20,
                 orderBy: [{ work: { createdAt: 'desc' } }, { id: 'desc' }],
+            }),
+        )
+        expect(queryRaw).not.toHaveBeenCalled()
+    })
+
+    it("compares minRating with each work's latest review only (#238)", async () => {
+        queryRaw.mockResolvedValueOnce([{ workId: 10 }, { workId: 12 }])
+        await createPrismaMovieRepository(client).list(
+            { minRating: 7 },
+            { limit: 10, offset: 0 },
+        )
+        // The latest review per work, via DISTINCT ON, compared with the bound.
+        const [sql, min] = queryRaw.mock.calls[0]
+        expect(sql.join('?')).toMatch(/DISTINCT ON \("workId"\)/)
+        expect(sql.join('?')).toMatch(/"reviewedAt" DESC, id DESC/)
+        expect(min).toBe(7)
+        expect(movie.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { AND: [{ work: {} }, { workId: { in: [10, 12] } }] },
             }),
         )
     })

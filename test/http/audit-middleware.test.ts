@@ -36,6 +36,11 @@ function makeApp(user: unknown = DEFAULT_USER) {
         res.status(200).json({ success: true }),
     )
     app.get('/api/books', (_req, res) => res.json({ books: [] }))
+    app.post('/api/books/:id/reviews', (_req, res) =>
+        res.status(201).json({ id: 5, subject: 'book' }),
+    )
+    app.patch('/api/reviews/:id', (_req, res) => res.json({ id: 5 }))
+    app.delete('/api/reviews/:id', (_req, res) => res.json({ success: true }))
     app.post('/api/admin/spotify/oauth-callback', (_req, res) =>
         res.status(200).json({ ok: true }),
     )
@@ -93,6 +98,38 @@ describe('auditAdminCatalogMutations (#37 — admin catalog audit logging)', () 
             entityType: 'movie',
             entityId: '9',
         })
+    })
+
+    it('logs a new review as a review, naming what it reviews (#238)', async () => {
+        await request(makeApp())
+            .post('/api/books/12/reviews')
+            .send({ rating: 8 })
+            .expect(201)
+        expect(auditEntries()[0]).toMatchObject({
+            action: 'create',
+            entityType: 'review',
+            entityId: 5,
+            subject: { type: 'book', id: '12' },
+        })
+    })
+
+    it('logs edits and deletes of a review by its id (#238)', async () => {
+        const app = makeApp()
+        await request(app).patch('/api/reviews/5').send({ rating: 9 })
+        await request(app).delete('/api/reviews/5')
+        expect(auditEntries()).toEqual([
+            expect.objectContaining({
+                action: 'update',
+                entityType: 'review',
+                entityId: '5',
+            }),
+            expect.objectContaining({
+                action: 'delete',
+                entityType: 'review',
+                entityId: '5',
+            }),
+        ])
+        expect(auditEntries()[0].subject).toBeUndefined()
     })
 
     it('does not log reads (GET)', async () => {

@@ -15,14 +15,18 @@ Feature: An MCP client can open a session and see the tools
     And the JSON-RPC result names the server and its protocol version
     And the result advertises tools
 
-  Scenario: tools/list includes the catalog tools and no GitHub tools
+  Scenario: tools/list includes the catalog and review tools and no GitHub tools
     When an MCP tools/list request is sent with bearer "secret-key"
     Then the response status is 200
     And the listed tools include:
-      | list-books   |
-      | get-book     |
-      | list-authors |
-      | list-movies  |
+      | list-books    |
+      | get-book      |
+      | list-authors  |
+      | list-movies   |
+      | add-review    |
+      | list-reviews  |
+      | update-review |
+      | delete-review |
     And the listed tools do not include:
       | get-issue          |
       | create-issue       |

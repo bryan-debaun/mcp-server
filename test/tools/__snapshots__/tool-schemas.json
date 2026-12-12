@@ -1,5 +1,57 @@
 [
   {
+    "name": "add-review",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string",
+          "enum": [
+            "book",
+            "author",
+            "movie",
+            "videogame",
+            "content-creator"
+          ],
+          "description": "What kind of thing is reviewed"
+        },
+        "id": {
+          "type": "number",
+          "description": "The reviewed thing's id"
+        },
+        "rating": {
+          "description": "Your rating, a whole number from 1 to 10. Null clears it.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "description": "What you thought, in words. Null clears it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "description": "When you formed the opinion (ISO 8601). Defaults to now; set it to backdate one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "approve-resume-download-request",
     "inputSchema": {
       "type": "object",
@@ -600,6 +652,22 @@
     }
   },
   {
+    "name": "delete-review",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "number",
+          "description": "Review ID to delete"
+        }
+      },
+      "required": [
+        "reviewId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "delete-videogame",
     "inputSchema": {
       "type": "object",
@@ -1179,6 +1247,42 @@
           "type": "number"
         }
       },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list-reviews",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string",
+          "enum": [
+            "book",
+            "author",
+            "movie",
+            "videogame",
+            "content-creator"
+          ],
+          "description": "What kind of thing is reviewed"
+        },
+        "id": {
+          "type": "number",
+          "description": "The reviewed thing's id"
+        },
+        "limit": {
+          "description": "Maximum number of results (default 50)",
+          "type": "number"
+        },
+        "offset": {
+          "description": "Number of results to skip (default 0)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "subject",
+        "id"
+      ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }
   },
@@ -1809,6 +1913,46 @@
       },
       "required": [
         "document"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "update-review",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "number",
+          "description": "Review ID"
+        },
+        "rating": {
+          "description": "Your rating, a whole number from 1 to 10. Null clears it.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "description": "What you thought, in words. Null clears it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "description": "When you formed the opinion (ISO 8601). Defaults to now; set it to backdate one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reviewId"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }

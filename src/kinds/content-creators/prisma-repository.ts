@@ -8,6 +8,7 @@
 
 import type { Page } from '../../domain/catalog-repository'
 import { NotFoundError } from '../../domain/errors'
+import type { ReviewTargets } from '../../reviews/prisma-repository'
 import {
     type PrismaClientSource,
     prismaRunner,
@@ -43,6 +44,31 @@ function toContentCreator(creator: any): ContentCreator {
 function creatorData(change: ContentCreatorPatch) {
     const { description, ...rest } = change
     return { ...rest, ...(description !== undefined && { bio: description }) }
+}
+
+/**
+ * Where the review adapter files a content creator's reviews: their creator,
+ * found by the old id the API still uses (#238).
+ */
+export function contentCreatorReviewTargets(): ReviewTargets {
+    return {
+        async resolve(db, id) {
+            const creator = await db.creator.findUnique({
+                where: { legacyContentCreatorId: id },
+                select: { id: true },
+            })
+            if (!creator) throw new NotFoundError('Content creator', id)
+            return { creatorId: creator.id }
+        },
+        async idOf(db, target) {
+            if (target.creatorId === undefined) return null
+            const creator = await db.creator.findUnique({
+                where: { id: target.creatorId },
+                select: { legacyContentCreatorId: true },
+            })
+            return creator?.legacyContentCreatorId ?? null
+        },
+    }
 }
 
 export function createPrismaContentCreatorRepository(

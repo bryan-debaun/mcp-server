@@ -22,7 +22,11 @@ import {
     patchMovie,
 } from './domain'
 import { createMemoryMovieRepository } from './memory-repository'
-import { createPrismaMovieRepository, MOVIE_MODEL } from './prisma-repository'
+import {
+    createPrismaMovieRepository,
+    MOVIE_MODEL,
+    movieReviewTargets,
+} from './prisma-repository'
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */
 function changesFrom(input: KindInput): MovieChanges {
@@ -101,6 +105,7 @@ export const movies = defineResourceKind({
     repositories: {
         production: () => createPrismaMovieRepository(),
         memory: (clock) => createMemoryMovieRepository(clock),
+        reviewTargets: movieReviewTargets,
     },
     prismaModels: [MOVIE_MODEL],
 })

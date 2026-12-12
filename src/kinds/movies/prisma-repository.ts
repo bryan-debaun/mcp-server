@@ -5,7 +5,11 @@
 // `../prisma-works`.
 
 import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
-import { createPrismaWorkRepository, workWhere } from '../prisma-works'
+import {
+    createPrismaWorkRepository,
+    workReviewTargets,
+    workWhere,
+} from '../prisma-works'
 import {
     MOVIE_CONFLICT_MESSAGE,
     type Movie,
@@ -17,6 +21,9 @@ import {
 
 /** The Prisma model this kind owns. */
 export const MOVIE_MODEL = 'movie'
+
+/** Where the review adapter files a movie's reviews (#238). */
+export const movieReviewTargets = () => workReviewTargets(MOVIE_MODEL, 'Movie')
 
 export function createPrismaMovieRepository(
     client: PrismaClientSource = sharedPrismaClient,

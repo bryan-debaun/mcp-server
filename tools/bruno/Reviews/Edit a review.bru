@@ -1,0 +1,124 @@
+meta {
+  name: Edit a review
+  type: http
+  seq: 1
+  tags: [
+    Reviews
+  ]
+}
+
+patch {
+  url: {{baseUrl}}/api/reviews/:reviewId
+  body: json
+  auth: bearer
+}
+
+params:path {
+  @description('Review ID')
+  reviewId: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "rating": 0,
+    "body": "",
+    "reviewedAt": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  Only the fields given change. A review must keep a rating or some text; delete it instead.
+}
+
+example {
+  name: 200 Response
+  description: Review updated
+  
+  request: {
+    url: {{baseUrl}}/api/reviews/:reviewId
+    method: PATCH
+    mode: json
+    params:path: {
+      reviewId: 
+    }
+  
+    body:json: {
+      {
+        "rating": 0,
+        "body": "",
+        "reviewedAt": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "subject": "",
+          "subjectId": 0,
+          "rating": 0,
+          "body": "",
+          "reviewedAt": "",
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Review not found
+  
+  request: {
+    url: {{baseUrl}}/api/reviews/:reviewId
+    method: PATCH
+    mode: json
+    params:path: {
+      reviewId: 
+    }
+  
+    body:json: {
+      {
+        "rating": 0,
+        "body": "",
+        "reviewedAt": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

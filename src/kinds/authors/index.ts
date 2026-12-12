@@ -25,7 +25,11 @@ import {
     patchAuthor,
 } from './domain'
 import { createMemoryAuthorRepository } from './memory-repository'
-import { AUTHOR_MODEL, createPrismaAuthorRepository } from './prisma-repository'
+import {
+    AUTHOR_MODEL,
+    authorReviewTargets,
+    createPrismaAuthorRepository,
+} from './prisma-repository'
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */
 function changesFrom(input: KindInput): AuthorChanges {
@@ -99,6 +103,7 @@ export const authors = defineResourceKind({
     repositories: {
         production: () => createPrismaAuthorRepository(),
         memory: (clock) => createMemoryAuthorRepository(clock),
+        reviewTargets: authorReviewTargets,
     },
     prismaModels: [AUTHOR_MODEL],
 })

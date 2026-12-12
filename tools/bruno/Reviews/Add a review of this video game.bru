@@ -1,0 +1,124 @@
+meta {
+  name: Add a review of this video game
+  type: http
+  seq: 12
+  tags: [
+    Reviews
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/videogames/:id/reviews
+  body: json
+  auth: bearer
+}
+
+params:path {
+  @description('Video game ID')
+  id: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "rating": 0,
+    "body": "",
+    "reviewedAt": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.
+}
+
+example {
+  name: 201 Response
+  description: Review added
+  
+  request: {
+    url: {{baseUrl}}/api/videogames/:id/reviews
+    method: POST
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "rating": 0,
+        "body": "",
+        "reviewedAt": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 201
+      text: Created
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "subject": "",
+          "subjectId": 0,
+          "rating": 0,
+          "body": "",
+          "reviewedAt": "",
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Video game not found
+  
+  request: {
+    url: {{baseUrl}}/api/videogames/:id/reviews
+    method: POST
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "rating": 0,
+        "body": "",
+        "reviewedAt": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

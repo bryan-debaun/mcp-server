@@ -21,6 +21,8 @@ import type { CatalogRepository, Clock } from '../domain/catalog-repository'
 import { type WorkKind, workKind } from '../domain/work-kind'
 import { servicesOf } from '../http/services'
 import { defineRoute, type ZodRoute } from '../http/zod-route'
+import type { ReviewTargets } from '../reviews/prisma-repository'
+import { REVIEWS_SEGMENT, subjectReviewRoutes } from '../reviews/routes'
 import { registerTool } from '../tools/registration'
 import { createErrorResult } from '../tools/results'
 
@@ -159,6 +161,8 @@ export interface ResourceKindDefinition<
         production(): CatalogRepository<View, Draft, Patch, Filter>
         /** The in-memory adapter, for tests. */
         memory(clock: Clock): CatalogRepository<View, Draft, Patch, Filter>
+        /** How the Prisma review adapter files this kind's reviews (#238). */
+        reviewTargets(): ReviewTargets
     }
 
     /** Prisma models the kind owns (the no-database registration). */
@@ -179,8 +183,10 @@ export interface ResourceKind {
     auditEntities: Record<string, string>
     /** Prisma models the kind and its extras own. */
     prismaModels: string[]
-    /** The REST routes, the kind's own and its extras'. */
+    /** The REST routes: the kind's own, its reviews' and its extras'. */
     routes: ZodRoute[]
+    /** How the Prisma review adapter files this kind's reviews. */
+    reviewTargets(): ReviewTargets
     createOperations(repository: AnyRepository, clock: Clock): KindOperations
     productionRepository(): AnyRepository
     memoryRepository(clock: Clock): AnyRepository
@@ -541,7 +547,18 @@ export function defineResourceKind<
         segment,
         auditEntities: { [segment]: def.name, ...extra.auditEntities },
         prismaModels: [...def.prismaModels, ...(extra.prismaModels ?? [])],
-        routes: [...ownRoutes, ...(extra.routes ?? [])],
+        routes: [
+            ...ownRoutes,
+            // Every kind can be reviewed (#238), with no code of its own.
+            ...subjectReviewRoutes({
+                name: def.name,
+                segment,
+                typeName,
+                label: def.label,
+            }),
+            ...(extra.routes ?? []),
+        ],
+        reviewTargets: () => def.repositories.reviewTargets(),
         createOperations: (repository, clock) =>
             createOperations(repository, clock),
         productionRepository: () => def.repositories.production(),
@@ -563,6 +580,8 @@ export function checkRegistry(kinds: readonly ResourceKind[]): void {
         segment: new Set<string>(),
         model: new Set<string>(),
     }
+    // The shared review routes live at /api/reviews.
+    seen.segment.add(REVIEWS_SEGMENT)
     const claim = (what: keyof typeof seen, value: string) => {
         if (seen[what].has(value)) {
             throw new Error(`two kinds claim the ${what} "${value}"`)

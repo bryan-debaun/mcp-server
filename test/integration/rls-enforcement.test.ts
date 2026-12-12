@@ -10,8 +10,14 @@ import {
     withRequestClaims,
     writeTransaction,
 } from '../../src/db/with-request-claims'
+import type { Rating } from '../../src/domain/rating'
+import { workKind } from '../../src/domain/work-kind'
 import { draftMovie } from '../../src/kinds/movies/domain'
-import { createPrismaMovieRepository } from '../../src/kinds/movies/prisma-repository'
+import {
+    createPrismaMovieRepository,
+    movieReviewTargets,
+} from '../../src/kinds/movies/prisma-repository'
+import { createPrismaReviewRepository } from '../../src/reviews/prisma-repository'
 
 const RUN_DB_TESTS = process.env.RUN_DB_INTEGRATION === 'true'
 
@@ -265,6 +271,57 @@ describe('RLS enforcement (ORR gap #7)', () => {
                 admin,
                 async () => await movies().delete(created.id),
             )
+        })
+
+        it('reviews (#238): an admin adds one, the latest-rating filter reads it, a non-admin is BLOCKED', async () => {
+            const admin = { role: 'admin', email: 'brn.dbn@gmail.com' }
+            const reviews = createPrismaReviewRepository(
+                new Map([['movie', movieReviewTargets()]]),
+                async () =>
+                    new Proxy(db, {
+                        get: (target, key) =>
+                            key === '$writeTransaction'
+                                ? writeTransaction(base)
+                                : target[key],
+                    }),
+            )
+            const subject = (id: number) => ({ kind: workKind('movie'), id })
+            const created = await runWithDbContext(
+                admin,
+                async () => await movies().create(draft('rls-tx-review')),
+            )
+            try {
+                const content = {
+                    rating: 3 as Rating,
+                    body: null,
+                    reviewedAt: new Date(),
+                }
+                await expect(
+                    runWithDbContext(
+                        { role: 'user', email: 'someone@example.com' },
+                        async () =>
+                            await reviews.add(subject(created.id), content),
+                    ),
+                ).rejects.toThrow(/row-level security/i)
+                await runWithDbContext(
+                    admin,
+                    async () => await reviews.add(subject(created.id), content),
+                )
+                // The latest review (3) now hides the created one (8).
+                const rated = await movies().list(
+                    { minRating: 8, search: 'rls-tx-review' },
+                    { limit: 10, offset: 0 },
+                )
+                expect(rated).toEqual([])
+                expect(await movies().get(created.id)).toMatchObject({
+                    rating: 3,
+                })
+            } finally {
+                await runWithDbContext(
+                    admin,
+                    async () => await movies().delete(created.id),
+                )
+            }
         })
     })
 
