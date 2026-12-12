@@ -97,98 +97,6 @@
     }
   },
   {
-    "name": "bulk-set-project-field-values",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "repo": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Repository name (just the name, not owner/repo)"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        },
-        "updates": {
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "issueNumber": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Issue number"
-              },
-              "fields": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                },
-                "description": "Map of field names to values"
-              }
-            },
-            "required": [
-              "issueNumber",
-              "fields"
-            ]
-          },
-          "description": "Array of updates, each with issueNumber and fields"
-        }
-      },
-      "required": [
-        "owner",
-        "repo",
-        "projectNumber",
-        "updates"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "close-issue",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "repo": {
-          "type": "string",
-          "pattern": "^[^/]+\\/[^/]+$",
-          "description": "Repository in owner/repo format (e.g., 'owner/repo')"
-        },
-        "issueNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Issue number"
-        },
-        "comment": {
-          "description": "Comment to add before closing",
-          "type": "string"
-        }
-      },
-      "required": [
-        "repo",
-        "issueNumber"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
     "name": "create-article",
     "inputSchema": {
       "type": "object",
@@ -465,102 +373,6 @@
     }
   },
   {
-    "name": "create-issue",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "repo": {
-          "type": "string",
-          "pattern": "^[^/]+\\/[^/]+$",
-          "description": "Repository in owner/repo format (e.g., 'owner/repo')"
-        },
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Issue title"
-        },
-        "body": {
-          "description": "Issue body/description (Markdown allowed)",
-          "type": "string"
-        },
-        "bodyFile": {
-          "description": "Path to a Markdown file to use as the issue body",
-          "type": "string"
-        },
-        "bodyJson": {
-          "description": "JSON payload to convert to Markdown for the issue body"
-        },
-        "labels": {
-          "description": "Comma-separated labels to add",
-          "type": "string"
-        },
-        "assignees": {
-          "description": "Comma-separated GitHub usernames to assign to the issue",
-          "type": "string"
-        },
-        "milestone": {
-          "description": "Milestone number to assign to the issue",
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": [
-        "repo",
-        "title"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "create-issue-in-project",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "repo": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Repository name (just the repo name, not owner/repo)"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        },
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Issue title"
-        },
-        "body": {
-          "description": "Issue body (Markdown allowed)",
-          "type": "string"
-        },
-        "labels": {
-          "description": "Comma-separated labels to add to the issue",
-          "type": "string"
-        },
-        "status": {
-          "description": "Status column name to place the issue in (e.g. 'Todo', 'In Progress')",
-          "type": "string"
-        }
-      },
-      "required": [
-        "owner",
-        "repo",
-        "projectNumber",
-        "title"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
     "name": "create-movie",
     "inputSchema": {
       "type": "object",
@@ -605,55 +417,6 @@
       },
       "required": [
         "title"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "create-project-field",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Field name"
-        },
-        "dataType": {
-          "type": "string",
-          "enum": [
-            "TEXT",
-            "NUMBER",
-            "DATE",
-            "SINGLE_SELECT",
-            "ITERATION"
-          ],
-          "description": "Field type: TEXT, NUMBER, DATE, SINGLE_SELECT, or ITERATION"
-        },
-        "options": {
-          "description": "Options for SINGLE_SELECT field (required if dataType is SINGLE_SELECT)",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "owner",
-        "projectNumber",
-        "name",
-        "dataType"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }
@@ -832,36 +595,6 @@
       },
       "required": [
         "id"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "delete-project-field",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        },
-        "fieldName": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Field name to delete"
-        }
-      },
-      "required": [
-        "owner",
-        "projectNumber",
-        "fieldName"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }
@@ -1066,30 +799,6 @@
     }
   },
   {
-    "name": "get-issue",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "repo": {
-          "type": "string",
-          "pattern": "^[^/]+\\/[^/]+$",
-          "description": "Repository in owner/repo format (e.g., 'owner/repo')"
-        },
-        "issueNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Issue number"
-        }
-      },
-      "required": [
-        "repo",
-        "issueNumber"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
     "name": "get-movie",
     "inputSchema": {
       "type": "object",
@@ -1129,82 +838,6 @@
       },
       "required": [
         "sport"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "get-open-issues",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "repo": {
-          "type": "string",
-          "pattern": "^[^/]+\\/[^/]+$",
-          "description": "Repository in owner/repo format (e.g., 'owner/repo')"
-        },
-        "labels": {
-          "description": "Comma-separated labels to filter by",
-          "type": "string"
-        },
-        "limit": {
-          "default": 10,
-          "description": "Maximum number of issues to return (default: 10)",
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": [
-        "repo"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "get-project-fields",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        }
-      },
-      "required": [
-        "owner",
-        "projectNumber"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "get-project-status-options",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        }
-      },
-      "required": [
-        "owner",
-        "projectNumber"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }
@@ -1483,23 +1116,6 @@
     }
   },
   {
-    "name": "list-labels",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "repo": {
-          "type": "string",
-          "pattern": "^[^/]+\\/[^/]+$",
-          "description": "Repository in owner/repo format (e.g., 'owner/repo')"
-        }
-      },
-      "required": [
-        "repo"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
     "name": "list-movies",
     "inputSchema": {
       "type": "object",
@@ -1530,30 +1146,6 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "list-project-items",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        }
-      },
-      "required": [
-        "owner",
-        "projectNumber"
-      ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }
   },
@@ -1763,57 +1355,6 @@
       },
       "required": [
         "id"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "set-project-field-value",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "repo": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Repository name (just the name, not owner/repo)"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        },
-        "issueNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Issue number"
-        },
-        "fieldName": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Field name"
-        },
-        "value": {
-          "description": "Field value (string or number)",
-          "type": [
-            "string",
-            "number"
-          ]
-        }
-      },
-      "required": [
-        "owner",
-        "repo",
-        "projectNumber",
-        "issueNumber",
-        "fieldName",
-        "value"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }
@@ -2138,84 +1679,6 @@
     }
   },
   {
-    "name": "update-issue",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "repo": {
-          "type": "string",
-          "pattern": "^[^/]+\\/[^/]+$",
-          "description": "Repository in owner/repo format (e.g., 'owner/repo')"
-        },
-        "issueNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Issue number"
-        },
-        "title": {
-          "description": "New issue title",
-          "type": "string"
-        },
-        "body": {
-          "description": "New issue body (Markdown allowed)",
-          "type": "string"
-        },
-        "bodyFile": {
-          "description": "Path to a Markdown file to use as the issue body",
-          "type": "string"
-        },
-        "bodyJson": {
-          "description": "JSON payload to convert to Markdown for the issue body"
-        },
-        "labels": {
-          "description": "Comma-separated labels to add to the issue",
-          "type": "string"
-        },
-        "removeLabels": {
-          "description": "Comma-separated labels to remove from the issue",
-          "type": "string"
-        },
-        "assignees": {
-          "description": "Comma-separated GitHub usernames to assign to the issue",
-          "type": "string"
-        },
-        "milestone": {
-          "description": "Milestone number to assign (use 0 to clear)",
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991
-        },
-        "state": {
-          "description": "Set issue state to open or closed",
-          "type": "string",
-          "enum": [
-            "open",
-            "closed"
-          ]
-        },
-        "stateReason": {
-          "description": "Reason for closing: completed or not_planned (ignored when opening)",
-          "type": "string",
-          "enum": [
-            "completed",
-            "not_planned",
-            "reopened"
-          ]
-        },
-        "comment": {
-          "description": "Comment to add to the issue",
-          "type": "string"
-        }
-      },
-      "required": [
-        "repo",
-        "issueNumber"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
     "name": "update-movie",
     "inputSchema": {
       "type": "object",
@@ -2270,55 +1733,6 @@
       },
       "required": [
         "id"
-      ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    }
-  },
-  {
-    "name": "update-project-field",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "owner": {
-          "type": "string",
-          "minLength": 1,
-          "description": "GitHub username or organization name"
-        },
-        "projectNumber": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Project number (e.g., 2 for Project #2)"
-        },
-        "fieldName": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Current field name to update"
-        },
-        "newName": {
-          "description": "New field name",
-          "type": "string",
-          "minLength": 1
-        },
-        "addOptions": {
-          "description": "Options to add (for SINGLE_SELECT fields)",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "removeOptions": {
-          "description": "Options to remove (for SINGLE_SELECT fields)",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "owner",
-        "projectNumber",
-        "fieldName"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }

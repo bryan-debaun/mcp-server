@@ -64,26 +64,23 @@ it does now.
 Moving secrets into Doppler is the natural moment to rotate the sensitive ones, since
 old plaintext has lived in `.env.local`: `MCP_API_KEY`, `INTERNAL_ADMIN_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_JWT_SECRET`, `MAGIC_LINK_JWT_SECRET`,
-`SENDGRID_API_KEY`, `GITHUB_TOKEN`, and any Spotify/Odds keys.
+`SENDGRID_API_KEY`, and any Spotify/Odds keys.
 
 ## Rotation & expiry
 
 Most secrets here never expire on their own — they change only when *we* rotate them.
-`GITHUB_TOKEN` is the exception, and the one that has already bitten us (#155): a
-classic PAT can carry an expiry date, and when it lapses the server keeps booting
-happily while every GitHub tool fails at call time.
+(`GITHUB_TOKEN` was the exception, and bit us in #155. The GitHub tools that needed it
+were removed in #210, so it is no longer a secret this server uses.)
 
 | Secret | Expires on its own? | Scopes / notes | On rotation |
 |---|---|---|---|
-| `GITHUB_TOKEN` | **Yes, if you set an expiry** — classic PATs default to 30 days in the GitHub UI | Needs **`repo`** (issue/label CRUD, and required for private repos such as `varsityclub-web`) and **`project`** (Projects v2 field/item tools). A `repo`-only token passes issue calls and fails Projects tools. | Set in Doppler `prd`, confirm it reaches Render, then verify with `list-labels` against a public **and** a private repo, plus one Projects v2 call. |
 | `MCP_API_KEY` | No | Gateway key for `/mcp` and DB-dependent `/api/*` | Update every MCP client (VS Code config, `bryandebaun.dev`) in the same change — rotating this alone locks them out. |
 | `SUPABASE_SERVICE_ROLE_KEY` | No | Service-role bypass identity | See `docs/runbooks/service-role-bypass.md`. |
 | `INTERNAL_ADMIN_KEY` | No | Second factor on the service-role path | Rotate alongside the service-role key. |
 | `SPOTIFY_REFRESH_TOKEN` | Revocable, not time-boxed | Invalidated if the Spotify app's secret is regenerated | Re-run the auth flow in `docs/runbooks/spotify.md`. |
 | `SENTRY_DSN`, `ODDS_API_KEY`, `SENDGRID_API_KEY` | No | Vendor-revocable only | Set in Doppler, redeploy. |
 
-**Prefer a PAT with no expiry for `GITHUB_TOKEN`**, or calendar the expiry date — there
-is no automated renewal here. Rotation is a two-step operation in both cases: set the
+Rotation is a two-step operation: set the
 value in the Doppler `prd` config, then confirm Render actually picked it up (a synced
 value still needs a deploy or restart to reach the running process).
 

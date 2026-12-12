@@ -88,9 +88,9 @@ describe('GET /healthz?deep=1 (#119 keep-alive deep check)', () => {
 })
 
 describe('GET /healthz?deep=1 capability reporting (#155)', () => {
-    const ORIGINAL_GITHUB_TOKEN = config.github.token
-    const setGithubToken = (t: string | undefined) => {
-        ;(config as any).github.token = t
+    const ORIGINAL_ODDS_ENABLED = config.odds.enabled
+    const setOdds = (enabled: boolean) => {
+        ;(config as any).odds.enabled = enabled
     }
 
     beforeEach(() => {
@@ -100,37 +100,37 @@ describe('GET /healthz?deep=1 capability reporting (#155)', () => {
     })
     afterEach(() => {
         setDbUrl(ORIGINAL_DB_URL)
-        setGithubToken(ORIGINAL_GITHUB_TOKEN)
+        setOdds(ORIGINAL_ODDS_ENABLED)
     })
 
-    it('reports github: false when GITHUB_TOKEN is unset', async () => {
-        setGithubToken(undefined)
+    it('reports odds: false when ODDS_API_KEY is unset', async () => {
+        setOdds(false)
         const res = await request(makeApp()).get('/healthz?deep=1').expect(200)
-        expect(res.body.capabilities).toMatchObject({ github: false })
+        expect(res.body.capabilities).toMatchObject({ odds: false })
     })
 
-    it('reports github: true when GITHUB_TOKEN is set', async () => {
-        setGithubToken('ghp_test')
+    it('reports odds: true when ODDS_API_KEY is set', async () => {
+        setOdds(true)
         const res = await request(makeApp()).get('/healthz?deep=1').expect(200)
-        expect(res.body.capabilities).toMatchObject({ github: true })
+        expect(res.body.capabilities).toMatchObject({ odds: true })
     })
 
     it('stays 200 with a missing capability — degraded is not unhealthy', async () => {
-        setGithubToken(undefined)
+        setOdds(false)
         await request(makeApp()).get('/healthz?deep=1').expect(200)
     })
 
     it('still reports capabilities alongside a 503 DB failure', async () => {
         setDbUrl('postgres://example')
-        setGithubToken(undefined)
+        setOdds(false)
         mockQueryRaw.mockRejectedValueOnce(new Error('connection refused'))
         const res = await request(makeApp()).get('/healthz?deep=1').expect(503)
         expect(res.body).toMatchObject({ status: 'degraded', db: 'error' })
-        expect(res.body.capabilities).toMatchObject({ github: false })
+        expect(res.body.capabilities).toMatchObject({ odds: false })
     })
 
     it('keeps the shallow probe free of capability detail (Render gate stays minimal)', async () => {
-        setGithubToken(undefined)
+        setOdds(false)
         const res = await request(makeApp()).get('/healthz').expect(200)
         expect(res.body).not.toHaveProperty('capabilities')
     })

@@ -1,11 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { getOdds, type OddsApiOutcome } from '../../adapters/odds/the-odds-api'
-import {
-    createErrorResult,
-    createSuccessResult,
-} from '../github-issues/results'
 import { registerTool } from '../registration'
+import { createErrorResult, createSuccessResult } from '../results'
 import { devig, evPerUnit } from './odds-math'
 import { FindPositiveEvInputSchema } from './schemas'
 

@@ -27,12 +27,6 @@ export interface Capability {
 export function resolveCapabilities(): Capability[] {
     return [
         {
-            name: 'github',
-            enabled: Boolean(config.github.token),
-            requires: 'GITHUB_TOKEN',
-            impact: 'GitHub Issues and Projects v2 tools fail at call time',
-        },
-        {
             name: 'database',
             enabled: Boolean(config.database.url),
             requires: 'DATABASE_URL',
@@ -60,7 +54,7 @@ export function resolveCapabilities(): Capability[] {
     ]
 }
 
-/** `{ github: true, database: false, … }` — the shape served by health. */
+/** `{ database: true, odds: false, … }` — the shape served by health. */
 export function capabilitySummary(): Record<string, boolean> {
     return Object.fromEntries(
         resolveCapabilities().map((c) => [c.name, c.enabled]),

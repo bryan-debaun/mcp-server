@@ -1,7 +1,7 @@
 {
     "name": "@bryan-debaun/mcp-server",
     "version": "0.1.0",
-    "description": "Extensible MCP server for VS Code Copilot with GitHub Issues tools",
+    "description": "MCP server and HTTP API for bryandebaun.dev: the reading library catalog, articles, résumé and betting odds",
     "type": "module",
     "main": "dist/index.js",
     "scripts": {
@@ -42,9 +42,7 @@
     "keywords": [
         "mcp",
         "model-context-protocol",
-        "vscode",
-        "copilot",
-        "github"
+        "catalog"
     ],
     "author": "bryan-debaun",
     "license": "MIT",
@@ -56,8 +54,6 @@
     "dependencies": {
         "@asteasolutions/zod-to-openapi": "9.1.0",
         "@modelcontextprotocol/sdk": "^1.32.2",
-        "@octokit/graphql": "^9.0.6",
-        "@octokit/rest": "^22.0.1",
         "@prisma/adapter-pg": "^7.10.1",
         "@prisma/client": "^7.10.1",
         "@prisma/config": "^7.10.1",

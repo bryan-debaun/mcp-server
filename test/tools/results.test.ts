@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-    createErrorResult,
-    createSuccessResult,
-} from '../../../src/tools/github-issues/results'
+import { createErrorResult, createSuccessResult } from '../../src/tools/results'
 
 describe('results', () => {
     describe('createSuccessResult', () => {

@@ -115,7 +115,7 @@ does not hold, stop — do not proceed.
   `mcp_app` deliberately has no DDL rights, and the boot entrypoint migrates
   over this URL.
 
-**5. Confirm it reached Render**, then deploy/restart. As with `GITHUB_TOKEN`,
+**5. Confirm it reached Render**, then deploy/restart. As with any secret,
 a value in Doppler is not automatically a value in Render.
 
 **6. Smoke-test production.**

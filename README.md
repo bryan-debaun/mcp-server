@@ -1,11 +1,9 @@
 # @bryan-debaun/mcp-server
 
-An extensible Model Context Protocol (MCP) server for VS Code Copilot with GitHub Issues tools.
+The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog (books, authors, movies, video games, content creators), articles, the résumé, and betting-odds tools. GitHub issue and project work goes through the `gh` CLI; the GitHub tools this server once had were removed in #210.
 
 ## Features
 
-- **GitHub Issues Tools**: List, view, create, update, and close GitHub issues directly through VS Code Copilot chat
-- **GitHub Projects V2 Tools**: Manage custom fields and values in GitHub Projects V2 (field CRUD, bulk value updates, dynamic option resolution)
 - **Book Catalog REST API**: Manage books, authors, and ratings with full CRUD operations
 - **OpenAPI 3.0 Specification**: Auto-generated API documentation with Swagger UI at `/docs`
 - **Extensible Architecture**: Easily add new tool categories without major refactoring
@@ -14,67 +12,6 @@ An extensible Model Context Protocol (MCP) server for VS Code Copilot with GitHu
 - **HTTP Stream & SSE Transport**: Hosts MCP over `POST /mcp` (NDJSON stream) and SSE fallback at `GET /mcp` with `POST /mcp/events` for event delivery. Protect endpoints with `MCP_API_KEY` using `Authorization: Bearer <MCP_API_KEY>`.
 
 ## Available Tools
-
-### GitHub Issues
-
-| Tool | Description | Parameters |
-|------|-------------|------------|
-| `get-open-issues` | List open issues from a repository | `repo`, `labels?`, `limit?` |
-| `get-issue` | Get full details of a specific issue | `repo`, `issueNumber` |
-| `create-issue` | Create a new issue | `repo`, `title`, `body?`, `labels?`, `assignees?`, `milestone?` |
-| `update-issue` | Update an issue or add a comment | `repo`, `issueNumber`, `title?`, `body?`, `labels?`, `removeLabels?`, `assignees?`, `milestone?`, `state?`, `stateReason?`, `comment?` |
-| `close-issue` | Close an issue with optional comment | `repo`, `issueNumber`, `comment?` |
-| `list-labels` | List all labels defined in a repository | `repo` |
-
-### GitHub Projects V2
-
-Manage GitHub Projects V2 boards — list items, set field values, and atomically create issues straight onto the board. Requires a GitHub token with `project` scope.
-
-#### Board & Items
-
-| Tool | Description | Parameters |
-|------|-------------|------------|
-| `list-project-items` | List all items on a board, grouped by Status | `owner`, `projectNumber` |
-| `get-project-status-options` | Get available options for the Status field | `owner`, `projectNumber` |
-| `create-issue-in-project` | Create an issue and add it to the board in one call | `owner`, `repo`, `projectNumber`, `title`, `body?`, `labels?`, `status?` |
-
-#### Field Management
-
-| Tool | Description | Parameters |
-|------|-------------|------------|
-| `get-project-fields` | List all custom fields with types and options | `owner`, `projectNumber` |
-| `create-project-field` | Create a new custom field | `owner`, `projectNumber`, `name`, `dataType`, `options?` |
-| `update-project-field` | Update field name or SINGLE_SELECT options | `owner`, `projectNumber`, `fieldName`, `newName?`, `addOptions?`, `removeOptions?` |
-| `delete-project-field` | Delete a custom field | `owner`, `projectNumber`, `fieldName` |
-
-#### Value Operations
-
-| Tool | Description | Parameters |
-|------|-------------|------------|
-| `set-project-field-value` | Set a single field value on an issue | `owner`, `repo`, `projectNumber`, `issueNumber`, `fieldName`, `value` |
-| `bulk-set-project-field-values` | Set multiple fields on multiple issues | `owner`, `repo`, `projectNumber`, `updates[]` |
-
-**Supported Field Types**:
-
-- `TEXT` - Free-form text values
-- `NUMBER` - Numeric values (e.g., story points, effort estimates)
-- `DATE` - ISO 8601 date strings (e.g., "2024-12-31")
-- `SINGLE_SELECT` - Choose from predefined options (auto-resolved from field metadata)
-- `ITERATION` - Iteration/sprint references
-
-**Features**:
-
-- ✅ Field metadata caching (reduces API calls)
-- ✅ Dynamic SINGLE_SELECT option resolution (no hardcoding)
-- ✅ Bulk operations with detailed success/failure reporting
-- ✅ Actionable error messages for permission issues
-
-**Example Usage**:
-
-```
-User: In Project #2, set the "Status" field to "In Progress" and "Priority" to "High" for issues #73 and #42
-Copilot: [Uses bulk-set-project-field-values to update both issues]
-```
 
 ### Database - Books
 
@@ -152,8 +89,7 @@ Use this spec to generate client SDKs for any language using tools like [OpenAPI
 
 - **Node.js 24 (active LTS)**: The toolchain (Docker image, CI, `.nvmrc`) targets Node 24; 20+ is the supported minimum (`engines.node`)
 - **pnpm**: This project uses [pnpm](https://pnpm.io) as its package manager (pinned via the `packageManager` field in `package.json`). The easiest way to get the right version is Corepack, which ships with Node.js — run `corepack enable` once and pnpm commands will use the pinned version automatically.
-- **PostgreSQL Database**: Required for book/movie/game catalog features (optional for GitHub tools only)
-- **`GITHUB_TOKEN`**: A GitHub personal access token (PAT) or fine-grained token with `repo` and `project` scopes. Set via the `GITHUB_TOKEN` environment variable.
+- **PostgreSQL Database**: Required for the catalog, articles, résumé and bets (the server starts without one, and reports those as unavailable)
 
 ## Environment Variables
 
@@ -162,9 +98,6 @@ Create a `.env` file in the project root:
 ```env
 # Required for database features
 DATABASE_URL=postgresql://user:password@localhost:5432/dbname
-
-# Required for GitHub Issues and Projects tools
-GITHUB_TOKEN=ghp_your_personal_access_token
 
 # Optional: For HTTP MCP transport authentication
 # When `MCP_API_KEY` is set, MCP transport endpoints (eg. `/mcp`) and DB-dependent routes (`/api/*` for books/authors/ratings) require `Authorization: Bearer <MCP_API_KEY>`.
@@ -349,12 +282,7 @@ curl -X POST http://localhost:8080/api/books \
 │   └── tools/
 │       ├── index.ts          # Tool registration aggregator
 │       ├── local.ts          # Tool dispatcher for HTTP routes
-│       ├── github-issues/    # GitHub Issues tool category
-│       │   ├── index.ts      # Registers all issue tools
-│       │   ├── schemas.ts    # Zod schemas for inputs
-│       │   ├── gh-cli.ts     # GitHub CLI wrapper
-│       │   ├── results.ts    # Result helpers
-│       │   └── *.ts          # Individual tool implementations
+│       ├── results.ts        # MCP tool result helpers
 │       └── db/               # Database tool categories
 │           ├── books/        # Book CRUD tools
 │           ├── authors/      # Author CRUD tools
@@ -456,12 +384,9 @@ mcp-server/
 │   ├── server.ts             # McpServer factory
 │   └── tools/
 │       ├── index.ts          # Tool registration aggregator
-│       └── github-issues/    # GitHub Issues tool category
-│           ├── index.ts      # Registers all issue tools
-│           ├── schemas.ts    # Zod schemas for inputs
-│           ├── gh-cli.ts     # GitHub CLI wrapper
-│           ├── results.ts    # Result helpers
-│           └── *.ts          # Individual tool implementations
+│       ├── results.ts        # MCP tool result helpers
+│       ├── db/               # Articles, bets, résumé, users
+│       └── odds/             # Betting-odds tools (The Odds API)
 ├── test/                     # Tests mirror src structure
 ├── dist/                     # Compiled output
 └── .vscode/
@@ -473,6 +398,6 @@ mcp-server/
 To add a new tool category (e.g., Git operations):
 
 1. Create a new folder: `src/tools/git/`
-2. Implement tools following the pattern in `github-issues/`
+2. Implement tools following the pattern in `odds/` (a catalog kind goes in `src/kinds/` instead: see CLAUDE.md)
 3. Create a registration function: `registerGitTools(server)`
 4. Import and call it in `src/tools/index.ts`

@@ -239,3 +239,14 @@ Then(
         }
     },
 )
+
+Then(
+    'the listed tools do not include:',
+    function (this: ServerWorld, table: DataTable) {
+        const tools = this.result().tools as { name: string }[]
+        const names = new Set(tools.map((t) => t.name))
+        for (const absent of table.raw().flat()) {
+            assert.ok(!names.has(absent), `${absent} is still listed`)
+        }
+    },
+)

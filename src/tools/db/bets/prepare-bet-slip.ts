@@ -1,15 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
-    createErrorResult,
-    createSuccessResult,
-} from '../../github-issues/results'
-import {
     americanToDecimal,
     buildParlay,
     PARLAY_CAVEAT,
 } from '../../odds/odds-math'
 import { registerTool } from '../../registration'
+import { createErrorResult, createSuccessResult } from '../../results'
 import { draftkingsLink } from './draftkings'
 import { PrepareBetSlipInputSchema } from './schemas'
 

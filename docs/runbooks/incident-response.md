@@ -110,7 +110,7 @@ Check `capabilities` in `/healthz?deep=1` and the boot logs
 
 | Integration | Symptom | Fix |
 |---|---|---|
-| GitHub | All issue/label/Projects tools fail | `GITHUB_TOKEN` unset, **expired**, or missing the `project` scope — see [secrets-doppler.md](../secrets-doppler.md#rotation--expiry) |
+| Odds | Odds and event tools fail | `ODDS_API_KEY` unset |
 | Spotify | Playback routes error | [spotify.md](spotify.md) — re-run the OAuth flow |
 | Sentry | No error reports | `SENTRY_DSN` unset; errors only in Render logs |
 
