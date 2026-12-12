@@ -1,5 +1,0 @@
-export { registerCreateMovieTool } from './create-movie'
-export { registerDeleteMovieTool } from './delete-movie'
-export { registerGetMovieTool } from './get-movie'
-export { registerListMoviesTool } from './list-movies'
-export { registerUpdateMovieTool } from './update-movie'

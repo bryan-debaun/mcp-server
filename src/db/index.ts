@@ -22,13 +22,17 @@ export function databaseUnavailableReason(): string | null {
 }
 
 /**
- * Models the application uses — the single source of truth for both stub
+ * Models the application uses directly — the source of truth for both stub
  * generation and real-client forwarding. Keep in sync with `prisma/schema.prisma`;
- * the `test/db/stub-coverage.test.ts` guard fails if a schema model is missing
- * here. (`user`/`role`/`auditLog` are retained beyond the current schema for the
- * users tools and admin audit logging.)
+ * the `test/db/stub-coverage.test.ts` guard fails if a schema model is neither
+ * here nor owned by a registered kind. (`user`/`role`/`auditLog` are retained
+ * beyond the current schema for the users tools and admin audit logging.)
+ *
+ * Models owned by a resource kind (ADR 0011, #229) are not listed: the kind's
+ * Prisma adapter calls `registerPrismaModel` instead, so adding a kind doesn't
+ * edit this file.
  */
-const MODEL_NAMES = [
+export const MODEL_NAMES = [
     'user',
     'profile',
     'role',
@@ -36,7 +40,6 @@ const MODEL_NAMES = [
     'author',
     'book',
     'bookAuthor',
-    'movie',
     'videoGame',
     'contentCreator',
     'article',
@@ -45,6 +48,27 @@ const MODEL_NAMES = [
     'bet',
     'rating',
 ] as const
+
+/** Every model to forward or stub: `MODEL_NAMES` plus those kinds registered. */
+const models = new Set<string>(MODEL_NAMES)
+
+/**
+ * How to install one model on `prisma` once initialisation has picked a real
+ * client or stubs. Null until then: a model registered earlier is installed
+ * with the rest.
+ */
+let installModel: ((name: string) => void) | null = null
+
+/**
+ * Make a model available on `prisma`, forwarded from the real client or
+ * stubbed when there is none. Idempotent, and safe before or after
+ * `initPrisma()`. Resource kinds call it for the models they own.
+ */
+export function registerPrismaModel(name: string): void {
+    if (models.has(name)) return
+    models.add(name)
+    installModel?.(name)
+}
 
 /** A model stub: reads resolve empty, writes throw a clear "not configured" error. */
 function makeStubModel(fail: () => never) {
@@ -79,7 +103,10 @@ function applyStubs(reason: string) {
         /* noop */
     }
 
-    for (const name of MODEL_NAMES) prisma[name] = makeStubModel(fail)
+    installModel = (name) => {
+        prisma[name] = makeStubModel(fail)
+    }
+    for (const name of models) installModel(name)
 
     // A couple of stubs intentionally return values rather than throwing so
     // best-effort callers (role provisioning, audit logging) don't crash sans DB.
@@ -123,9 +150,10 @@ export async function initPrisma() {
             prisma.$disconnect = () =>
                 real.$disconnect ? real.$disconnect() : Promise.resolve()
 
-            for (const name of MODEL_NAMES) {
+            installModel = (name) => {
                 if (name in scoped) prisma[name] = (scoped as any)[name]
             }
+            for (const name of models) installModel(name)
 
             unavailableReason = null
             logger.info('PrismaClient initialized successfully')

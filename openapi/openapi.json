@@ -647,158 +647,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Movie": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"status": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"iasn": {
-						"type": "string"
-					},
-					"imdbId": {
-						"type": "string"
-					},
-					"releasedAt": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string"
-					},
-					"updatedAt": {
-						"type": "string"
-					},
-					"rating": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"review": {
-						"type": "string",
-						"nullable": true
-					},
-					"ratedAt": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"status",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ListMoviesResponse": {
-				"properties": {
-					"movies": {
-						"items": {
-							"$ref": "#/components/schemas/Movie"
-						},
-						"type": "array"
-					},
-					"total": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"movies",
-					"total"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateMovieRequest": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"iasn": {
-						"type": "string"
-					},
-					"imdbId": {
-						"type": "string"
-					},
-					"releasedAt": {
-						"type": "string"
-					},
-					"status": {
-						"type": "string"
-					},
-					"rating": {
-						"type": "number",
-						"format": "double",
-						"description": "Your rating, a whole number from 1 to 10. Checked by the server (#227)."
-					},
-					"review": {
-						"type": "string",
-						"description": "Your review text."
-					}
-				},
-				"required": [
-					"title"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateMovieRequest": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"iasn": {
-						"type": "string"
-					},
-					"imdbId": {
-						"type": "string"
-					},
-					"releasedAt": {
-						"type": "string"
-					},
-					"status": {
-						"type": "string"
-					},
-					"rating": {
-						"type": "number",
-						"format": "double",
-						"nullable": true,
-						"description": "Your rating, a whole number from 1 to 10. `null` clears it. Checked\nby the server (#227)."
-					},
-					"review": {
-						"type": "string",
-						"nullable": true,
-						"description": "Your review text. `null` clears it."
-					}
-				},
-				"required": [
-					"id"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"ContentCreator": {
 				"properties": {
 					"id": {
@@ -1636,6 +1484,158 @@
 					}
 				},
 				"type": "object",
+				"additionalProperties": false
+			},
+			"ListMoviesResponse": {
+				"type": "object",
+				"properties": {
+					"movies": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Movie"
+						}
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"movies",
+					"total"
+				],
+				"additionalProperties": false
+			},
+			"Movie": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"iasn": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"additionalProperties": false
+			},
+			"CreateMovieRequest": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"iasn": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"description": "Your rating, a whole number from 1 to 10. Checked by the server (#227).",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"description": "Your review text."
+					}
+				},
+				"required": [
+					"title"
+				],
+				"additionalProperties": false
+			},
+			"UpdateMovieRequest": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"iasn": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"description": "Your rating, a whole number from 1 to 10. `null` clears it. Checked\nby the server (#227).",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "Your review text. `null` clears it."
+					}
+				},
+				"required": [
+					"id"
+				],
 				"additionalProperties": false
 			},
 			"ListBooksResponse": {
@@ -2724,247 +2724,6 @@
 					}
 				],
 				"parameters": []
-			}
-		},
-		"/api/movies": {
-			"get": {
-				"operationId": "ListMovies",
-				"responses": {
-					"200": {
-						"description": "Movies retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ListMoviesResponse"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"Movies"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "query",
-						"name": "status",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "minRating",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "query",
-						"name": "search",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "limit",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "query",
-						"name": "offset",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"post": {
-				"operationId": "CreateMovie",
-				"responses": {
-					"201": {
-						"description": "Movie created successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Movie"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"Movies"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateMovieRequest"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/api/movies/{id}": {
-			"get": {
-				"operationId": "GetMovie",
-				"responses": {
-					"200": {
-						"description": "Movie retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Movie"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Movie not found"
-					}
-				},
-				"tags": [
-					"Movies"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"put": {
-				"operationId": "UpdateMovie",
-				"responses": {
-					"200": {
-						"description": "Movie updated successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Movie"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Movie not found"
-					}
-				},
-				"tags": [
-					"Movies"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateMovieRequest"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteMovie",
-				"responses": {
-					"200": {
-						"description": "Movie deleted successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Movie not found"
-					}
-				},
-				"tags": [
-					"Movies"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
 			}
 		},
 		"/api/content-creators": {
@@ -4121,6 +3880,246 @@
 						}
 					}
 				]
+			}
+		},
+		"/api/movies": {
+			"get": {
+				"operationId": "ListMovies",
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "status",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "minRating",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "search",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Movies retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListMoviesResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "CreateMovie",
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateMovieRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Movie created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Movie"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/movies/{id}": {
+			"get": {
+				"operationId": "GetMovie",
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Movie retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Movie"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateMovie",
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateMovieRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Movie updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Movie"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteMovie",
+				"tags": [
+					"Movies"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Movie deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				}
 			}
 		},
 		"/api/books": {

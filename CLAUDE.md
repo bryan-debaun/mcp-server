@@ -58,12 +58,12 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
 - **MCP surface:** `src/tools/index.ts` → `registerTools()` registers every category onto the real `McpServer`.
 - **REST surface:** `src/tools/local.ts` registers the *same* tools onto a **fake server** that captures handlers into a `Map`, and exposes `callTool(name, args)` (parses the JSON text result, throws on `isError`). REST routes are thin facades that call `callTool(...)`: new and migrated routes are declared with the Zod route helper (`src/http/routes/*.ts`, see section 2); controllers not yet migrated are TSOA classes in `src/http/controllers/*Controller.ts`.
 
-**Implication:** to add catalog functionality, write the tool under `src/tools/db/<category>/`, register it, then add a route that delegates via `callTool`. Don't duplicate logic in the route.
+**Implication:** for the kinds not yet moved (authors, video games, content creators, articles, bets, résumé), write the tool under `src/tools/db/<category>/`, register it, then add a route that delegates via `callTool`. Don't duplicate logic in the route. A new catalog kind doesn't go here: see "Adding a catalog kind" below.
 
-**Books are the exception, and the direction of travel** ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md), #228). The logic lives in use cases (`src/kinds/books/operations.ts`) over a repository **port**. The MCP tools (`src/tools/db/books/tools.ts`) and the routes (`src/http/routes/books.ts`) are both thin adapters over those use cases. The routes reach them through `servicesOf(req)`, not `callTool`.
+**Books and Movies are the direction of travel** ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md), #228, #229). The logic lives in use cases over a repository **port**. Books were moved by hand (`src/kinds/books/operations.ts`); Movies come from the `defineResourceKind()` factory. The MCP tools (`src/tools/db/books/tools.ts`) and the routes (`src/http/routes/books.ts`) are both thin adapters over those use cases. The routes reach them through `servicesOf(req)`, not `callTool`.
 - **`src/domain/`** holds the value objects (`Rating`, `ItemStatus`), the domain errors and the generic `CatalogRepository` port. **It imports nothing outside itself**, and neither does `src/kinds/*/domain.ts`: no Zod, Prisma, Express, logger or config. Biome enforces this.
 - **`src/kinds/books/`** holds the aggregate and its rules (`domain.ts`), the Prisma adapter, the in-memory adapter and the use cases.
-- **`src/composition.ts`** is the one place that picks concrete adapters. `registerTools(server, services?)` and `createHttpApp({ services })` take them; production defaults to Prisma.
+- **`src/composition.ts`** is the one place that picks concrete adapters. `registerTools(server, services?)` and `createHttpApp({ services })` take them; production defaults to Prisma. `Dependencies.kinds` overrides a registered kind's repository by name (tests pass in-memory ones).
 - **Errors are domain errors**, translated by class:
   - `ValidationError` → 400
   - `NotFoundError` → 404
@@ -71,10 +71,31 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
   - `UnavailableError` → **503**
 
   A missing database is never an empty list.
-- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ books, clock }) })`. A test that builds the *production* app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`.
-- **One contract for both adapters.** `test/kinds/books/repository-contract.ts` runs against the in-memory adapter in the unit suite and against Postgres in the db-integration job.
+- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ books, clock, kinds: { movie: repo } }) })`. A test that builds the *production* app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`, which also exports `memoryKindRepositories(clock)`.
+- **One contract for both adapters.** `test/kinds/<kind>/repository-contract.ts` runs against the in-memory adapter in the unit suite and against Postgres in the db-integration job (`test/integration/<kind>-repository.test.ts`).
 
-#229 turns this shape into the `defineResourceKind()` factory for the other catalog kinds.
+#### The resource factory and the kind registry (#229)
+
+`defineResourceKind()` (`src/kinds/resource-kind.ts`) turns one definition into: the use cases; the five MCP tools (`create-`, `update-`, `delete-`, `get-<name>`, `list-<plural>`), with input **and output** schemas and `structuredContent`; the five REST routes under `/api/<segment>` through `defineRoute` (and so the OpenAPI paths and components); the audit entity; and the Prisma models the kind owns. `src/kinds/index.ts` is the registry. The composition root, `registerDbTools`, `src/http/routes/index.ts`, the audit middleware's `ENTITY_BY_SEGMENT` and the stub-coverage test all read it, so none of them lists a kind by hand.
+
+- **Shared helpers:** `src/kinds/prisma-support.ts` (the client source that refuses the DB-less stubs, Prisma error → domain error, a generic adapter for kinds without relations) and `src/kinds/memory-support.ts` (the in-memory equivalent). `src/kinds/input.ts` parses loose input such as dates.
+- **No-database registration:** a kind's Prisma models are *not* in `MODEL_NAMES` (`src/db/index.ts`). The adapter calls `registerPrismaModel(name)` on first use, which forwards the real model or installs a stub, before or after `initPrisma()`.
+- **Keeping a published contract:** the REST bodies and query default to the tool inputs made strict. A kind moved from TSOA overrides them in `http` with the shapes TSOA published, so the spec doesn't move. Check with `build:spec`: the oasdiff gate must report nothing.
+- **Beyond CRUD:** `additional` contributes extra routes, tools, audit entities and Prisma models (Team, League and Venue for a sports-game kind, say), still without touching a shared file.
+- `WorkKind` (`src/domain/work-kind.ts`) is a branded string, not a union: the registry decides which kinds exist.
+
+#### Adding a catalog kind
+
+About six files, and no shared file beyond the registry line:
+
+1. **Prisma model** in `prisma/schema.prisma`.
+2. **Migration** (`prisma migrate dev`), including its RLS policies.
+3. **Kind folder** `src/kinds/<kind>/`: `domain.ts` (the aggregate, draft/patch rules; pure), `definition.ts` (Zod tool inputs and the published resource), `prisma-repository.ts`, `memory-repository.ts`, and `index.ts` (`defineResourceKind({...})`). `src/kinds/movies/` is the model to copy.
+4. **Registry line** in `src/kinds/index.ts`.
+5. **Tests:** `test/kinds/<kind>/repository-contract.ts` with a memory run and a Postgres run, plus the kind through the app (`test/kinds/movies/movies.test.ts` is the model). Run `vitest -u` for the tool-schema snapshot, after reading its diff.
+6. **Seed data** in `prisma/seed.ts`.
+
+Then `pnpm run build:spec` and commit the spec and Bruno changes.
 
 ### 2. REST routes and the OpenAPI spec (Zod-first, retiring TSOA)
 [ADR 0010](docs/adr/0010-zod-first-openapi.md): Zod is the single source of truth for request and response shapes, and TSOA is being retired one controller per PR. **New routes, and any controller you migrate, use the Zod route helper, not TSOA.**

@@ -4,12 +4,12 @@
 // errors; each adapter translates them (HTTP status, MCP error result).
 
 import { type Clock, systemClock } from '../../domain/catalog-repository'
-import { ValidationError } from '../../domain/errors'
 import {
     type ItemStatus,
     itemStatusLabel,
     parseItemStatus,
 } from '../../domain/item-status'
+import { parseDate } from '../input'
 import {
     type Book,
     type BookChanges,
@@ -79,17 +79,6 @@ export function toBookResource(book: Book): BookResource {
         updatedAt: book.updatedAt.toISOString(),
         authors: book.authors.map((a) => ({ id: a.id, name: a.name })),
     }
-}
-
-/** "" and null clear a date; anything else must parse. */
-function parseDate(field: string, value: string | null | undefined) {
-    if (value === undefined) return undefined
-    if (value === null || value === '') return null
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) {
-        throw new ValidationError(`Invalid ${field}: not a date`)
-    }
-    return date
 }
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */

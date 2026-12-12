@@ -1,0 +1,116 @@
+// A generic in-memory `CatalogRepository` for kinds whose rows have no
+// relations: what the tool and route tests run against, so they need no
+// database. It honours the same contract as the Prisma adapter (the kind's
+// repository contract tests hold both to it).
+
+import type {
+    CatalogRepository,
+    Clock,
+    Page,
+} from '../domain/catalog-repository'
+import { ConflictError, NotFoundError } from '../domain/errors'
+
+/** The fields every stored row gets from the store, not the draft. */
+interface Stored {
+    id: number
+    createdAt: Date
+    updatedAt: Date
+}
+
+export interface MemoryCatalogMapping<Draft, Filter, View> {
+    /** The entity name in "<entity> not found", e.g. "Movie". */
+    entity: string
+    /** Fields that must be unique when not null, as the table's constraints say. */
+    unique: (keyof Draft & string)[]
+    /** The message for a uniqueness violation; the Prisma adapter's, word for word. */
+    conflict: string
+    /** Whether a row passes the filter. */
+    matches(view: View, filter: Filter): boolean
+}
+
+export function createMemoryCatalogRepository<
+    View extends Stored,
+    Draft extends object,
+    Patch extends object,
+    Filter,
+>(
+    mapping: MemoryCatalogMapping<Draft, Filter, View>,
+    clock: Clock = () => new Date(),
+): CatalogRepository<View, Draft, Patch, Filter> {
+    const rows = new Map<number, View>()
+    let nextId = 1
+
+    const find = (id: number): View => {
+        const row = rows.get(id)
+        if (!row) throw new NotFoundError(mapping.entity, id)
+        return row
+    }
+
+    const checkUnique = (fields: Partial<Draft>, selfId?: number) => {
+        for (const key of mapping.unique) {
+            const value = fields[key]
+            if (value === null || value === undefined) continue
+            for (const other of rows.values()) {
+                const theirs = (other as unknown as Draft)[key]
+                if (theirs === value && other.id !== selfId) {
+                    throw new ConflictError(mapping.conflict)
+                }
+            }
+        }
+    }
+
+    return {
+        async list(filter: Filter, page: Page) {
+            return [...rows.values()]
+                .filter((row) => mapping.matches(row, filter))
+                .sort(
+                    (a, b) =>
+                        b.createdAt.getTime() - a.createdAt.getTime() ||
+                        b.id - a.id,
+                )
+                .slice(page.offset, page.offset + page.limit)
+                .map((row) => ({ ...row }))
+        },
+
+        async get(id) {
+            return { ...find(id) }
+        },
+
+        async create(draft: Draft) {
+            checkUnique(draft)
+            const now = clock()
+            const row = {
+                ...draft,
+                id: nextId++,
+                createdAt: now,
+                updatedAt: now,
+            } as unknown as View
+            rows.set(row.id, row)
+            return { ...row }
+        },
+
+        async update(id, patch: Patch) {
+            const current = find(id)
+            checkUnique(patch as Partial<Draft>, id)
+            const next = { ...current, ...patch, updatedAt: clock() }
+            rows.set(id, next)
+            return { ...next }
+        },
+
+        async delete(id) {
+            const current = find(id)
+            rows.delete(id)
+            return { ...current }
+        },
+    }
+}
+
+/** The catalog's `search`: a case-insensitive match on any of the texts. */
+export function matchesSearch(
+    search: string | undefined,
+    ...texts: (string | null)[]
+): boolean {
+    if (!search) return true
+    const needle = search.toLowerCase()
+    return texts.some((text) => (text ?? '').toLowerCase().includes(needle))
+}

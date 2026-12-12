@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { createServices, type Services } from '../../composition'
+import { kinds } from '../../kinds/index'
 // Article tools
 import {
     registerCreateArticleTool,
@@ -39,14 +40,6 @@ import {
 } from './content-creators/index'
 import { registerGetUserTool } from './get-user'
 import { registerListUsersTool } from './list-users'
-// Movie tools
-import {
-    registerCreateMovieTool,
-    registerDeleteMovieTool,
-    registerGetMovieTool,
-    registerListMoviesTool,
-    registerUpdateMovieTool,
-} from './movies/index'
 // Résumé content (singleton) tools (#147)
 import { registerGetResumeTool, registerUpdateResumeTool } from './resume/index'
 // Résumé-download-request tools (#139)
@@ -69,7 +62,8 @@ import {
 
 /**
  * `services` carries the use cases that no longer reach for the database
- * client themselves (#228: Books so far). Defaults to production wiring.
+ * client themselves: Books (#228) and every registered kind (#229).
+ * Defaults to production wiring.
  */
 export function registerDbTools(
     server: McpServer,
@@ -89,12 +83,8 @@ export function registerDbTools(
     registerGetAuthorTool(server)
     registerListAuthorsTool(server)
 
-    // Movie tools
-    registerCreateMovieTool(server)
-    registerUpdateMovieTool(server)
-    registerDeleteMovieTool(server)
-    registerGetMovieTool(server)
-    registerListMoviesTool(server)
+    // Every registered kind's tools (src/kinds/index.ts, #229)
+    for (const kind of kinds) kind.registerTools(server, services)
 
     // VideoGame tools
     registerCreateVideoGameTool(server)

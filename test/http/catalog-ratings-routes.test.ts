@@ -9,9 +9,9 @@ import {
     vi,
 } from 'vitest'
 
-// The REST side of #227: movies and video games accept rating/review on
-// create and update, movies and games bound the rating to 1-10, and the list
-// endpoints pass minRating through. Same harness as books-routes.test.ts.
+// The REST side of #227 for video games: rating/review accepted on create and
+// update, bounded to 1-10, and minRating passed through on list. Movies are
+// served by the resource factory now (#229): test/kinds/movies/movies.test.ts.
 
 const gatewayKey = vi.hoisted(() => {
     const previous = process.env.MCP_API_KEY
@@ -43,7 +43,6 @@ const item = {
 
 vi.mock('../../src/tools/local', () => ({
     callTool: vi.fn(async (name: string) => {
-        if (name.startsWith('list-movies')) return { movies: [], total: 0 }
         if (name.startsWith('list-videogames'))
             return { videoGames: [], total: 0 }
         return item
@@ -70,13 +69,6 @@ beforeEach(() => {
 })
 
 const kinds = [
-    {
-        kind: 'movies',
-        path: '/api/movies',
-        tool: 'movie',
-        list: 'list-movies',
-        createBody: { title: 'Arrival' },
-    },
     {
         kind: 'video games',
         path: '/api/videogames',
@@ -158,5 +150,5 @@ describe.each(kinds)('$kind ratings over HTTP (#227)', (k) => {
     })
 })
 
-// Book ratings over HTTP are covered by books-routes.test.ts, against the
-// in-memory repository (#228).
+// Book and movie ratings over HTTP are covered against in-memory repositories:
+// books-routes.test.ts (#228) and test/kinds/movies/movies.test.ts (#229).
