@@ -1,3 +1,4 @@
+import { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi'
 import express from 'express'
 import request from 'supertest'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -36,6 +37,7 @@ import {
     type ResourceKind,
     type ResourceKindDefinition,
 } from '../../src/kinds/resource-kind'
+import { registry } from '../../src/openapi/registry'
 
 interface Widget {
     id: number
@@ -447,5 +449,125 @@ describe('defineResourceKind: registry metadata', () => {
         expect(() =>
             checkRegistry([widgets, other({ prismaModels: ['widget'] })]),
         ).toThrow(/model "widget"/)
+    })
+})
+
+// -- a fuller representation for get and list, and route docs (#230) --------
+
+describe('defineResourceKind: detail representation', () => {
+    const WidgetDetailSchema = z
+        .object({
+            id: z.number(),
+            name: z.string(),
+            size: z.number().optional(),
+            parts: z.array(z.string()),
+        })
+        .openapi('WidgetDetail', { additionalProperties: false })
+
+    const detailed = defineResourceKind(
+        definition({
+            name: 'sprocket',
+            plural: 'sprockets',
+            prismaModels: [],
+            schemas: {
+                ...definition().schemas,
+                detail: WidgetDetailSchema,
+            },
+            toDetail: (w: Widget) => ({
+                id: w.id,
+                name: w.name,
+                parts: ['cog'],
+            }),
+        }),
+    )
+
+    it('publishes the detail from get and list, the resource from writes', async () => {
+        const svc = servicesFor(detailed, repo)
+        const tools = toolsOf(detailed, svc)
+        const created = await tools
+            .get('create-sprocket')!
+            .handler({ name: 'A' })
+        expect(created.structuredContent).not.toHaveProperty('parts')
+
+        const got = await tools.get('get-sprocket')!.handler({ id: 1 })
+        expect(got.structuredContent).toMatchObject({ parts: ['cog'] })
+        const output = tools.get('get-sprocket')!.config.outputSchema
+        expect(output.safeParse(got.structuredContent).success).toBe(true)
+
+        const listed = await tools.get('list-sprockets')!.handler({})
+        expect(listed.structuredContent.sprockets).toEqual([
+            { id: 1, name: 'A', parts: ['cog'] },
+        ])
+
+        const app = appFor(detailed, svc)
+        const res = await request(app)
+            .get('/api/sprockets/1')
+            .set('X-Mcp-Api-Key', gatewayKey.value)
+        expect(res.status, JSON.stringify(res.body)).toBe(200)
+        expect(res.body.parts).toEqual(['cog'])
+    })
+
+    it('refuses a detail schema without toDetail', () => {
+        expect(() =>
+            defineResourceKind(
+                definition({
+                    name: 'flange',
+                    plural: 'flanges',
+                    prismaModels: [],
+                    schemas: {
+                        ...definition().schemas,
+                        detail: WidgetDetailSchema,
+                    },
+                }),
+            ),
+        ).toThrow(/schemas.detail needs toDetail/)
+    })
+})
+
+describe('defineResourceKind: route docs', () => {
+    defineResourceKind(
+        definition({
+            name: 'gizmo',
+            plural: 'gizmos',
+            prismaModels: [],
+            http: {
+                idDescription: 'Gizmo ID',
+                docs: {
+                    get: {
+                        summary: 'Get a gizmo',
+                        description: 'Get a gizmo by ID',
+                        errors: { 400: 'Invalid gizmo ID' },
+                    },
+                    create: {
+                        body: 'Gizmo data',
+                        errors: { 401: 'Unauthorized' },
+                    },
+                },
+            },
+        }),
+    )
+    const spec = new OpenApiGeneratorV3(registry.definitions).generateDocument({
+        openapi: '3.0.0',
+        info: { title: 'test', version: '0' },
+    })
+
+    it("adds summaries, descriptions and statuses beside the factory's own", () => {
+        const get = spec.paths['/api/gizmos/{id}'].get!
+        expect(get.summary).toBe('Get a gizmo')
+        expect(get.description).toBe('Get a gizmo by ID')
+        expect(Object.keys(get.responses).sort()).toEqual(['200', '400', '404'])
+        expect(get.parameters).toEqual([
+            expect.objectContaining({ name: 'id', description: 'Gizmo ID' }),
+        ])
+
+        const create = spec.paths['/api/gizmos'].post!
+        expect((create.requestBody as any).description).toBe('Gizmo data')
+        expect(Object.keys(create.responses).sort()).toEqual(['201', '401'])
+    })
+
+    it('leaves an undocumented route as the factory writes it', () => {
+        const remove = spec.paths['/api/gizmos/{id}'].delete!
+        expect(remove.summary).toBeUndefined()
+        expect(Object.keys(remove.responses).sort()).toEqual(['200', '404'])
     })
 })

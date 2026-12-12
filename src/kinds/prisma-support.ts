@@ -103,7 +103,7 @@ export function prismaRunner(
     }
 }
 
-/** How a kind with no relations maps to its table. */
+/** How a kind maps to its table. */
 export interface PrismaCatalogMapping<View, Filter>
     extends PrismaErrorMessages {
     /** The Prisma model accessor, e.g. "movie". */
@@ -112,12 +112,19 @@ export interface PrismaCatalogMapping<View, Filter>
     toView(row: any): View
     /** The kind's filter → a Prisma `where` clause. */
     where(filter: Filter): object
+    /**
+     * Relations read with every row, for the view, e.g. an author's books.
+     * They are read, never written: the draft and patch are the row's own.
+     */
+    include?: object
+    /** List order. Defaults to newest first; end it with `id` so paging is stable. */
+    orderBy?: object[]
 }
 
 /**
- * A `CatalogRepository` for a kind whose rows have no relations: the draft
- * and patch are written as they are. Lists are newest first, `id` breaking
- * ties so paging is stable.
+ * A `CatalogRepository` for a kind whose draft and patch are written as they
+ * are (relations, if any, are only read). Lists are newest first unless the
+ * mapping says otherwise, `id` breaking ties so paging is stable.
  *
  * The model is registered with `src/db` on first use (the no-database
  * registration), so adding a kind doesn't edit the shared model list.
@@ -137,6 +144,7 @@ export function createPrismaCatalogRepository<
         return client()
     }
     const run = prismaRunner(source, mapping)
+    const include = mapping.include ? { include: mapping.include } : {}
 
     return {
         list: (filter: Filter, page: Page) =>
@@ -145,28 +153,41 @@ export function createPrismaCatalogRepository<
                     where: mapping.where(filter),
                     take: page.limit,
                     skip: page.offset,
-                    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                    orderBy: mapping.orderBy ?? [
+                        { createdAt: 'desc' },
+                        { id: 'desc' },
+                    ],
+                    ...include,
                 })
                 return rows.map(mapping.toView)
             }),
 
         get: (id: number) =>
             run(async (db) => {
-                const row = await db[model].findUnique({ where: { id } })
+                const row = await db[model].findUnique({
+                    where: { id },
+                    ...include,
+                })
                 if (!row) throw new NotFoundError(mapping.entity, id)
                 return mapping.toView(row)
             }, id),
 
         create: (draft: Draft) =>
             run(async (db) =>
-                mapping.toView(await db[model].create({ data: draft })),
+                mapping.toView(
+                    await db[model].create({ data: draft, ...include }),
+                ),
             ),
 
         update: (id: number, patch: Patch) =>
             run(
                 async (db) =>
                     mapping.toView(
-                        await db[model].update({ where: { id }, data: patch }),
+                        await db[model].update({
+                            where: { id },
+                            data: patch,
+                            ...include,
+                        }),
                     ),
                 id,
             ),
@@ -174,7 +195,9 @@ export function createPrismaCatalogRepository<
         delete: (id: number) =>
             run(
                 async (db) =>
-                    mapping.toView(await db[model].delete({ where: { id } })),
+                    mapping.toView(
+                        await db[model].delete({ where: { id }, ...include }),
+                    ),
                 id,
             ),
     }

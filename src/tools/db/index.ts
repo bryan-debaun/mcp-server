@@ -9,14 +9,6 @@ import {
     registerListArticlesTool,
     registerUpdateArticleTool,
 } from './articles/index'
-// Author tools
-import {
-    registerCreateAuthorTool,
-    registerDeleteAuthorTool,
-    registerGetAuthorTool,
-    registerListAuthorsTool,
-    registerUpdateAuthorTool,
-} from './authors/index'
 // Bet tools (sports-betting tracker)
 import {
     registerBetAnalyticsTool,
@@ -59,13 +51,6 @@ export function registerDbTools(
 
     // Book tools
     registerBookTools(server, services.books)
-
-    // Author tools
-    registerCreateAuthorTool(server)
-    registerUpdateAuthorTool(server)
-    registerDeleteAuthorTool(server)
-    registerGetAuthorTool(server)
-    registerListAuthorsTool(server)
 
     // Every registered kind's tools (src/kinds/index.ts, #229)
     for (const kind of kinds) kind.registerTools(server, services)

@@ -48,6 +48,19 @@ export interface KindOperations {
 type Action = 'create' | 'get' | 'list' | 'update' | 'delete'
 
 /**
+ * A route's documentation, beyond what the factory writes itself. For a kind
+ * whose published contract carries it (summaries, extra documented statuses).
+ */
+export interface RouteDocs {
+    summary?: string
+    description?: string
+    /** The request body's description. */
+    body?: string
+    /** Documented statuses besides success, added to any the factory writes. */
+    errors?: Record<number, string>
+}
+
+/**
  * The escape hatch: resources a kind owns besides its own CRUD, e.g. Team,
  * League and Venue for a sports-game kind (ADR 0011). They're contributed
  * through the registry like everything else, so no shared file changes.
@@ -57,7 +70,7 @@ export interface AdditionalResources {
     routes?: ZodRoute[]
     /** Extra MCP tools. */
     registerTools?(server: McpServer, services: Services): void
-    /** Audit entities for the extra routes: URL segment â†’ entity name. */
+    /** Audit entities for the extra routes: URL segment → entity name. */
     auditEntities?: Record<string, string>
     /** Prisma models the extras own. */
     prismaModels?: string[]
@@ -97,6 +110,11 @@ export interface ResourceKindDefinition<
     schemas: {
         /** The resource as published: an OpenAPI component, and what the tools return. */
         resource: z.ZodObject
+        /**
+         * The fuller representation `get` and `list` publish, e.g. an author
+         * with their books. Needs `toDetail`. Defaults to `resource`.
+         */
+        detail?: z.ZodObject
         /** Tool input for create. */
         create: ZodRawShape
         /** Tool input for update, without `id` (the factory adds it). */
@@ -115,6 +133,12 @@ export interface ResourceKindDefinition<
         createBody?: z.ZodType
         updateBody?: z.ZodType
         listQuery?: z.ZodObject
+        /** The list response, under the list key. */
+        listResponse?: z.ZodObject
+        /** The `id` path parameter's description. */
+        idDescription?: string
+        /** Per-route documentation. */
+        docs?: Partial<Record<Action, RouteDocs>>
     }
 
     /** Turn loose input into the domain's terms; the domain validates. */
@@ -122,8 +146,10 @@ export interface ResourceKindDefinition<
     patch(input: KindInput, now: Date): Patch
     filter(input: KindInput): Filter
 
-    /** A domain view â†’ the published representation. */
+    /** A domain view → the published representation. */
     toResource(view: View): Resource
+    /** A domain view → the `detail` representation. */
+    toDetail?(view: View): object
 
     repositories: {
         /** The Prisma adapter. */
@@ -146,7 +172,7 @@ export interface ResourceKind {
     name: WorkKind
     /** The URL segment under `/api`. */
     segment: string
-    /** URL segment â†’ audit entity name, for this kind and its extras. */
+    /** URL segment → audit entity name, for this kind and its extras. */
     auditEntities: Record<string, string>
     /** Prisma models the kind and its extras own. */
     prismaModels: string[]
@@ -213,6 +239,10 @@ export function defineResourceKind<
     const noun = def.label.toLowerCase()
     const nounPlural = def.labelPlural.toLowerCase()
     const extra = def.additional ?? {}
+    if (def.schemas.detail && !def.toDetail) {
+        throw new Error(`kind "${def.name}": schemas.detail needs toDetail`)
+    }
+    const detailSchema = def.schemas.detail ?? def.schemas.resource
 
     // -- use cases ----------------------------------------------------------
 
@@ -221,6 +251,8 @@ export function defineResourceKind<
         clock: Clock,
     ): KindOperations {
         const publish = (view: View) => def.toResource(view)
+        const publishDetail = (view: View) =>
+            def.toDetail ? def.toDetail(view) : def.toResource(view)
         return {
             async list(input) {
                 const limit =
@@ -230,7 +262,7 @@ export function defineResourceKind<
                     limit,
                     offset,
                 })
-                const resources = found.map(publish)
+                const resources = found.map(publishDetail)
                 // `total` is the page's size, as it has always been; a true
                 // count would be a contract change.
                 return {
@@ -240,7 +272,7 @@ export function defineResourceKind<
                     offset,
                 }
             },
-            get: async (id) => publish(await repository.get(id)),
+            get: async (id) => publishDetail(await repository.get(id)),
             create: async (input) =>
                 publish(await repository.create(def.draft(input, clock()))),
             update: async (id, input) =>
@@ -276,16 +308,31 @@ export function defineResourceKind<
             limit: z.number().optional(),
             offset: z.number().optional(),
         })
-    const listResponse = z
-        .object({
-            [listKey]: z.array(def.schemas.resource),
-            total: z.number(),
-        })
-        .openapi(`List${typeNamePlural}Response`, {
-            additionalProperties: false,
-        })
-    const idParams = z.object({ id: z.number() })
+    const listResponse =
+        def.http?.listResponse ??
+        z
+            .object({
+                [listKey]: z.array(detailSchema),
+                total: z.number(),
+            })
+            .openapi(`List${typeNamePlural}Response`, {
+                additionalProperties: false,
+            })
+    const idDescription = def.http?.idDescription
+    const idParams = z.object({
+        id: idDescription ? z.number().describe(idDescription) : z.number(),
+    })
     const notFound = { 404: `${def.label} not found` }
+    // A route's own docs: summary, description and its documented statuses.
+    const docsFor = (action: Action, errors: Record<number, string> = {}) => {
+        const docs = def.http?.docs?.[action] ?? {}
+        return {
+            summary: docs.summary,
+            description: docs.description,
+            errors: { ...errors, ...docs.errors },
+        }
+    }
+    const bodyDescription = (action: Action) => def.http?.docs?.[action]?.body
     const tags = [typeNamePlural]
     const base = `/api/${segment}`
     const read = [{ api_key: [] }]
@@ -296,6 +343,7 @@ export function defineResourceKind<
             method: 'get',
             path: base,
             operationId: `List${typeNamePlural}`,
+            ...docsFor('list'),
             tags,
             security: read,
             query: listQuery,
@@ -311,9 +359,13 @@ export function defineResourceKind<
             method: 'post',
             path: base,
             operationId: `Create${typeName}`,
+            ...docsFor('create'),
             tags,
             security: write,
-            body: { schema: createBody },
+            body: {
+                schema: createBody,
+                description: bodyDescription('create'),
+            },
             success: {
                 status: 201,
                 description: `${def.label} created successfully`,
@@ -326,31 +378,34 @@ export function defineResourceKind<
             method: 'get',
             path: `${base}/{id}`,
             operationId: `Get${typeName}`,
+            ...docsFor('get', notFound),
             tags,
             security: read,
             params: idParams,
             success: {
                 status: 200,
                 description: `${def.label} retrieved successfully`,
-                schema: def.schemas.resource,
+                schema: detailSchema,
             },
-            errors: notFound,
             handler: ({ req, params }) => sent(ops(req).get(params.id)),
         }),
         defineRoute({
             method: 'put',
             path: `${base}/{id}`,
             operationId: `Update${typeName}`,
+            ...docsFor('update', notFound),
             tags,
             security: write,
             params: idParams,
-            body: { schema: updateBody },
+            body: {
+                schema: updateBody,
+                description: bodyDescription('update'),
+            },
             success: {
                 status: 200,
                 description: `${def.label} updated successfully`,
                 schema: def.schemas.resource,
             },
-            errors: notFound,
             // The path decides which row; an `id` in the body is ignored.
             handler: ({ req, params, body }) =>
                 sent(ops(req).update(params.id, body as KindInput)),
@@ -359,6 +414,7 @@ export function defineResourceKind<
             method: 'delete',
             path: `${base}/{id}`,
             operationId: `Delete${typeName}`,
+            ...docsFor('delete', notFound),
             tags,
             security: write,
             params: idParams,
@@ -367,7 +423,6 @@ export function defineResourceKind<
                 description: `${def.label} deleted successfully`,
                 schema: z.object({ success: z.boolean() }),
             },
-            errors: notFound,
             handler: async ({ req, params }) => {
                 await ops(req).remove(params.id)
                 return { success: true }
@@ -380,6 +435,7 @@ export function defineResourceKind<
     // Loose, so a client that checks results against the advertised schema
     // accepts the extra fields a resource carries (`statusLabel`).
     const output = def.schemas.resource.loose()
+    const detailOutput = detailSchema.loose()
     const descriptions: Record<Action, string> = {
         create: `Create a new ${noun} (admin only)`,
         get: `Get a ${noun} by ID (public)`,
@@ -445,7 +501,7 @@ export function defineResourceKind<
                 inputSchema: {
                     id: z.number().describe(`${def.label} ID to retrieve`),
                 },
-                outputSchema: output,
+                outputSchema: detailOutput,
             },
             ({ id }) => toolResult(() => kindOps.get(id)),
         )
@@ -467,7 +523,7 @@ export function defineResourceKind<
                         .describe('Number of results to skip (default 0)'),
                 },
                 outputSchema: z.object({
-                    [listKey]: z.array(output),
+                    [listKey]: z.array(detailOutput),
                     total: z.number(),
                     limit: z.number(),
                     offset: z.number(),

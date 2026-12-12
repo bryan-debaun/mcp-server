@@ -1,20 +1,9 @@
 import type { Server } from 'http'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-// Mock the tool layer so these controller-wiring tests are deterministic and
-// independent of database availability. (Previously they relied on the
-// controllers/routes swallowing DB errors into an empty 200 — that masking is gone.)
-vi.mock('../../src/tools/local', () => ({
-    callTool: vi.fn(async (name: string) => {
-        if (name === 'list-authors') return { authors: [], total: 0 }
-        if (name === 'get-author') throw new Error('Author not found')
-        return {}
-    }),
-}))
-
-// Books no longer go through the tool layer (#228): the production app gets
-// its use cases from the composition root, so swap in an in-memory repository
-// there and keep this a database-free wiring test.
+// Books (#228) and authors (#230) no longer go through the tool layer: the
+// production app gets its use cases from the composition root, so swap in
+// in-memory repositories there and keep this a database-free wiring test.
 vi.mock('../../src/composition', async (original) =>
     (await import('../support/in-memory-composition')).withInMemoryRepositories(
         original,
@@ -23,7 +12,7 @@ vi.mock('../../src/composition', async (original) =>
 
 import { startHttpServer } from '../../src/http/server'
 
-describe('books routes (Zod-first) and authors (TSOA)', () => {
+describe('books and authors routes (Zod-first)', () => {
     let server: Server
     let baseUrl: string
 
