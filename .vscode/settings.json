@@ -1,3 +1,5 @@
 {
-    "chat.mcp.gallery.enabled": true
+    "chat.mcp.gallery.enabled": true,
+    "cucumber.features": ["features/**/*.feature"],
+    "cucumber.glue": ["features/steps/**/*.ts", "features/support/**/*.ts"]
 }

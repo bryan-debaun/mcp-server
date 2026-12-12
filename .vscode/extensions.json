@@ -3,7 +3,9 @@
     "anthropic.claude-code",
     "biomejs.biome",
     "Prisma.prisma",
-    "ms-azuretools.vscode-docker",
-    "redhat.vscode-yaml"
+    "ms-azuretools.vscode-containers",
+    "redhat.vscode-yaml",
+    "vitest.explorer",
+    "CucumberOpen.cucumber-official"
   ]
 }
