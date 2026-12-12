@@ -38,10 +38,12 @@ pnpm exec bru run Ops --env preview --reporter-junit results.xml   # run from to
 
 ## Keeping it in sync with the code (auto-discovery)
 
-The tag folders are regenerated from the OpenAPI spec — which is itself generated from the TSOA controllers — so **new or changed endpoints flow in automatically**:
+The tag folders are generated from the OpenAPI spec (itself generated from the routes), so **new or changed endpoints flow in automatically**. Nothing outside `environments/` and `Ops/` is written by hand (#231):
 
 ```powershell
 pnpm run bruno:sync
 ```
 
-This runs `build:spec` (regenerating `openapi/openapi.json`) then `scripts/sync-bruno.ts`, which uses Bruno's own `bru import openapi` and replaces only the generated folders — the hand-authored `environments/` and `Ops/` folders are preserved. Run it after adding/changing a controller route and commit the result. A test (`test/tools/bruno-collection.test.ts`) guards that the committed collection hasn't drifted from the spec.
+This runs `build:spec` (regenerating `openapi/openapi.json`) then `bruno:generate` (`scripts/sync-bruno.ts`), which uses Bruno's own `bru import openapi` and replaces only the generated folders; the hand-authored `environments/` and `Ops/` folders are preserved. Run it after adding or changing a route and commit the result.
+
+CI regenerates the collection from the committed spec and fails if that changes anything, as it does for the spec itself. `test/tools/bruno-collection.test.ts` also checks that every endpoint has a request.

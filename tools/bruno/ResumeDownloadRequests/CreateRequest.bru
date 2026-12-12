@@ -23,6 +23,10 @@ body:json {
   }
 }
 
+settings {
+  forwardAuthorizationHeader: false
+}
+
 docs {
   Create a résumé-download request for the authenticated user.
   Enforces a per-user quota (max 3 in the trailing 30 days) → 429.

@@ -10,7 +10,7 @@ meta {
 post {
   url: {{baseUrl}}/api/admin/spotify/oauth-callback
   body: json
-  auth: inherit
+  auth: none
 }
 
 body:json {
@@ -18,6 +18,10 @@ body:json {
     "code": "",
     "refreshToken": ""
   }
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {

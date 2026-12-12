@@ -14,6 +14,7 @@ patch {
 }
 
 params:path {
+  @description('Request id')
   id: 
 }
 
@@ -25,6 +26,10 @@ body:json {
   {
     "adminNote": ""
   }
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {

@@ -87,9 +87,9 @@ describe('Bruno API collection (#8)', () => {
         }
     })
 
-    // Drift guard: every endpoint in the generated OpenAPI spec must have a
-    // matching request in the collection, so `bruno:sync` keeps it complete.
-    // Conditional: the spec is gitignored and only present after `build:spec`.
+    // Every endpoint in the spec has a request. CI also regenerates the whole
+    // collection and fails on any diff (#231); this says which one is missing.
+    // Conditional on the spec, which `build:spec` writes.
     it.runIf(existsSync(SPEC))(
         'covers every endpoint in the OpenAPI spec',
         () => {

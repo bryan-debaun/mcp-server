@@ -81,6 +81,17 @@ jobs:
       # build:spec also regenerated packages/mcp-client/src/api-client.ts from
       # that spec. Compile the package here so a generator or factory problem
       # fails the PR rather than the npm publish after merge (issue #205).
+      # The Bruno collection is generated from the spec too (#231), so the same
+      # rule: regenerate it and fail if the committed one differs.
+      - name: Bruno collection is generated and current
+        run: |
+          pnpm run bruno:generate
+          if [ -n "$(git status --porcelain -- tools/bruno)" ]; then
+            echo "::error file=tools/bruno::The committed Bruno collection does not match the spec. Run 'pnpm run bruno:sync' and commit tools/bruno."
+            git --no-pager status --porcelain -- tools/bruno
+            git --no-pager diff -- tools/bruno | head -200
+            exit 1
+          fi
       - name: Build the MCP client package
         run: pnpm run client:build
       # Lint + typecheck. `verify` already existed in package.json but nothing

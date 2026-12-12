@@ -14,10 +14,12 @@ get {
 }
 
 params:path {
+  @description('Bet ID')
   id: 
 }
 
 headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
   X-Mcp-Api-Key: {{apiKey}}
 }
 
@@ -25,6 +27,10 @@ auth:apikey {
   key: X-Mcp-Api-Key
   value: {{apiKey}}
   placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
 }
 
 docs {
