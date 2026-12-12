@@ -180,13 +180,18 @@ export function createPrismaCatalogRepository<
     }
 }
 
-/** A case-insensitive title-or-description match, the catalog's `search`. */
-export function searchClause(search: string | undefined) {
+/**
+ * The catalog's `search`: a case-insensitive match on any of `fields`, by
+ * default a work's title and description.
+ */
+export function searchClause(
+    search: string | undefined,
+    fields: readonly string[] = ['title', 'description'],
+) {
     if (!search) return {}
     return {
-        OR: [
-            { title: { contains: search, mode: 'insensitive' } },
-            { description: { contains: search, mode: 'insensitive' } },
-        ],
+        OR: fields.map((field) => ({
+            [field]: { contains: search, mode: 'insensitive' },
+        })),
     }
 }

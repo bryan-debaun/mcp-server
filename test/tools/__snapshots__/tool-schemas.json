@@ -811,7 +811,7 @@
       "properties": {
         "id": {
           "type": "number",
-          "description": "ContentCreator ID to delete"
+          "description": "Content creator ID to delete"
         }
       },
       "required": [
@@ -1056,7 +1056,7 @@
       "properties": {
         "id": {
           "type": "number",
-          "description": "ContentCreator ID to retrieve"
+          "description": "Content creator ID to retrieve"
         }
       },
       "required": [

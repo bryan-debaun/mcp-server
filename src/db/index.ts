@@ -40,7 +40,6 @@ export const MODEL_NAMES = [
     'author',
     'book',
     'bookAuthor',
-    'contentCreator',
     'article',
     'resume',
     'resumeDownloadRequest',
