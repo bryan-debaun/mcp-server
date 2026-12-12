@@ -11,6 +11,11 @@ import type * as Composition from '../../src/composition'
 import type { Clock } from '../../src/domain/catalog-repository'
 import { kinds } from '../../src/kinds/index'
 import type { AnyRepository } from '../../src/kinds/resource-kind'
+import { createMemoryReviewRepository } from '../../src/reviews/memory-repository'
+import {
+    createReviewOperations,
+    type ReviewOperations,
+} from '../../src/reviews/operations'
 
 /** In-memory repositories for every registered kind (#229). */
 export function memoryKindRepositories(
@@ -18,6 +23,31 @@ export function memoryKindRepositories(
 ): Record<string, AnyRepository> {
     return Object.fromEntries(
         kinds.map((kind) => [kind.name, kind.memoryRepository(clock)]),
+    )
+}
+
+/**
+ * An in-memory review store over `repositories` (kind name → repository): a
+ * subject exists when its kind's repository finds it.
+ */
+export function memoryReviewRepository(
+    repositories: Readonly<Record<string, AnyRepository>>,
+    clock: Clock,
+) {
+    return createMemoryReviewRepository(async ({ kind, id }) => {
+        await repositories[kind].get(id)
+    }, clock)
+}
+
+/** Review use cases over `memoryReviewRepository`, for those kinds. */
+export function memoryReviewOperations(
+    clock: Clock,
+    repositories: Readonly<Record<string, AnyRepository>>,
+): ReviewOperations {
+    return createReviewOperations(
+        memoryReviewRepository(repositories, clock),
+        clock,
+        Object.keys(repositories),
     )
 }
 
@@ -29,10 +59,12 @@ export async function withInMemoryRepositories(
         ...actual,
         createServices: (deps?: Composition.Dependencies) => {
             const clock = () => new Date()
+            const repositories = memoryKindRepositories(clock)
             return actual.createServices(
                 deps ?? {
                     clock,
-                    kinds: memoryKindRepositories(clock),
+                    kinds: repositories,
+                    reviews: memoryReviewRepository(repositories, clock),
                 },
             )
         },

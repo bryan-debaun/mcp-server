@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { createServices, type Services } from '../../composition'
 import { kinds } from '../../kinds/index'
+import { registerReviewTools } from '../../reviews/tools'
 // Article tools
 import {
     registerCreateArticleTool,
@@ -49,6 +50,13 @@ export function registerDbTools(
 
     // Every registered kind's tools (src/kinds/index.ts, #229)
     for (const kind of kinds) kind.registerTools(server, services)
+
+    // Reviews of anything a kind registers (#238)
+    registerReviewTools(
+        server,
+        services,
+        kinds.map((kind) => kind.name),
+    )
 
     // Article tools
     registerCreateArticleTool(server)

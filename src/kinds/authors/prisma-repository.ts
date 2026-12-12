@@ -7,6 +7,7 @@
 
 import type { Page } from '../../domain/catalog-repository'
 import { NotFoundError } from '../../domain/errors'
+import type { ReviewTargets } from '../../reviews/prisma-repository'
 import {
     type PrismaClientSource,
     prismaRunner,
@@ -50,6 +51,27 @@ function toAuthor(creator: any): Author {
             .sort(byTitle),
         createdAt: creator.createdAt,
         updatedAt: creator.updatedAt,
+    }
+}
+
+/** Where the review adapter files an author's reviews: their creator (#238). */
+export function authorReviewTargets(): ReviewTargets {
+    const author = (db: any, id: number) =>
+        db.creator.findFirst({
+            where: { id, ...IS_AUTHOR },
+            select: { id: true },
+        })
+    return {
+        async resolve(db, id) {
+            if (!(await author(db, id))) throw new NotFoundError('Author', id)
+            return { creatorId: id }
+        },
+        async idOf(db, target) {
+            if (target.creatorId === undefined) return null
+            return (await author(db, target.creatorId))
+                ? target.creatorId
+                : null
+        },
     }
 }
 

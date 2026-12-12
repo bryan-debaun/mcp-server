@@ -93,12 +93,11 @@ describe('workFields', () => {
 })
 
 describe('workWhere', () => {
-    it('filters on the library entry, the reviews and the work', () => {
+    it('filters on the library entry and the work, leaving minRating to list', () => {
         expect(
             workWhere({ status: 'IN_PROGRESS', minRating: 7, search: 'arr' }),
         ).toEqual({
             libraryEntry: { status: 'IN_PROGRESS' },
-            reviews: { some: { rating: { gte: 7 } } },
             OR: [
                 { title: { contains: 'arr', mode: 'insensitive' } },
                 { description: { contains: 'arr', mode: 'insensitive' } },
@@ -219,10 +218,12 @@ describe('createPrismaWorkRepository', () => {
         work: work(),
     }
     let movie: any
-    const client = async () => ({ movie })
+    let queryRaw: any
+    const client = async () => ({ movie, $queryRaw: queryRaw })
 
     beforeEach(() => {
         registered.length = 0
+        queryRaw = vi.fn(async () => [])
         movie = {
             findMany: vi.fn(async () => [row]),
             findUnique: vi.fn(async () => row),
@@ -238,15 +239,36 @@ describe('createPrismaWorkRepository', () => {
 
     it('lists newest work first, the detail id breaking ties', async () => {
         await createPrismaMovieRepository(client).list(
-            { minRating: 7 },
+            { search: 'arr' },
             { limit: 10, offset: 20 },
         )
         expect(movie.findMany).toHaveBeenCalledWith(
             expect.objectContaining({
-                where: { work: { reviews: { some: { rating: { gte: 7 } } } } },
+                where: {
+                    work: expect.objectContaining({ OR: expect.any(Array) }),
+                },
                 take: 10,
                 skip: 20,
                 orderBy: [{ work: { createdAt: 'desc' } }, { id: 'desc' }],
+            }),
+        )
+        expect(queryRaw).not.toHaveBeenCalled()
+    })
+
+    it("compares minRating with each work's latest review only (#238)", async () => {
+        queryRaw.mockResolvedValueOnce([{ workId: 10 }, { workId: 12 }])
+        await createPrismaMovieRepository(client).list(
+            { minRating: 7 },
+            { limit: 10, offset: 0 },
+        )
+        // The latest review per work, via DISTINCT ON, compared with the bound.
+        const [sql, min] = queryRaw.mock.calls[0]
+        expect(sql.join('?')).toMatch(/DISTINCT ON \("workId"\)/)
+        expect(sql.join('?')).toMatch(/"reviewedAt" DESC, id DESC/)
+        expect(min).toBe(7)
+        expect(movie.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { AND: [{ work: {} }, { workId: { in: [10, 12] } }] },
             }),
         )
     })

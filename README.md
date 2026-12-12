@@ -33,13 +33,16 @@ The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog 
 | `update-author` | Update author details (admin) | `id`, `name?`, `bio?`, `website?` |
 | `delete-author` | Delete an author (admin) | `id` |
 
-### Database - Ratings
+### Database - Reviews
+
+Any work or creator can be reviewed, and reviews accumulate. Each kind's `rating`, `review` and `ratedAt` show its latest review. `subject` is a kind's name: `book`, `author`, `movie`, `videogame` or `content-creator`.
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
-| `list-ratings` | List ratings with optional filters | `limit?`, `offset?`, `bookId?`, `userId?` |
-| `create-or-update-rating` | Create or update a book rating (authenticated) | `bookId`, `rating` (1-10), `review?`, `userId` |
-| `delete-rating` | Delete a rating (owner or admin) | `id` |
+| `add-review` | Review a work or a creator (admin) | `subject`, `id`, `rating?` (1-10), `body?`, `reviewedAt?` (one of `rating`/`body` required) |
+| `list-reviews` | A subject's reviews, newest first | `subject`, `id`, `limit?`, `offset?` |
+| `update-review` | Edit a review; only the fields given change (admin) | `reviewId`, `rating?`, `body?`, `reviewedAt?` |
+| `delete-review` | Delete a review (admin) | `reviewId` |
 
 ## REST API & OpenAPI Documentation
 
@@ -60,7 +63,7 @@ Access Swagger UI for interactive API exploration:
 - `GET /api/books/:id` - Get book details
 - `GET /api/authors` - List authors
 - `GET /api/authors/:id` - Get author details
-- `GET /api/ratings` - List ratings
+- `GET /api/{kind}/:id/reviews` - A book's, movie's, game's, author's or content creator's reviews (e.g. `/api/books/12/reviews`)
 
 #### Admin Endpoints (Require JWT Authentication)
 
@@ -70,11 +73,9 @@ Access Swagger UI for interactive API exploration:
 - `POST /api/authors` - Create author
 - `PUT /api/authors/:id` - Update author
 - `DELETE /api/authors/:id` - Delete author
-
-#### Authenticated User Endpoints (Require JWT)
-
-- `POST /api/ratings` - Create/update rating
-- `DELETE /api/ratings/:id` - Delete own rating
+- `POST /api/{kind}/:id/reviews` - Add a review
+- `PATCH /api/reviews/:reviewId` - Edit a review
+- `DELETE /api/reviews/:reviewId` - Delete a review
 
 ### OpenAPI Specification
 

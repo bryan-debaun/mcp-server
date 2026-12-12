@@ -1108,6 +1108,77 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Review": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"subject": {
+						"type": "string",
+						"description": "The kind of thing reviewed: \"book\", \"author\", ..."
+					},
+					"subjectId": {
+						"type": "number",
+						"description": "The reviewed thing's id",
+						"format": "double"
+					},
+					"rating": {
+						"type": "integer",
+						"nullable": true,
+						"minimum": 1,
+						"maximum": 10
+					},
+					"body": {
+						"type": "string",
+						"nullable": true
+					},
+					"reviewedAt": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"subject",
+					"subjectId",
+					"rating",
+					"body",
+					"reviewedAt",
+					"createdAt",
+					"updatedAt"
+				],
+				"description": "A dated opinion of a work or a creator: a rating, some words, or both",
+				"additionalProperties": false
+			},
+			"UpdateReviewRequest": {
+				"type": "object",
+				"properties": {
+					"rating": {
+						"type": "integer",
+						"nullable": true,
+						"minimum": 1,
+						"maximum": 10,
+						"description": "Your rating, a whole number from 1 to 10. Null clears it."
+					},
+					"body": {
+						"type": "string",
+						"nullable": true,
+						"description": "What you thought, in words. Null clears it."
+					},
+					"reviewedAt": {
+						"type": "string",
+						"description": "When you formed the opinion (ISO 8601). Defaults to now; set it to backdate one."
+					}
+				},
+				"additionalProperties": false
+			},
 			"ListAuthorsResponse": {
 				"type": "object",
 				"properties": {
@@ -1240,6 +1311,53 @@
 				},
 				"additionalProperties": false,
 				"description": "Update author request"
+			},
+			"ListReviewsResponse": {
+				"type": "object",
+				"properties": {
+					"reviews": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Review"
+						}
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"reviews",
+					"limit",
+					"offset"
+				],
+				"additionalProperties": false
+			},
+			"AddReviewRequest": {
+				"type": "object",
+				"properties": {
+					"rating": {
+						"type": "integer",
+						"nullable": true,
+						"minimum": 1,
+						"maximum": 10,
+						"description": "Your rating, a whole number from 1 to 10. Null clears it."
+					},
+					"body": {
+						"type": "string",
+						"nullable": true,
+						"description": "What you thought, in words. Null clears it."
+					},
+					"reviewedAt": {
+						"type": "string",
+						"description": "When you formed the opinion (ISO 8601). Defaults to now; set it to backdate one."
+					}
+				},
+				"additionalProperties": false
 			},
 			"ListBooksResponse": {
 				"type": "object",
@@ -3140,6 +3258,109 @@
 				]
 			}
 		},
+		"/api/reviews/{reviewId}": {
+			"patch": {
+				"operationId": "UpdateReview",
+				"summary": "Edit a review",
+				"description": "Only the fields given change. A review must keep a rating or some text; delete it instead.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Review ID",
+						"name": "reviewId",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Review updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Review not found"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteReview",
+				"summary": "Delete a review",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Review ID",
+						"name": "reviewId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Review deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Review not found"
+					}
+				}
+			}
+		},
 		"/api/authors": {
 			"get": {
 				"operationId": "ListAuthors",
@@ -3410,6 +3631,119 @@
 					},
 					"500": {
 						"description": "Internal server error"
+					}
+				}
+			}
+		},
+		"/api/authors/{id}/reviews": {
+			"get": {
+				"operationId": "ListAuthorReviews",
+				"summary": "Author reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Author ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Author not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddAuthorReview",
+				"summary": "Add a review of this author",
+				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Author ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Author not found"
 					}
 				}
 			}
@@ -3716,6 +4050,119 @@
 				}
 			}
 		},
+		"/api/books/{id}/reviews": {
+			"get": {
+				"operationId": "ListBookReviews",
+				"summary": "Book reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Book ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Book not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddBookReview",
+				"summary": "Add a review of this book",
+				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Book ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Book not found"
+					}
+				}
+			}
+		},
 		"/api/content-creators": {
 			"get": {
 				"operationId": "ListContentCreators",
@@ -3929,6 +4376,119 @@
 									"required": [
 										"success"
 									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Content creator not found"
+					}
+				}
+			}
+		},
+		"/api/content-creators/{id}/reviews": {
+			"get": {
+				"operationId": "ListContentCreatorReviews",
+				"summary": "Content creator reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Content creator ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Content creator not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddContentCreatorReview",
+				"summary": "Add a review of this content creator",
+				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Content creator ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
 								}
 							}
 						}
@@ -4179,6 +4739,119 @@
 				}
 			}
 		},
+		"/api/movies/{id}/reviews": {
+			"get": {
+				"operationId": "ListMovieReviews",
+				"summary": "Movie reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Movie ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddMovieReview",
+				"summary": "Add a review of this movie",
+				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Movie ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Movie not found"
+					}
+				}
+			}
+		},
 		"/api/videogames": {
 			"get": {
 				"operationId": "ListVideoGames",
@@ -4409,6 +5082,119 @@
 									"required": [
 										"success"
 									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Video game not found"
+					}
+				}
+			}
+		},
+		"/api/videogames/{id}/reviews": {
+			"get": {
+				"operationId": "ListVideoGameReviews",
+				"summary": "Video game reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Video game ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Video game not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddVideoGameReview",
+				"summary": "Add a review of this video game",
+				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Video game ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
 								}
 							}
 						}

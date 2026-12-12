@@ -7,6 +7,7 @@ import {
     createMemoryBookRepository,
     type MemoryBookRepository,
 } from '../../../src/kinds/books/memory-repository'
+import { memoryReviewOperations } from '../../support/in-memory-composition'
 
 // The book MCP tools over an in-memory repository (#228, #230): no database
 // and no module mocks. The factory builds them from the kind, so these check
@@ -23,6 +24,7 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
     }
     books.registerTools(server, {
         kinds: new Map([['book', books.createOperations(repo, systemClock)]]),
+        reviews: memoryReviewOperations(systemClock, { book: repo }),
     })
     return handlers
 }

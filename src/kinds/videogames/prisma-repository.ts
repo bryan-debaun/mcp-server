@@ -7,7 +7,11 @@
 // API shows the first until it offers the set.
 
 import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
-import { createPrismaWorkRepository, workWhere } from '../prisma-works'
+import {
+    createPrismaWorkRepository,
+    workReviewTargets,
+    workWhere,
+} from '../prisma-works'
 import {
     type Platform,
     VIDEO_GAME_CONFLICT_MESSAGE,
@@ -21,6 +25,10 @@ import {
 /** The Prisma models this kind owns: the game, and its platforms. */
 export const VIDEO_GAME_MODEL = 'videoGame'
 export const VIDEO_GAME_PLATFORM_MODEL = 'videoGamePlatform'
+
+/** Where the review adapter files a video game's reviews (#238). */
+export const videoGameReviewTargets = () =>
+    workReviewTargets(VIDEO_GAME_MODEL, 'Video game')
 
 export function createPrismaVideoGameRepository(
     client: PrismaClientSource = sharedPrismaClient,

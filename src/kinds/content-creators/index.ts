@@ -20,6 +20,7 @@ import {
 import { createMemoryContentCreatorRepository } from './memory-repository'
 import {
     CONTENT_CREATOR_MODEL,
+    contentCreatorReviewTargets,
     createPrismaContentCreatorRepository,
 } from './prisma-repository'
 
@@ -75,6 +76,7 @@ export const contentCreators = defineResourceKind({
     repositories: {
         production: () => createPrismaContentCreatorRepository(),
         memory: (clock) => createMemoryContentCreatorRepository(clock),
+        reviewTargets: contentCreatorReviewTargets,
     },
     prismaModels: [CONTENT_CREATOR_MODEL],
 })

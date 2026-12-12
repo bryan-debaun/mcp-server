@@ -7,7 +7,11 @@
 
 import type { PrismaClientSource } from '../prisma-support'
 import { sharedPrismaClient } from '../prisma-support'
-import { createPrismaWorkRepository, workWhere } from '../prisma-works'
+import {
+    createPrismaWorkRepository,
+    workReviewTargets,
+    workWhere,
+} from '../prisma-works'
 import type {
     Book,
     BookDraft,
@@ -19,6 +23,9 @@ import type {
 /** The Prisma models this kind owns: the book, and its links to authors. */
 export const BOOK_MODEL = 'book'
 export const BOOK_AUTHOR_MODEL = 'bookAuthor'
+
+/** Where the review adapter files a book's reviews (#238). */
+export const bookReviewTargets = () => workReviewTargets(BOOK_MODEL, 'Book')
 
 const AUTHOR = 'AUTHOR'
 

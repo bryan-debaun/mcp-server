@@ -34,6 +34,7 @@ import { createMemoryBookRepository } from './memory-repository'
 import {
     BOOK_AUTHOR_MODEL,
     BOOK_MODEL,
+    bookReviewTargets,
     createPrismaBookRepository,
 } from './prisma-repository'
 
@@ -155,6 +156,7 @@ export const books = defineResourceKind({
     repositories: {
         production: () => createPrismaBookRepository(),
         memory: (clock) => createMemoryBookRepository(clock),
+        reviewTargets: bookReviewTargets,
     },
     prismaModels: [BOOK_MODEL, BOOK_AUTHOR_MODEL],
 })

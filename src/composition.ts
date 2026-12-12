@@ -4,8 +4,14 @@
 // (No IoC container: ADR 0011 keeps this to plain functions.)
 
 import { type Clock, systemClock } from './domain/catalog-repository'
+import type { ReviewRepository } from './domain/review'
 import { kinds } from './kinds/index'
 import type { AnyRepository, KindOperations } from './kinds/resource-kind'
+import {
+    createReviewOperations,
+    type ReviewOperations,
+} from './reviews/operations'
+import { createPrismaReviewRepository } from './reviews/prisma-repository'
 
 /** The adapters the application depends on. */
 export interface Dependencies {
@@ -15,12 +21,16 @@ export interface Dependencies {
      * name. A kind left out gets its production (Prisma) adapter.
      */
     kinds?: Readonly<Record<string, AnyRepository>>
+    /** The reviews of every kind (#238). Defaults to the Prisma adapter. */
+    reviews?: ReviewRepository
 }
 
 /** The use cases built on them, shared by tools and routes. */
 export interface Services {
     /** Each registered kind's use cases, by kind name. */
     kinds: ReadonlyMap<string, KindOperations>
+    /** Reviews of anything a kind registers. */
+    reviews: ReviewOperations
 }
 
 /** Production wiring: Prisma-backed repositories and the system clock. */
@@ -40,6 +50,16 @@ export function createServices(
                     deps.clock,
                 ),
             ]),
+        ),
+        reviews: createReviewOperations(
+            deps.reviews ??
+                createPrismaReviewRepository(
+                    new Map(
+                        kinds.map((kind) => [kind.name, kind.reviewTargets()]),
+                    ),
+                ),
+            deps.clock,
+            kinds.map((kind) => kind.name),
         ),
     }
 }
