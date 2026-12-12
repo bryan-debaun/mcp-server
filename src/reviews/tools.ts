@@ -50,7 +50,7 @@ export function registerReviewTools(
         {
             title: 'Add Review',
             description:
-                'Review a work or a creator: a rating, some words, or both. Earlier reviews are kept; the newest is what the item shows as its rating and review (admin only)',
+                'Review a work or a creator: a rating, some words, or both. Earlier reviews are kept. The item shows the newest rating given and the newest text (admin only)',
             inputSchema: { ...subjectFields, ...ReviewInputFields },
             outputSchema: output,
         },
@@ -100,7 +100,7 @@ export function registerReviewTools(
         {
             title: 'Delete Review',
             description:
-                'Delete a review. If it was the newest, the one before it becomes what the item shows (admin only)',
+                'Delete a review. An older rating or text may then show on the item (admin only)',
             inputSchema: {
                 reviewId: z.number().describe('Review ID to delete'),
             },

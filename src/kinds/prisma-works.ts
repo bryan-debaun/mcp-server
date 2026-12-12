@@ -17,6 +17,7 @@ import type { Page } from '../domain/catalog-repository'
 import { NotFoundError } from '../domain/errors'
 import type { ItemStatus } from '../domain/item-status'
 import type { Rating } from '../domain/rating'
+import { shownReview } from '../domain/review'
 import type { ReviewTargets } from '../reviews/prisma-repository'
 import {
     type PrismaClientSource,
@@ -72,10 +73,17 @@ export type WorkKindValue = 'BOOK' | 'MOVIE' | 'VIDEO_GAME'
 /** Newest review first; `id` breaks ties between reviews dated alike. */
 export const LATEST_REVIEW_FIRST = [{ reviewedAt: 'desc' }, { id: 'desc' }]
 
-/** What to read with a work, for `workFields`. */
+/**
+ * What to read with a work, for `workFields`. All its reviews, newest first:
+ * the rating and the text can come from different ones, and Prisma can't
+ * include one relation twice. A work has a handful.
+ */
 export const WORK_INCLUDE = {
     libraryEntry: true,
-    reviews: { orderBy: LATEST_REVIEW_FIRST, take: 1 },
+    reviews: {
+        orderBy: LATEST_REVIEW_FIRST,
+        select: { rating: true, body: true, reviewedAt: true },
+    },
 } as const
 
 /** The fields every work kind shows, as read from the new shape. */
@@ -92,23 +100,16 @@ export interface WorkFields {
 }
 
 /**
- * A `Work` row, read with `WORK_INCLUDE`, as the fields the API shows.
- *
- * The rating, review and `ratedAt` are the latest review's (ADR 0011).
- * `ratedAt` is when it was rated, so a review with text but no rating has
- * none, as an unrated row had none before.
+ * A `Work` row, read with `WORK_INCLUDE`, as the fields the API shows. The
+ * rating, review and `ratedAt` come from its reviews (`shownReview`).
  */
 export function workFields(work: any): WorkFields {
-    const latest = work.reviews?.[0] ?? null
-    const rating = latest?.rating ?? null
     return {
         title: work.title,
         description: work.description ?? null,
         released: work.releasedOn ?? null,
         status: (work.libraryEntry?.status ?? 'NOT_STARTED') as ItemStatus,
-        rating: rating as Rating | null,
-        review: latest?.body ?? null,
-        ratedAt: rating === null ? null : latest.reviewedAt,
+        ...shownReview(work.reviews ?? []),
         createdAt: work.createdAt,
         updatedAt: work.updatedAt,
     }
@@ -198,9 +199,10 @@ export async function createWork(
 }
 
 /**
- * Apply a change to a work. A rating or review change edits the latest
- * review, creating one if there is none and deleting it if it would be left
- * with neither (ADR 0011: the existing fields edit the latest review).
+ * Apply a change to a work. Through a kind's fields, a new rating or text
+ * goes on the newest review (creating one if there is none), and clearing
+ * one clears it where it is shown from; a review left with neither is
+ * deleted (ADR 0011, #238).
  */
 export async function updateWork(
     tx: any,
@@ -232,34 +234,75 @@ export async function updateWork(
 
     if (change.rating === undefined && change.review === undefined) return
 
-    const latest = await tx.review.findFirst({
+    const reviews = await tx.review.findMany({
         where: { workId },
         orderBy: LATEST_REVIEW_FIRST,
     })
-    const rating =
-        change.rating !== undefined ? change.rating : (latest?.rating ?? null)
-    const body =
-        change.review !== undefined ? change.review : (latest?.body ?? null)
-    const reviewedAt = change.ratedAt ? { reviewedAt: change.ratedAt } : {}
+    // The reviews this change touches: id → their rating and text after it.
+    const edits = new Map<
+        number,
+        { rating: number | null; body: string | null; reviewedAt?: Date }
+    >()
+    const edit = (review: any) => {
+        if (!edits.has(review.id)) {
+            edits.set(review.id, { rating: review.rating, body: review.body })
+        }
+        return edits.get(review.id)!
+    }
 
-    if (rating === null && body === null) {
-        if (latest) await tx.review.delete({ where: { id: latest.id } })
-    } else if (latest) {
-        await tx.review.update({
-            where: { id: latest.id },
-            data: { rating, body, ...reviewedAt },
-        })
-    } else {
-        await tx.review.create({
-            data: { workId, rating, body, ...reviewedAt },
-        })
+    // A clear acts on the review the value is shown from (`shownReview`), so
+    // it changes what the work shows; an older rating or text may then show.
+    if (change.rating === null) {
+        const rated = reviews.find((r: any) => r.rating !== null)
+        if (rated) edit(rated).rating = null
+    }
+    if (change.review === null) {
+        const written = reviews.find((r: any) => r.body !== null)
+        if (written) edit(written).body = null
+    }
+
+    // A new value goes on the newest review, which then shows it.
+    const rating = change.rating ?? undefined
+    const body = change.review ?? undefined
+    if (rating !== undefined || body !== undefined) {
+        const reviewedAt =
+            rating !== undefined && change.ratedAt
+                ? { reviewedAt: change.ratedAt }
+                : {}
+        const latest = reviews[0]
+        if (latest) {
+            Object.assign(edit(latest), {
+                ...(rating !== undefined && { rating }),
+                ...(body !== undefined && { body }),
+                ...reviewedAt,
+            })
+        } else {
+            await tx.review.create({
+                data: {
+                    workId,
+                    rating: rating ?? null,
+                    body: body ?? null,
+                    ...reviewedAt,
+                },
+            })
+        }
+    }
+
+    for (const [id, data] of edits) {
+        // A review needs a rating or text; one left with neither goes.
+        if (data.rating === null && data.body === null) {
+            await tx.review.delete({ where: { id } })
+        } else {
+            await tx.review.update({ where: { id }, data })
+        }
     }
 }
 
 /**
- * The ids of the works whose latest review has a rating of at least `min`:
- * the `minRating` filter. Prisma's relation filters can only ask whether
- * *some* review qualifies, and with history (#238) an old rating must not.
+ * The ids of the works whose shown rating, the newest rating given, is at
+ * least `min`: the `minRating` filter. Prisma's relation filters can only ask
+ * whether *some* review qualifies, and with history (#238) an older rating
+ * must not.
  */
 export async function worksRatedAtLeast(
     db: any,
@@ -269,7 +312,7 @@ export async function worksRatedAtLeast(
         SELECT "workId" FROM (
             SELECT DISTINCT ON ("workId") "workId", rating
             FROM "Review"
-            WHERE "workId" IS NOT NULL
+            WHERE "workId" IS NOT NULL AND rating IS NOT NULL
             ORDER BY "workId", "reviewedAt" DESC, id DESC
         ) latest
         WHERE rating >= ${min}`
@@ -277,30 +320,26 @@ export async function worksRatedAtLeast(
 }
 
 /**
- * Copy a work's latest review onto its old-shape row, and mark the work
- * changed. Until #233 drops those columns they must agree with the new shape
+ * Copy what a work shows of its reviews onto its old-shape row, and mark the
+ * work changed. Until #233 drops those columns they must agree with the new shape
  * (the catalog-integrity test checks), whichever way a review changed: through
  * a kind's fields or the review tools. #233 deletes this.
  */
-export async function syncLatestReview(
+export async function syncShownReview(
     tx: any,
     model: string,
     workId: number,
 ): Promise<void> {
-    const latest = await tx.review.findFirst({
+    const reviews = await tx.review.findMany({
         where: { workId },
         orderBy: LATEST_REVIEW_FIRST,
+        select: { rating: true, body: true, reviewedAt: true },
     })
-    const rating = latest?.rating ?? null
     await tx[model].updateMany({
         where: { workId },
-        data: {
-            rating,
-            review: latest?.body ?? null,
-            ratedAt: rating === null ? null : latest.reviewedAt,
-        },
+        data: shownReview(reviews),
     })
-    // The kind's resource shows the latest review, so this changes it.
+    // The kind's resource shows its reviews, so this changes it.
     await tx.work.update({
         where: { id: workId },
         data: { updatedAt: new Date() },
@@ -331,7 +370,7 @@ export function workReviewTargets(
         },
         async reviewsChanged(tx, target) {
             if (target.workId !== undefined) {
-                await syncLatestReview(tx, model, target.workId)
+                await syncShownReview(tx, model, target.workId)
             }
         },
     }
@@ -396,7 +435,7 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
     return {
         list: (filter: Filter, page: Page): Promise<View[]> =>
             run(async (db) => {
-                // `minRating` needs the latest reviews, so it's applied here
+                // `minRating` needs the newest ratings, so it's applied here
                 // rather than in the kind's `where` (see `worksRatedAtLeast`).
                 const { minRating, ...rest } = filter as WorkFilter
                 const where = mapping.where(rest as Filter)
@@ -457,13 +496,13 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                         })
                         const change = workChange(patch, mapping.releasedField)
                         await updateWork(tx, workId, change)
-                        // Clearing the latest review uncovers the one before,
-                        // which the old shape must then show too.
+                        // A clear can uncover an older rating or text, which
+                        // the old shape must then show too.
                         if (
                             change.rating !== undefined ||
                             change.review !== undefined
                         ) {
-                            await syncLatestReview(tx, model, workId)
+                            await syncShownReview(tx, model, workId)
                         }
                         await mapping.writeRelations?.(tx, workId, patch, false)
                         return toView(await read(tx, id))

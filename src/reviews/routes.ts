@@ -62,7 +62,7 @@ export function subjectReviewRoutes(kind: ReviewedKind): ZodRoute[] {
             operationId: `Add${kind.typeName}Review`,
             summary: `Add a review of this ${kind.label.toLowerCase()}`,
             description:
-                'Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.',
+                'Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.',
             tags,
             security: write,
             params,

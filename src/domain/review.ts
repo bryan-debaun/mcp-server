@@ -3,8 +3,9 @@
 // and creators alike, and reviews accumulate: a re-read adds one rather than
 // overwriting the last.
 //
-// A kind's `rating`, `review` and `ratedAt` show its latest review, the one
-// with the latest `reviewedAt` (the highest id breaking a tie).
+// What a kind shows as its `rating`, `review` and `ratedAt` comes from its
+// reviews: see `shownReview`. "Newest" is the latest `reviewedAt`, the
+// highest id breaking a tie.
 
 import type { Page } from './catalog-repository'
 import { ValidationError } from './errors'
@@ -83,6 +84,34 @@ export function reviseReview(
         body: changes.body === undefined ? current.body : bodyOf(changes.body),
         reviewedAt: changes.reviewedAt ?? current.reviewedAt,
     })
+}
+
+/** What an item shows of its reviews, as its `rating`, `review`, `ratedAt`. */
+export interface ShownReview {
+    rating: Rating | null
+    review: string | null
+    ratedAt: Date | null
+}
+
+/**
+ * From an item's reviews, newest first: the rating of the newest review that
+ * has one, dated by that review, and the text of the newest that has text.
+ * A later note with no rating doesn't hide the last rating given.
+ */
+export function shownReview(
+    reviews: readonly {
+        rating: number | null
+        body: string | null
+        reviewedAt: Date
+    }[],
+): ShownReview {
+    const rated = reviews.find((review) => review.rating !== null)
+    const written = reviews.find((review) => review.body !== null)
+    return {
+        rating: (rated?.rating ?? null) as Rating | null,
+        review: written?.body ?? null,
+        ratedAt: rated?.reviewedAt ?? null,
+    }
 }
 
 /**

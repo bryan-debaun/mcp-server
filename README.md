@@ -35,7 +35,7 @@ The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog 
 
 ### Database - Reviews
 
-Any work or creator can be reviewed, and reviews accumulate. Each kind's `rating`, `review` and `ratedAt` show its latest review. `subject` is a kind's name: `book`, `author`, `movie`, `videogame` or `content-creator`.
+Any work or creator can be reviewed, and reviews accumulate. A work's `rating` and `ratedAt` show the newest rating given, and its `review` the newest text, so a later note with no rating doesn't hide the last rating. `subject` is a kind's name: `book`, `author`, `movie`, `videogame` or `content-creator`.
 
 | Tool | Description | Parameters |
 |------|-------------|------------|

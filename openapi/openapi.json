@@ -3698,7 +3698,7 @@
 			"post": {
 				"operationId": "AddAuthorReview",
 				"summary": "Add a review of this author",
-				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
 				"tags": [
 					"Reviews"
 				],
@@ -4113,7 +4113,7 @@
 			"post": {
 				"operationId": "AddBookReview",
 				"summary": "Add a review of this book",
-				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
 				"tags": [
 					"Reviews"
 				],
@@ -4449,7 +4449,7 @@
 			"post": {
 				"operationId": "AddContentCreatorReview",
 				"summary": "Add a review of this content creator",
-				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
 				"tags": [
 					"Reviews"
 				],
@@ -4802,7 +4802,7 @@
 			"post": {
 				"operationId": "AddMovieReview",
 				"summary": "Add a review of this movie",
-				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
 				"tags": [
 					"Reviews"
 				],
@@ -5155,7 +5155,7 @@
 			"post": {
 				"operationId": "AddVideoGameReview",
 				"summary": "Add a review of this video game",
-				"description": "Adds a review; earlier ones are kept. The newest becomes the rating and review the resource shows.",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
 				"tags": [
 					"Reviews"
 				],

@@ -5,6 +5,7 @@ import {
     draftReview,
     EMPTY_REVIEW_MESSAGE,
     reviseReview,
+    shownReview,
 } from '../../src/domain/review'
 
 const now = new Date('2026-12-12T12:00:00Z')
@@ -91,5 +92,49 @@ describe('reviseReview', () => {
         expect(() => reviseReview(current, { rating: 12 })).toThrow(
             INVALID_RATING_MESSAGE,
         )
+    })
+})
+
+describe('shownReview (#238)', () => {
+    const at = (iso: string) => new Date(iso)
+
+    it('shows the newest rating, dated by its review, and the newest text', () => {
+        expect(
+            shownReview([
+                {
+                    rating: null,
+                    body: 'Halfway again',
+                    reviewedAt: at('2026-05-01'),
+                },
+                { rating: 9, body: null, reviewedAt: at('2026-03-01') },
+                { rating: 6, body: 'First read', reviewedAt: at('2019-01-01') },
+            ]),
+        ).toEqual({
+            rating: 9,
+            ratedAt: at('2026-03-01'),
+            review: 'Halfway again',
+        })
+    })
+
+    it('shows the text of an older review when the newer ones have none', () => {
+        expect(
+            shownReview([
+                { rating: 9, body: null, reviewedAt: at('2026-03-01') },
+                { rating: 6, body: 'First read', reviewedAt: at('2019-01-01') },
+            ]).review,
+        ).toBe('First read')
+    })
+
+    it('shows nothing for no reviews, and no rating for notes only', () => {
+        expect(shownReview([])).toEqual({
+            rating: null,
+            review: null,
+            ratedAt: null,
+        })
+        expect(
+            shownReview([
+                { rating: null, body: 'n', reviewedAt: at('2026-01-01') },
+            ]),
+        ).toEqual({ rating: null, review: 'n', ratedAt: null })
     })
 })

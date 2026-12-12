@@ -53,7 +53,8 @@ describe('catalog integrity (#232)', () => {
         ).toEqual([])
     })
 
-    // The old row's fields against its work, library entry and latest review.
+    // The old row's fields against its work, library entry and what it shows
+    // of its reviews: the newest rating and the newest text (#238).
     for (const [table, released] of [
         ['Book', 'publishedAt'],
         ['Movie', 'releasedAt'],
@@ -66,16 +67,21 @@ describe('catalog integrity (#232)', () => {
                     JOIN "Work" w ON w.id = d."workId"
                     LEFT JOIN "LibraryEntry" e ON e."workId" = w.id
                     LEFT JOIN LATERAL (
-                        SELECT r.rating, r.body, r."reviewedAt" FROM "Review" r
-                        WHERE r."workId" = w.id
+                        SELECT r.rating, r."reviewedAt" FROM "Review" r
+                        WHERE r."workId" = w.id AND r.rating IS NOT NULL
                         ORDER BY r."reviewedAt" DESC, r.id DESC LIMIT 1
                     ) r ON true
+                    LEFT JOIN LATERAL (
+                        SELECT t.body FROM "Review" t
+                        WHERE t."workId" = w.id AND t.body IS NOT NULL
+                        ORDER BY t."reviewedAt" DESC, t.id DESC LIMIT 1
+                    ) t ON true
                     WHERE d.title IS DISTINCT FROM w.title
                        OR d.description IS DISTINCT FROM w.description
                        OR d."${released}"::date IS DISTINCT FROM w."releasedOn"
                        OR d.status IS DISTINCT FROM e.status
                        OR d.rating IS DISTINCT FROM r.rating
-                       OR d.review IS DISTINCT FROM r.body
+                       OR d.review IS DISTINCT FROM t.body
                        OR (d.rating IS NOT NULL AND d."ratedAt" IS NOT NULL
                            AND d."ratedAt" IS DISTINCT FROM r."reviewedAt")
                 `),

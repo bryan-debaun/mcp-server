@@ -72,7 +72,7 @@ if (!RUN_DB_TESTS) {
         })
 
     describe('reviews and the kinds (#238)', () => {
-        it("shows the latest review through the kind's fields, both shapes", async () => {
+        it("shows the newest rating and text through the kind's fields, both shapes", async () => {
             const book = await create('book', {
                 title: `${tag()} Hyperion`,
                 rating: 6,
@@ -95,25 +95,35 @@ if (!RUN_DB_TESTS) {
                 ratedAt: new Date(reread.reviewedAt),
             })
 
-            // A newer note with no rating is the latest: no rating shows.
+            // A newer note with no rating keeps the last rating showing, with
+            // the note as the text (#238).
             const note = await r.add('book', book.id, { body: 'Third pass' })
             shown = await ops('book').get(book.id)
             expect(shown).toMatchObject({
-                rating: null,
+                rating: 9,
                 review: 'Third pass',
-                ratedAt: null,
+                ratedAt: reread.reviewedAt,
             })
             expect(await oldBook(book.id)).toEqual({
-                rating: null,
+                rating: 9,
                 review: 'Third pass',
-                ratedAt: null,
+                ratedAt: new Date(reread.reviewedAt),
             })
 
-            // Deleting it uncovers the one before.
+            // Clearing the rating through the book clears it where it shows
+            // from; the first read's rating then shows.
+            shown = await ops('book').update(book.id, { rating: null })
+            expect(shown).toMatchObject({ rating: 6, review: 'Third pass' })
+            expect((await oldBook(book.id))?.rating).toBe(6)
+
+            // Deleting the note uncovers the earlier text.
             await r.remove(note.id)
             shown = await ops('book').get(book.id)
-            expect(shown).toMatchObject({ rating: 9, review: 'Better twice' })
-            expect((await oldBook(book.id))?.rating).toBe(9)
+            expect(shown).toMatchObject({ rating: 6, review: 'Better twice' })
+            expect(await oldBook(book.id)).toMatchObject({
+                rating: 6,
+                review: 'Better twice',
+            })
 
             // A backdated review doesn't displace the latest.
             await r.add('book', book.id, {
@@ -121,32 +131,41 @@ if (!RUN_DB_TESTS) {
                 reviewedAt: '2001-01-01T00:00:00Z',
             })
             expect((await ops('book').get(book.id)) as any).toMatchObject({
-                rating: 9,
+                rating: 6,
             })
             const listed = await r.list('book', book.id)
-            expect(listed.reviews.map((x) => x.rating)).toEqual([9, 6, 2])
+            // The re-read's rating was cleared above; its text remains.
+            expect(listed.reviews.map((x) => [x.rating, x.body])).toEqual([
+                [null, 'Better twice'],
+                [6, null],
+                [2, null],
+            ])
         })
 
-        it('clearing the fields through the kind deletes only the latest review', async () => {
+        it('clearing through the kind clears what shows, uncovering older ratings', async () => {
             const book = await create('book', {
                 title: `${tag()} Solaris`,
                 rating: 6,
                 review: 'First read',
             })
-            await reviews().add('book', book.id, { rating: 8 })
+            const later = await reviews().add('book', book.id, { rating: 8 })
+            // Shown: the later rating, the first read's text.
             const cleared: any = await ops('book').update(book.id, {
                 rating: null,
                 review: null,
             })
-            // The earlier review shows again, in both shapes.
-            expect(cleared).toMatchObject({ rating: 6, review: 'First read' })
+            // The later review, left with nothing, is gone; the first read
+            // keeps its rating, which shows again, and loses its text.
+            expect(cleared).toMatchObject({ rating: 6, review: null })
             expect(await oldBook(book.id)).toMatchObject({
                 rating: 6,
-                review: 'First read',
+                review: null,
             })
+            const left = await reviews().list('book', book.id)
+            expect(left.reviews.map((x) => x.id)).not.toContain(later.id)
         })
 
-        it("filters minRating on each work's latest review only", async () => {
+        it("filters minRating on each work's newest rating only", async () => {
             const t = tag()
             const risen = await create('movie', {
                 title: `${t} risen`,
