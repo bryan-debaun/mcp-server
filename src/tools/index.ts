@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { createServices, type Services } from '../composition'
 import { registerDbTools } from './db/index'
 import { registerGitHubIssuesTools } from './github-issues/index'
 import { registerGitHubProjectsTools } from './github-projects/index'
@@ -13,7 +14,10 @@ import { registerOddsTools } from './odds/index'
  * 2. Implement the tools following the pattern in github-issues/
  * 3. Import and call the registration function here
  */
-export function registerTools(server: McpServer): void {
+export function registerTools(
+    server: McpServer,
+    services: Services = createServices(),
+): void {
     // GitHub Issues tools
     registerGitHubIssuesTools(server)
 
@@ -21,7 +25,7 @@ export function registerTools(server: McpServer): void {
     registerGitHubProjectsTools(server)
 
     // Database tools
-    registerDbTools(server)
+    registerDbTools(server, services)
 
     // Odds-analysis tools (The Odds API) — #129
     registerOddsTools(server)

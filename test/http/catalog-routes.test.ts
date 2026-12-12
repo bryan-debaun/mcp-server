@@ -6,13 +6,20 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 // controllers/routes swallowing DB errors into an empty 200 — that masking is gone.)
 vi.mock('../../src/tools/local', () => ({
     callTool: vi.fn(async (name: string) => {
-        if (name === 'list-books') return { books: [], total: 0 }
         if (name === 'list-authors') return { authors: [], total: 0 }
-        if (name === 'get-book') throw new Error('Book not found')
         if (name === 'get-author') throw new Error('Author not found')
         return {}
     }),
 }))
+
+// Books no longer go through the tool layer (#228): the production app gets
+// its use cases from the composition root, so swap in an in-memory repository
+// there and keep this a database-free wiring test.
+vi.mock('../../src/composition', async (original) =>
+    (await import('../support/in-memory-composition')).withInMemoryRepositories(
+        original,
+    ),
+)
 
 import { startHttpServer } from '../../src/http/server'
 

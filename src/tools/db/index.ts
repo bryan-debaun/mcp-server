@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { createServices, type Services } from '../../composition'
 // Article tools
 import {
     registerCreateArticleTool,
@@ -27,13 +28,7 @@ import {
     registerUpdateBetTool,
 } from './bets/index'
 // Book tools
-import {
-    registerCreateBookTool,
-    registerDeleteBookTool,
-    registerGetBookTool,
-    registerListBooksTool,
-    registerUpdateBookTool,
-} from './books/index'
+import { registerBookTools } from './books/index'
 // ContentCreator tools
 import {
     registerCreateContentCreatorTool,
@@ -72,17 +67,20 @@ import {
     registerUpdateVideoGameTool,
 } from './videogames/index'
 
-export function registerDbTools(server: McpServer): void {
+/**
+ * `services` carries the use cases that no longer reach for the database
+ * client themselves (#228: Books so far). Defaults to production wiring.
+ */
+export function registerDbTools(
+    server: McpServer,
+    services: Services = createServices(),
+): void {
     // User tools
     registerListUsersTool(server)
     registerGetUserTool(server)
 
     // Book tools
-    registerCreateBookTool(server)
-    registerUpdateBookTool(server)
-    registerDeleteBookTool(server)
-    registerGetBookTool(server)
-    registerListBooksTool(server)
+    registerBookTools(server, services.books)
 
     // Author tools
     registerCreateAuthorTool(server)

@@ -2,11 +2,14 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { prisma } from '../../../db/index'
 import {
+    parseItemStatus as normalizeStatusInput,
+    itemStatusLabel as statusLabel,
+} from '../../../domain/item-status'
+import {
     createErrorResult,
     createSuccessResult,
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
-import { normalizeStatusInput, statusLabel } from '../books/status'
 import { ratingData, ratingError } from '../rating'
 import { CreateVideoGameInputSchema } from './schemas'
 

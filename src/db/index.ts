@@ -11,6 +11,16 @@ export const prisma: any = {}
 
 let prismaReadyPromise: Promise<void> | null = null
 
+// Why the database is unusable, or null when a real client is connected (or
+// initialisation hasn't run yet). Repository adapters check this so that a
+// missing database surfaces as "unavailable" instead of the stubs' empty reads.
+let unavailableReason: string | null = null
+
+/** Why the database can't be used, or null if it can. Call after `initPrisma()`. */
+export function databaseUnavailableReason(): string | null {
+    return unavailableReason
+}
+
 /**
  * Models the application uses — the single source of truth for both stub
  * generation and real-client forwarding. Keep in sync with `prisma/schema.prisma`;
@@ -57,6 +67,7 @@ function makeStubModel(fail: () => never) {
  * when the Prisma client fails to load; `reason` is the error thrown by writes.
  */
 function applyStubs(reason: string) {
+    unavailableReason = reason
     const fail = (): never => {
         throw new Error(reason)
     }
@@ -116,6 +127,7 @@ export async function initPrisma() {
                 if (name in scoped) prisma[name] = (scoped as any)[name]
             }
 
+            unavailableReason = null
             logger.info('PrismaClient initialized successfully')
         } catch (err) {
             logger.error(

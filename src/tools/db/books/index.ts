@@ -1,6 +1,2 @@
-// Re-export all book tool registration functions
-export { registerCreateBookTool } from './create-book'
-export { registerDeleteBookTool } from './delete-book'
-export { registerGetBookTool } from './get-book'
-export { registerListBooksTool } from './list-books'
-export { registerUpdateBookTool } from './update-book'
+// Book tool registration (#228: thin adapters over BookOperations)
+export { registerBookTools } from './tools'

@@ -10,7 +10,7 @@ import {
 } from 'vitest'
 
 // The REST side of #227: movies and video games accept rating/review on
-// create and update, every kind bounds the rating to 1-10, and the list
+// create and update, movies and games bound the rating to 1-10, and the list
 // endpoints pass minRating through. Same harness as books-routes.test.ts.
 
 const gatewayKey = vi.hoisted(() => {
@@ -46,7 +46,6 @@ vi.mock('../../src/tools/local', () => ({
         if (name.startsWith('list-movies')) return { movies: [], total: 0 }
         if (name.startsWith('list-videogames'))
             return { videoGames: [], total: 0 }
-        if (name.startsWith('list-books')) return { books: [], total: 0 }
         return item
     }),
 }))
@@ -159,26 +158,5 @@ describe.each(kinds)('$kind ratings over HTTP (#227)', (k) => {
     })
 })
 
-describe('books ratings over HTTP (#227)', () => {
-    it.each([0, 11, 2.5])('rejects a rating of %s with 400', async (rating) => {
-        const res = await request(app)
-            .put('/api/books/3')
-            .set('Authorization', 'Bearer t')
-            .send({ rating })
-        expect(res.status).toBe(400)
-        expect(mockCallTool).not.toHaveBeenCalled()
-    })
-
-    it('clears a rating and review with null', async () => {
-        const res = await request(app)
-            .put('/api/books/3')
-            .set('Authorization', 'Bearer t')
-            .send({ rating: null, review: null })
-        expect(res.status).toBe(200)
-        expect(mockCallTool).toHaveBeenCalledWith('update-book', {
-            id: 3,
-            rating: null,
-            review: null,
-        })
-    })
-})
+// Book ratings over HTTP are covered by books-routes.test.ts, against the
+// in-memory repository (#228).

@@ -19,6 +19,7 @@ import { logger } from '../logger'
 import { registry } from '../openapi/registry'
 import { expressAuthentication } from './authentication'
 import { httpError } from './controllers/_http-errors'
+import { toHttpError } from './services'
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete'
 
@@ -135,7 +136,8 @@ export function defineRoute<
             checkResponse(def, result)
             res.status(def.success.status).json(result)
         } catch (err) {
-            next(err)
+            // Domain errors (#228) become their HTTP status here, once.
+            next(toHttpError(err))
         }
     }
 

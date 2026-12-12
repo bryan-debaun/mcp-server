@@ -2,12 +2,14 @@ import express from 'express'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// /api/books is served by the TSOA controller (which no longer swallows DB
-// errors), so mock the tool layer to keep these auth-middleware tests
-// deterministic and independent of database availability.
-vi.mock('../../src/tools/local', () => ({
-    callTool: vi.fn(async () => ({ books: [], total: 0 })),
-}))
+// /api/books is served by the books use cases (#228), which report a missing
+// database as 503 rather than an empty list. Give the production wiring an
+// in-memory repository so these auth-middleware tests don't depend on one.
+vi.mock('../../src/composition', async (original) =>
+    (await import('../support/in-memory-composition')).withInMemoryRepositories(
+        original,
+    ),
+)
 
 import { config } from '../../src/config'
 import { mcpAuthFailuresTotal } from '../../src/http/metrics-route'

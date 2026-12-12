@@ -3,11 +3,18 @@
 // lose the fields or the bounds again (#227). ADR 0011 moves these into a
 // `Review` aggregate later; until then this is the single place they're defined.
 import { z } from 'zod'
+import {
+    INVALID_RATING_MESSAGE,
+    isRating,
+    RATING_MAX,
+    RATING_MIN,
+} from '../../domain/rating'
 
-export const RATING_MIN = 1
-export const RATING_MAX = 10
+// The bounds come from the domain (#228), so Zod, the handlers and the
+// `Rating` value object can't disagree.
+export { RATING_MAX, RATING_MIN }
 
-const ratingMessage = `Invalid rating: must be a whole number from ${RATING_MIN} to ${RATING_MAX}`
+const ratingMessage = INVALID_RATING_MESSAGE
 
 /**
  * A rating as accepted on input. The bound is a refinement, not `.int()` /
@@ -56,15 +63,7 @@ export const UpdateRatingInputFields = {
  */
 export function ratingError(rating: unknown): string | undefined {
     if (rating === undefined || rating === null) return undefined
-    if (
-        typeof rating !== 'number' ||
-        !Number.isInteger(rating) ||
-        rating < RATING_MIN ||
-        rating > RATING_MAX
-    ) {
-        return ratingMessage
-    }
-    return undefined
+    return isRating(rating) ? undefined : ratingMessage
 }
 
 type RatingData = {
