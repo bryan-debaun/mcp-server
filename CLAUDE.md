@@ -60,6 +60,22 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
 
 **Implication:** to add catalog functionality, write the tool under `src/tools/db/<category>/`, register it, then add a route that delegates via `callTool`. Don't duplicate logic in the route.
 
+**Books are the exception, and the direction of travel** ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md), #228). The logic lives in use cases (`src/kinds/books/operations.ts`) over a repository **port**. The MCP tools (`src/tools/db/books/tools.ts`) and the routes (`src/http/routes/books.ts`) are both thin adapters over those use cases. The routes reach them through `servicesOf(req)`, not `callTool`.
+- **`src/domain/`** holds the value objects (`Rating`, `ItemStatus`), the domain errors and the generic `CatalogRepository` port. **It imports nothing outside itself**, and neither does `src/kinds/*/domain.ts`: no Zod, Prisma, Express, logger or config. Biome enforces this.
+- **`src/kinds/books/`** holds the aggregate and its rules (`domain.ts`), the Prisma adapter, the in-memory adapter and the use cases.
+- **`src/composition.ts`** is the one place that picks concrete adapters. `registerTools(server, services?)` and `createHttpApp({ services })` take them; production defaults to Prisma.
+- **Errors are domain errors**, translated by class:
+  - `ValidationError` → 400
+  - `NotFoundError` → 404
+  - `ConflictError` → 400 (the books contract's duplicate-ISBN answer)
+  - `UnavailableError` → **503**
+
+  A missing database is never an empty list.
+- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ books, clock }) })`. A test that builds the *production* app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`.
+- **One contract for both adapters.** `test/kinds/books/repository-contract.ts` runs against the in-memory adapter in the unit suite and against Postgres in the db-integration job.
+
+#229 turns this shape into the `defineResourceKind()` factory for the other catalog kinds.
+
 ### 2. REST routes and the OpenAPI spec (Zod-first, retiring TSOA)
 [ADR 0010](docs/adr/0010-zod-first-openapi.md): Zod is the single source of truth for request and response shapes, and TSOA is being retired one controller per PR. **New routes, and any controller you migrate, use the Zod route helper, not TSOA.**
 
@@ -88,7 +104,7 @@ The two outputs are treated differently:
 - Then lazily `initPrisma()` and registers DB-dependent routes; flips the **readiness** flag (`src/http/readiness.ts`) only after DB init succeeds. `EARLY_START` runs this in the background so the listener resolves immediately.
 
 ### 5. Prisma: lazy init with stub fallback
-[src/db/index.ts](src/db/index.ts) exports a shared mutable `prisma` object. `initPrisma()` either populates it with a real `PrismaClient` (via the `@prisma/adapter-pg` Postgres adapter) or, **when `DATABASE_URL` is unset / client unavailable, fills it with no-op stubs** (reads return empty, writes throw). This lets the server and the GitHub-only tooling run without a database. Tool code should assume `prisma` may be a stub in non-DB environments.
+[src/db/index.ts](src/db/index.ts) exports a shared mutable `prisma` object. `initPrisma()` either populates it with a real `PrismaClient` (via the `@prisma/adapter-pg` Postgres adapter) or, **when `DATABASE_URL` is unset / client unavailable, fills it with no-op stubs** (reads return empty, writes throw). This lets the server and the GitHub-only tooling run without a database. Tool code that still uses `prisma` directly should assume it may be a stub in non-DB environments. Repository adapters must not: they check `databaseUnavailableReason()` and throw `UnavailableError` instead (see section 1).
 
 ### 6. Configuration is centralized
 [src/config.ts](src/config.ts) is the **only** place that reads `process.env`. It Zod-validates all env vars and `process.exit(1)`s on invalid config. Import it for its side effect (dotenv load + validation) before other modules — `src/index.ts` imports it first. Everywhere else, read from the exported `config` object, never `process.env`.

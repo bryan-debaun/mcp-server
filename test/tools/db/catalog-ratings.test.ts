@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Every catalog kind that carries a rating must accept, bound and clear it the
-// same way (#227: movies and video games couldn't set one at all).
+// Movies and video games must accept, bound and clear a rating the same way
+// (#227: they couldn't set one at all). Books go through the repository now
+// (#228) and are covered in test/tools/db/books and test/kinds/books.
 
 vi.mock('../../../src/db/index', () => {
     const echo = async (args: any) => ({
@@ -12,8 +13,6 @@ vi.mock('../../../src/db/index', () => {
     })
     return {
         prisma: {
-            book: { create: vi.fn(echo), update: vi.fn(echo) },
-            bookAuthor: { deleteMany: vi.fn(async () => ({ count: 0 })) },
             movie: { create: vi.fn(echo), update: vi.fn(echo) },
             videoGame: {
                 create: vi.fn(echo),
@@ -25,8 +24,6 @@ vi.mock('../../../src/db/index', () => {
 })
 
 import { prisma } from '../../../src/db/index'
-import { registerCreateBookTool } from '../../../src/tools/db/books/create-book'
-import { registerUpdateBookTool } from '../../../src/tools/db/books/update-book'
 import { registerCreateMovieTool } from '../../../src/tools/db/movies/create-movie'
 import { registerUpdateMovieTool } from '../../../src/tools/db/movies/update-movie'
 import { registerCreateVideoGameTool } from '../../../src/tools/db/videogames/create-videogame'
@@ -45,13 +42,6 @@ function handlerOf(register: (server: any) => void) {
 }
 
 const kinds = [
-    {
-        kind: 'book',
-        model: 'book',
-        create: registerCreateBookTool,
-        update: registerUpdateBookTool,
-        createArgs: { title: 'Dune' },
-    },
     {
         kind: 'movie',
         model: 'movie',

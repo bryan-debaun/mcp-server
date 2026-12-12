@@ -8,12 +8,7 @@ import {
     ListBooksResponseSchema,
     UpdateBookRequestSchema,
 } from '../../tools/db/books/schemas'
-import { callTool } from '../../tools/local'
-import {
-    httpError,
-    isNotFound,
-    isUniqueViolation,
-} from '../controllers/_http-errors'
+import { servicesOf } from '../services'
 import { defineRoute } from '../zod-route'
 
 const TAGS = ['Books']
@@ -37,9 +32,9 @@ export const booksRoutes = [
             schema: ListBooksResponseSchema,
         },
         errors: { 500: 'Internal server error' },
-        // Let failures surface as 5xx via the global error handler - an empty
-        // result must mean "no books", never "the database is down".
-        handler: ({ query }) => callTool('list-books', query),
+        // An empty result means "no books". A missing database is a 503,
+        // never an empty list (#228).
+        handler: ({ req, query }) => servicesOf(req).books.list(query),
     }),
 
     defineRoute({
@@ -57,14 +52,7 @@ export const booksRoutes = [
             schema: BookWithAuthorsSchema,
         },
         errors: { 400: 'Invalid book ID', 404: 'Book not found' },
-        handler: async ({ params }) => {
-            try {
-                return await callTool('get-book', { id: params.id })
-            } catch (err: any) {
-                if (isNotFound(err)) throw httpError(404, 'Book not found')
-                throw err
-            }
-        },
+        handler: ({ req, params }) => servicesOf(req).books.get(params.id),
     }),
 
     defineRoute({
@@ -86,19 +74,7 @@ export const booksRoutes = [
             401: 'Unauthorized',
             500: 'Internal server error',
         },
-        handler: async ({ req, body }) => {
-            if (!body.title) throw httpError(400, 'title is required')
-            try {
-                const createdBy = (req as any).user?.sub
-                    ? Number((req as any).user.sub)
-                    : undefined
-                return await callTool('create-book', { ...body, createdBy })
-            } catch (err: any) {
-                if (isUniqueViolation(err))
-                    throw httpError(400, 'ISBN already exists')
-                throw err
-            }
-        },
+        handler: ({ req, body }) => servicesOf(req).books.create(body),
     }),
 
     defineRoute({
@@ -125,16 +101,8 @@ export const booksRoutes = [
             404: 'Book not found',
             500: 'Internal server error',
         },
-        handler: async ({ params, body }) => {
-            try {
-                return await callTool('update-book', { id: params.id, ...body })
-            } catch (err: any) {
-                if (isNotFound(err)) throw httpError(404, 'Book not found')
-                if (isUniqueViolation(err))
-                    throw httpError(400, 'ISBN already exists')
-                throw err
-            }
-        },
+        handler: ({ req, params, body }) =>
+            servicesOf(req).books.update(params.id, body),
     }),
 
     defineRoute({
@@ -157,14 +125,9 @@ export const booksRoutes = [
             404: 'Book not found',
             500: 'Internal server error',
         },
-        handler: async ({ params }) => {
-            try {
-                await callTool('delete-book', { id: params.id })
-                return { success: true }
-            } catch (err: any) {
-                if (isNotFound(err)) throw httpError(404, 'Book not found')
-                throw err
-            }
+        handler: async ({ req, params }) => {
+            await servicesOf(req).books.remove(params.id)
+            return { success: true }
         },
     }),
 ]

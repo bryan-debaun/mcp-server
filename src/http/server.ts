@@ -1,5 +1,6 @@
 import cors from 'cors'
 import express from 'express'
+import { createServices, type Services } from '../composition'
 import { config } from '../config'
 import { initPrisma } from '../db/index'
 import { logger } from '../logger'
@@ -14,15 +15,27 @@ import { dbContextMiddleware } from './middleware/db-context'
 import { registerPlaybackRoute } from './playback-route'
 import { registerProtectedResourceMetadata } from './protected-resource-metadata'
 import { registerRoutes } from './routes/index'
+import { installServices } from './services'
 import { registerSwaggerRoute } from './swagger-route'
 import { applyTrustProxy } from './trust-proxy'
 import { RegisterRoutes } from './tsoa-routes'
 
-export async function createHttpApp(): Promise<express.Application> {
+export interface HttpAppOptions {
+    /**
+     * The use cases the routes call. Defaults to production wiring (Prisma);
+     * tests pass in-memory adapters through `createServices(...)` (#228).
+     */
+    services?: Services
+}
+
+export async function createHttpApp(
+    options: HttpAppOptions = {},
+): Promise<express.Application> {
     // Backwards-compatible: keep existing behavior when callers expect Prisma initialized
     // before the app is returned.
     await initPrisma()
     const app = express()
+    installServices(app, options.services ?? createServices())
     applyTrustProxy(app)
     app.use(cors())
     app.use(express.json())
@@ -206,6 +219,9 @@ export function createBasicApp(): express.Application {
 // Helper to register DB-dependent routes and optional extras after DB init
 import { mcpAuthMiddleware } from './middleware/mcp-auth'
 export async function registerDbDependentRoutes(app: any) {
+    // The use cases the Zod-first routes call (#228).
+    installServices(app, createServices())
+
     // Install MCP API key middleware to protect DB-dependent routes when `MCP_API_KEY` is set
     app.use(mcpAuthMiddleware)
 

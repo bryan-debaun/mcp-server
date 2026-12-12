@@ -1,6 +1,10 @@
 {
     "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
-    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
     "files": {
         "includes": [
             "**",
@@ -11,7 +15,11 @@
             "!!**/packages/mcp-client/dist"
         ]
     },
-    "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 4 },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4
+    },
     "linter": {
         "enabled": true,
         "rules": {
@@ -102,8 +110,13 @@
         ]
     },
     "javascript": {
-        "parser": { "unsafeParameterDecoratorsEnabled": true },
-        "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" },
+        "parser": {
+            "unsafeParameterDecoratorsEnabled": true
+        },
+        "formatter": {
+            "quoteStyle": "single",
+            "semicolons": "asNeeded"
+        },
         "globals": [
             "fetch",
             "describe",
@@ -128,12 +141,24 @@
                 "scripts/**/*.mjs",
                 "prisma/**/*.ts"
             ],
-            "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+            "linter": {
+                "rules": {
+                    "suspicious": {
+                        "noConsole": "off"
+                    }
+                }
+            }
         },
         {
-            "includes": ["test/**/*.ts"],
+            "includes": [
+                "test/**/*.ts"
+            ],
             "linter": {
-                "rules": { "suspicious": { "noEmptyBlockStatements": "off" } }
+                "rules": {
+                    "suspicious": {
+                        "noEmptyBlockStatements": "off"
+                    }
+                }
             }
         },
         {
@@ -152,8 +177,46 @@
                             "options": {
                                 "patterns": [
                                     {
-                                        "group": ["./**/*.js", "../**/*.js"],
+                                        "group": [
+                                            "./**/*.js",
+                                            "../**/*.js"
+                                        ],
                                         "message": "Drop the .js: relative imports are extensionless here (moduleResolution bundler + tsdown, #225). packages/mcp-client is the exception; it is published and built by plain tsc."
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "includes": [
+                "src/domain/**/*.ts",
+                "src/kinds/*/domain.ts"
+            ],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noRestrictedImports": {
+                            "level": "error",
+                            "options": {
+                                "patterns": [
+                                    {
+                                        "group": [
+                                            "./**/*.js",
+                                            "../**/*.js"
+                                        ],
+                                        "message": "Drop the .js: relative imports are extensionless here (moduleResolution bundler + tsdown, #225). packages/mcp-client is the exception; it is published and built by plain tsc."
+                                    },
+                                    {
+                                        "group": [
+                                            "*",
+                                            "**",
+                                            "!./*",
+                                            "!../../domain/*"
+                                        ],
+                                        "message": "The domain imports nothing outside the domain: no Zod, Prisma, Express, logger or config (ADR 0011, #228). src/domain/ files import siblings (./x); a kind's domain.ts imports ../../domain/x."
                                     }
                                 ]
                             }
@@ -165,6 +228,10 @@
     ],
     "assist": {
         "enabled": true,
-        "actions": { "source": { "organizeImports": "on" } }
+        "actions": {
+            "source": {
+                "organizeImports": "on"
+            }
+        }
     }
 }

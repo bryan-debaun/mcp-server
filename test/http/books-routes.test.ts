@@ -31,40 +31,41 @@ vi.mock('../../src/auth/jwt', () => ({
     resolveAppRole: vi.fn(),
 }))
 
-const book = {
-    id: 7,
-    title: 'Dune',
-    status: 'NOT_STARTED',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    rating: 9,
-    review: 'Great',
-    ratedAt: '2026-01-02T00:00:00.000Z',
-}
-
-vi.mock('../../src/tools/local', () => ({
-    callTool: vi.fn(async (name: string) => {
-        if (name === 'create-book' || name === 'update-book') return book
-        if (name === 'delete-book') return {}
-        if (name === 'get-book')
-            return { ...book, authors: [{ id: 1, name: 'FH' }] }
-        return { books: [], total: 0 }
-    }),
-}))
-
 import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt'
+import { createServices } from '../../src/composition'
+import { UnavailableError } from '../../src/domain/errors'
 import { createHttpApp } from '../../src/http/server'
-import { callTool } from '../../src/tools/local'
+import type { BookRepository } from '../../src/kinds/books/domain'
+import {
+    createMemoryBookRepository,
+    type MemoryBookRepository,
+} from '../../src/kinds/books/memory-repository'
 
-const mockCallTool = callTool as unknown as ReturnType<typeof vi.fn>
+// The real routes, use cases and rules over an in-memory repository (#228):
+// no database and no tool mocks.
+const NOW = new Date('2026-12-12T10:00:00.000Z')
+const clock = () => NOW
+
+let repo: MemoryBookRepository
 let app: Awaited<ReturnType<typeof createHttpApp>>
 
+async function appOver(books: BookRepository) {
+    return createHttpApp({ services: createServices({ books, clock }) })
+}
+
 beforeAll(async () => {
-    app = await createHttpApp()
+    // One app for the suite; each test gets a fresh repository through it.
+    app = await appOver({
+        list: (...a) => repo.list(...a),
+        get: (...a) => repo.get(...a),
+        create: (...a) => repo.create(...a),
+        update: (...a) => repo.update(...a),
+        delete: (...a) => repo.delete(...a),
+    })
 })
 
 beforeEach(() => {
-    mockCallTool.mockClear()
+    repo = createMemoryBookRepository(clock)
     ;(verifyAccessToken as any).mockReset()
     ;(resolveAppRole as any).mockReset()
 })
@@ -74,52 +75,93 @@ function asAdmin() {
     ;(resolveAppRole as any).mockResolvedValue({ role: 'admin', isAdmin: true })
 }
 
-describe('Books routes (Zod-first, #218)', () => {
-    it('POST /api/books accepts rating and review and passes them to the tool', async () => {
-        asAdmin()
-        const res = await request(app)
-            .post('/api/books')
-            .set('Authorization', 'Bearer t')
-            .send({ title: 'Dune', rating: 9, review: 'Great' })
-        expect(res.status).toBe(201)
-        expect(mockCallTool).toHaveBeenCalledWith(
-            'create-book',
-            expect.objectContaining({
-                title: 'Dune',
-                rating: 9,
-                review: 'Great',
-                createdBy: 3,
-            }),
-        )
+const read = (path: string) =>
+    request(app).get(path).set('X-Mcp-Api-Key', gatewayKey.value)
+
+async function seedBook(over: Record<string, unknown> = {}) {
+    asAdmin()
+    const res = await request(app)
+        .post('/api/books')
+        .set('Authorization', 'Bearer t')
+        .send({ title: 'Dune', ...over })
+    expect(res.status).toBe(201)
+    return res.body
+}
+
+describe('Books routes (Zod-first, #218; repository-backed, #228)', () => {
+    it('POST /api/books stores rating and review, and answers 201 with the book', async () => {
+        const author = repo.addAuthor('Frank Herbert')
+        const book = await seedBook({
+            rating: 9,
+            review: 'Great',
+            authorIds: [author],
+        })
+        expect(book).toMatchObject({
+            title: 'Dune',
+            status: 'NOT_STARTED',
+            rating: 9,
+            review: 'Great',
+            ratedAt: NOW.toISOString(),
+            authors: [{ id: author, name: 'Frank Herbert' }],
+        })
+        await expect(repo.get(book.id)).resolves.toMatchObject({ rating: 9 })
     })
 
-    it('PUT /api/books/:id accepts rating and review and passes them to the tool', async () => {
-        asAdmin()
+    it('PUT /api/books/:id changes only what it is sent', async () => {
+        const book = await seedBook({ description: 'Spice', rating: 9 })
         const res = await request(app)
-            .put('/api/books/7')
+            .put(`/api/books/${book.id}`)
             .set('Authorization', 'Bearer t')
             .send({ rating: 4, review: 'Meh' })
         expect(res.status).toBe(200)
-        expect(mockCallTool).toHaveBeenCalledWith('update-book', {
-            id: 7,
+        expect(res.body).toMatchObject({
+            description: 'Spice',
             rating: 4,
             review: 'Meh',
         })
     })
 
+    it('PUT clears a rating and review with null', async () => {
+        const book = await seedBook({ rating: 9, review: 'Great' })
+        const res = await request(app)
+            .put(`/api/books/${book.id}`)
+            .set('Authorization', 'Bearer t')
+            .send({ rating: null, review: null })
+        expect(res.status).toBe(200)
+        expect(res.body).toMatchObject({
+            rating: null,
+            review: null,
+            ratedAt: null,
+        })
+    })
+
+    it.each([0, 11, 2.5])(
+        'rejects a rating of %s (400) and stores nothing',
+        async (rating) => {
+            asAdmin()
+            const res = await request(app)
+                .post('/api/books')
+                .set('Authorization', 'Bearer t')
+                .send({ title: 'x', rating })
+            expect(res.status).toBe(400)
+            await expect(
+                repo.list({}, { limit: 10, offset: 0 }),
+            ).resolves.toEqual([])
+        },
+    )
+
     it('rejects an unknown property on create and update (400)', async () => {
-        asAdmin()
+        const book = await seedBook()
         const create = await request(app)
             .post('/api/books')
             .set('Authorization', 'Bearer t')
             .send({ title: 'x', bogus: 1 })
         expect(create.status).toBe(400)
         const update = await request(app)
-            .put('/api/books/7')
+            .put(`/api/books/${book.id}`)
             .set('Authorization', 'Bearer t')
             .send({ bogus: 1 })
         expect(update.status).toBe(400)
-        expect(mockCallTool).not.toHaveBeenCalled()
     })
 
     it('rejects an empty title on create (400)', async () => {
@@ -129,13 +171,22 @@ describe('Books routes (Zod-first, #218)', () => {
             .set('Authorization', 'Bearer t')
             .send({ title: '' })
         expect(res.status).toBe(400)
-        expect(res.body).toEqual({ error: 'title is required' })
+        expect(res.body).toEqual({ error: 'Invalid title: must not be empty' })
+    })
+
+    it('rejects an unknown author (400)', async () => {
+        asAdmin()
+        const res = await request(app)
+            .post('/api/books')
+            .set('Authorization', 'Bearer t')
+            .send({ title: 'x', authorIds: [42] })
+        expect(res.status).toBe(400)
+        expect(res.body.error).toMatch(/Invalid authorIds/)
     })
 
     it('requires an admin token to write', async () => {
         const res = await request(app).post('/api/books').send({ title: 'x' })
         expect(res.status).toBe(401)
-        expect(mockCallTool).not.toHaveBeenCalled()
     })
 
     it('rejects a read without the gateway key (401)', async () => {
@@ -145,65 +196,73 @@ describe('Books routes (Zod-first, #218)', () => {
             .get('/api/books/7')
             .set('X-Mcp-Api-Key', 'not-the-key')
         expect(wrong.status).toBe(401)
-        expect(mockCallTool).not.toHaveBeenCalled()
     })
 
-    it('coerces list query parameters before calling the tool', async () => {
-        const res = await request(app)
-            .get('/api/books?limit=10&offset=5&minRating=7.5&status=COMPLETED')
-            .set('X-Mcp-Api-Key', gatewayKey.value)
+    it('coerces and applies the list query parameters', async () => {
+        await seedBook({ title: 'Low', rating: 5, status: 'COMPLETED' })
+        await seedBook({ title: 'High', rating: 8, status: 'COMPLETED' })
+        await seedBook({ title: 'Unread' })
+
+        const res = await read(
+            '/api/books?limit=10&offset=0&minRating=7.5&status=COMPLETED',
+        )
         expect(res.status).toBe(200)
-        expect(mockCallTool).toHaveBeenCalledWith('list-books', {
-            limit: 10,
-            offset: 5,
-            minRating: 7.5,
-            status: 'COMPLETED',
-        })
+        expect(res.body).toMatchObject({ total: 1, limit: 10, offset: 0 })
+        expect(res.body.books.map((b: any) => b.title)).toEqual(['High'])
     })
 
     it('GET /api/books/:id returns the book with authors', async () => {
-        const res = await request(app)
-            .get('/api/books/7')
-            .set('X-Mcp-Api-Key', gatewayKey.value)
+        const author = repo.addAuthor('FH')
+        const book = await seedBook({ authorIds: [author] })
+        const res = await read(`/api/books/${book.id}`)
         expect(res.status).toBe(200)
-        expect(res.body.authors).toEqual([{ id: 1, name: 'FH' }])
-        expect(mockCallTool).toHaveBeenCalledWith('get-book', { id: 7 })
+        expect(res.body.authors).toEqual([{ id: author, name: 'FH' }])
     })
 
     it('rejects a non-numeric id (400)', async () => {
-        const res = await request(app)
-            .get('/api/books/abc')
-            .set('X-Mcp-Api-Key', gatewayKey.value)
+        const res = await read('/api/books/abc')
         expect(res.status).toBe(400)
-        expect(mockCallTool).not.toHaveBeenCalled()
     })
 
-    it('DELETE /api/books/:id returns { success: true }', async () => {
-        asAdmin()
+    it('DELETE /api/books/:id returns { success: true } and removes the book', async () => {
+        const book = await seedBook()
         const res = await request(app)
-            .delete('/api/books/7')
+            .delete(`/api/books/${book.id}`)
             .set('Authorization', 'Bearer t')
         expect(res.status).toBe(200)
         expect(res.body).toEqual({ success: true })
+        expect((await read(`/api/books/${book.id}`)).status).toBe(404)
     })
 
-    it('maps a tool "not found" to 404 and a duplicate ISBN to 400', async () => {
+    it('answers 404 for a missing book and 400 for a duplicate ISBN', async () => {
         asAdmin()
-        mockCallTool.mockRejectedValueOnce(new Error('Book not found'))
         const missing = await request(app)
             .put('/api/books/99')
             .set('Authorization', 'Bearer t')
             .send({ title: 'x' })
         expect(missing.status).toBe(404)
+        expect(missing.body).toEqual({ error: 'Book not found' })
 
-        mockCallTool.mockRejectedValueOnce(
-            new Error('Unique constraint failed'),
-        )
+        await seedBook({ isbn: '9780441013593' })
         const dup = await request(app)
             .post('/api/books')
             .set('Authorization', 'Bearer t')
-            .send({ title: 'x', isbn: '1' })
+            .send({ title: 'x', isbn: '9780441013593' })
         expect(dup.status).toBe(400)
         expect(dup.body).toEqual({ error: 'ISBN already exists' })
+    })
+
+    it('answers 503, not an empty list, when the database is unavailable', async () => {
+        const down = await appOver({
+            ...createMemoryBookRepository(),
+            list: async () => {
+                throw new UnavailableError('DATABASE_URL not configured')
+            },
+        })
+        const res = await request(down)
+            .get('/api/books')
+            .set('X-Mcp-Api-Key', gatewayKey.value)
+        expect(res.status).toBe(503)
+        expect(res.body).not.toHaveProperty('books')
     })
 })
