@@ -420,9 +420,7 @@
         },
         "rating": {
           "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 10
+          "type": "number"
         },
         "review": {
           "description": "Your review text (optional)",
@@ -598,9 +596,7 @@
         },
         "rating": {
           "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 10
+          "type": "number"
         },
         "review": {
           "description": "Your review text (optional)",
@@ -728,9 +724,7 @@
         },
         "rating": {
           "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 10
+          "type": "number"
         },
         "review": {
           "description": "Your review text (optional)",
@@ -2081,15 +2075,9 @@
         },
         "rating": {
           "description": "Your rating (1-10, whole numbers); null clears it",
-          "anyOf": [
-            {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10
-            },
-            {
-              "type": "null"
-            }
+          "type": [
+            "number",
+            "null"
           ]
         },
         "review": {
@@ -2267,15 +2255,9 @@
         },
         "rating": {
           "description": "Your rating (1-10, whole numbers); null clears it",
-          "anyOf": [
-            {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10
-            },
-            {
-              "type": "null"
-            }
+          "type": [
+            "number",
+            "null"
           ]
         },
         "review": {
@@ -2462,15 +2444,9 @@
         },
         "rating": {
           "description": "Your rating (1-10, whole numbers); null clears it",
-          "anyOf": [
-            {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10
-            },
-            {
-              "type": "null"
-            }
+          "type": [
+            "number",
+            "null"
           ]
         },
         "review": {

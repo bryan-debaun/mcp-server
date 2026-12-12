@@ -122,35 +122,30 @@ describe.each(kinds)('$kind ratings over HTTP (#227)', (k) => {
         )
     })
 
-    it.each([0, 11])(
-        'rejects a rating of %s with 400 before the tool runs',
+    it.each([0, 11, 2.5])(
+        "maps the tool's rejection of a rating of %s to 400, not 500",
         async (rating) => {
+            // The bound is enforced by the tool, not published in the spec
+            // (see src/tools/db/rating.ts), so the controller has to report
+            // the tool's rejection as a bad request on create and update.
+            const invalid = new Error(
+                'Invalid rating: must be a whole number from 1 to 10',
+            )
+            mockCallTool.mockRejectedValueOnce(invalid)
             const create = await request(app)
                 .post(k.path)
                 .set('Authorization', 'Bearer t')
                 .send({ ...k.createBody, rating })
+            mockCallTool.mockRejectedValueOnce(invalid)
             const update = await request(app)
                 .put(`${k.path}/3`)
                 .set('Authorization', 'Bearer t')
                 .send({ id: 3, rating })
             expect(create.status).toBe(400)
             expect(update.status).toBe(400)
-            expect(mockCallTool).not.toHaveBeenCalled()
+            expect(mockCallTool).toHaveBeenCalledTimes(2)
         },
     )
-
-    it("maps the tool's own rating rejection to 400, not 500", async () => {
-        // TSOA's validator bounds the range but not integer-ness; the tool
-        // catches 2.5, and the controller must report that as a bad request.
-        mockCallTool.mockRejectedValueOnce(
-            new Error('Invalid rating: must be a whole number from 1 to 10'),
-        )
-        const res = await request(app)
-            .put(`${k.path}/3`)
-            .set('Authorization', 'Bearer t')
-            .send({ id: 3, rating: 2.5 })
-        expect(res.status).toBe(400)
-    })
 
     it('GET passes minRating through to the tool', async () => {
         const res = await request(app)

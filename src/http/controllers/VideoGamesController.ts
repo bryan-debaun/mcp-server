@@ -46,9 +46,7 @@ export interface CreateVideoGameRequest {
     releasedAt?: string
     status?: string
     /**
-     * Your rating, a whole number from 1 to 10.
-     * @minimum 1
-     * @maximum 10
+     * Your rating, a whole number from 1 to 10. Checked by the server (#227).
      */
     rating?: number
     /** Your review text. */
@@ -64,9 +62,8 @@ export interface UpdateVideoGameRequest {
     releasedAt?: string
     status?: string
     /**
-     * Your rating, a whole number from 1 to 10. `null` clears it.
-     * @minimum 1
-     * @maximum 10
+     * Your rating, a whole number from 1 to 10. `null` clears it. Checked
+     * by the server (#227).
      */
     rating?: number | null
     /** Your review text. `null` clears it. */

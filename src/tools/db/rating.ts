@@ -10,15 +10,20 @@ export const RATING_MAX = 10
 const ratingMessage = `Invalid rating: must be a whole number from ${RATING_MIN} to ${RATING_MAX}`
 
 /**
- * A rating as accepted on input. The integer check is a refinement rather than
- * `.int()` so the published spec keeps `type: number` (ADR 0010: tightening
- * number types is a deliberate contract change, not a side effect).
+ * A rating as accepted on input. The bound is a refinement, not `.int()` /
+ * `.min()` / `.max()`, so it is enforced at runtime without changing the
+ * published spec: there the type stays `number` and the range lives in the
+ * description. Publishing `minimum`/`maximum` would make the oasdiff gate count
+ * it as breaking and force a major client release for values the book tools
+ * already rejected. The bounds go into the spec with ADR 0011's contract
+ * change (#233), which is a major release anyway. ADR 0010 also makes number
+ * type tightening a deliberate change of its own.
  */
 const RatingInput = z
     .number()
-    .min(RATING_MIN)
-    .max(RATING_MAX)
-    .refine(Number.isInteger, { message: ratingMessage })
+    .refine((value) => ratingError(value) === undefined, {
+        message: ratingMessage,
+    })
 
 /** Fields for a create input: set a rating and review, or leave them out. */
 export const CreateRatingInputFields = {
