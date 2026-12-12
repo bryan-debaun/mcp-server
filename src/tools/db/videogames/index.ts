@@ -1,5 +1,0 @@
-export { registerCreateVideoGameTool } from './create-videogame'
-export { registerDeleteVideoGameTool } from './delete-videogame'
-export { registerGetVideoGameTool } from './get-videogame'
-export { registerListVideoGamesTool } from './list-videogames'
-export { registerUpdateVideoGameTool } from './update-videogame'
