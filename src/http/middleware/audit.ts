@@ -27,7 +27,6 @@ import { logger } from '../../logger'
  */
 const ENTITY_BY_SEGMENT: Record<string, string> = {
     books: 'book',
-    authors: 'author',
     ...kindAuditEntities(),
 }
 

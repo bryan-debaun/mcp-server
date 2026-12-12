@@ -26,6 +26,8 @@ export interface MemoryCatalogMapping<Draft, Filter, View> {
     conflict: string
     /** Whether a row passes the filter. */
     matches(view: View, filter: Filter): boolean
+    /** List order, as the Prisma adapter's. Defaults to newest first, then id. */
+    compare?(a: View, b: View): number
 }
 
 export function createMemoryCatalogRepository<
@@ -63,11 +65,7 @@ export function createMemoryCatalogRepository<
         async list(filter: Filter, page: Page) {
             return [...rows.values()]
                 .filter((row) => mapping.matches(row, filter))
-                .sort(
-                    (a, b) =>
-                        b.createdAt.getTime() - a.createdAt.getTime() ||
-                        b.id - a.id,
-                )
+                .sort(mapping.compare ?? newestFirst)
                 .slice(page.offset, page.offset + page.limit)
                 .map((row) => ({ ...row }))
         },
@@ -103,6 +101,10 @@ export function createMemoryCatalogRepository<
             return { ...current }
         },
     }
+}
+
+function newestFirst(a: Stored, b: Stored): number {
+    return b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id
 }
 
 /** The catalog's `search`: a case-insensitive match on any of the texts. */

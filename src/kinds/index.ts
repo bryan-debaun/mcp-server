@@ -5,12 +5,14 @@
 // log and the DB-less model registration all read this list, so none of
 // them changes.
 
+import { authors } from './authors/index'
 import { contentCreators } from './content-creators/index'
 import { movies } from './movies/index'
 import { checkRegistry, type ResourceKind } from './resource-kind'
 import { videoGames } from './videogames/index'
 
 export const kinds: readonly ResourceKind[] = [
+    authors,
     movies,
     videoGames,
     contentCreators,
