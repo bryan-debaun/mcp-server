@@ -22,10 +22,17 @@ export function registerListVideoGamesTool(server: McpServer): void {
         config,
         async (args: any): Promise<CallToolResult> => {
             try {
-                const { platform, search, limit = 50, offset = 0 } = args
+                const {
+                    platform,
+                    minRating,
+                    search,
+                    limit = 50,
+                    offset = 0,
+                } = args
 
                 const where: any = {}
                 if (platform) where.platform = platform
+                if (minRating !== undefined) where.rating = { gte: minRating }
                 if (search)
                     where.OR = [
                         { title: { contains: search, mode: 'insensitive' } },

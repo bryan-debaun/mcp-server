@@ -7,6 +7,7 @@ import {
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
 import { normalizeStatusInput, statusLabel } from '../books/status'
+import { ratingData, ratingError } from '../rating'
 import { UpdateMovieInputSchema } from './schemas'
 
 const name = 'update-movie'
@@ -31,8 +32,12 @@ export function registerUpdateMovieTool(server: McpServer): void {
                     imdbId,
                     releasedAt,
                     status,
+                    rating,
+                    review,
                 } = args
-                const data: any = {}
+                const ratingProblem = ratingError(rating)
+                if (ratingProblem) return createErrorResult(ratingProblem)
+                const data: any = { ...ratingData({ rating, review }) }
                 if (title !== undefined) data.title = title
                 if (description !== undefined) data.description = description
                 if (iasn !== undefined) data.iasn = iasn

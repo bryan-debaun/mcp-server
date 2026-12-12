@@ -14,7 +14,7 @@ import {
     Tags,
 } from 'tsoa'
 import { callTool } from '../../tools/local'
-import { httpError, isNotFound } from './_http-errors'
+import { httpError, isNotFound, isValidationError } from './_http-errors'
 
 export interface Movie {
     id: number
@@ -45,6 +45,12 @@ export interface CreateMovieRequest {
     imdbId?: string
     releasedAt?: string
     status?: string
+    /**
+     * Your rating, a whole number from 1 to 10. Checked by the server (#227).
+     */
+    rating?: number
+    /** Your review text. */
+    review?: string
 }
 
 export interface UpdateMovieRequest {
@@ -55,6 +61,13 @@ export interface UpdateMovieRequest {
     imdbId?: string
     releasedAt?: string
     status?: string
+    /**
+     * Your rating, a whole number from 1 to 10. `null` clears it. Checked
+     * by the server (#227).
+     */
+    rating?: number | null
+    /** Your review text. `null` clears it. */
+    review?: string | null
 }
 
 @Route('api/movies')
@@ -65,12 +78,14 @@ export class MoviesController extends Controller {
     @SuccessResponse('200', 'Movies retrieved successfully')
     public async listMovies(
         @Query() status?: string,
+        @Query() minRating?: number,
         @Query() search?: string,
         @Query() limit?: number,
         @Query() offset?: number,
     ): Promise<ListMoviesResponse> {
         const result = await callTool('list-movies', {
             status,
+            minRating,
             search,
             limit,
             offset,
@@ -98,9 +113,14 @@ export class MoviesController extends Controller {
     @Security('jwt', ['admin'])
     @SuccessResponse('201', 'Movie created successfully')
     public async createMovie(@Body() body: CreateMovieRequest): Promise<Movie> {
-        const result = await callTool('create-movie', body)
-        this.setStatus(201)
-        return result as Movie
+        try {
+            const result = await callTool('create-movie', body)
+            this.setStatus(201)
+            return result as Movie
+        } catch (err: any) {
+            if (isValidationError(err)) throw httpError(400, err.message)
+            throw err
+        }
     }
 
     @Put('{id}')
@@ -121,6 +141,7 @@ export class MoviesController extends Controller {
             if (isNotFound(err)) {
                 throw httpError(404, 'Movie not found')
             }
+            if (isValidationError(err)) throw httpError(400, err.message)
             throw err
         }
     }

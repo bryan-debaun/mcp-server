@@ -6,6 +6,7 @@ import {
     createSuccessResult,
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
+import { ratingData, ratingError } from '../rating'
 import { CreateBookInputSchema } from './schemas'
 import { normalizeStatusInput, statusLabel } from './status'
 
@@ -36,10 +37,8 @@ export function registerCreateBookTool(server: McpServer): void {
                 } = args
                 const normalizedStatus = normalizeStatusInput(status)
 
-                // Validate rating if provided
-                if (rating !== undefined && (rating < 1 || rating > 10)) {
-                    return createErrorResult('Rating must be between 1 and 10')
-                }
+                const ratingProblem = ratingError(rating)
+                if (ratingProblem) return createErrorResult(ratingProblem)
 
                 const book = await prisma.book.create({
                     data: {
@@ -48,9 +47,7 @@ export function registerCreateBookTool(server: McpServer): void {
                         isbn,
                         publishedAt: publishedAt ? new Date(publishedAt) : null,
                         status: normalizedStatus,
-                        rating: rating !== undefined ? rating : null,
-                        review: review || null,
-                        ratedAt: rating !== undefined ? new Date() : null,
+                        ...ratingData({ rating, review }),
                         authors: authorIds
                             ? {
                                   create: authorIds.map((authorId: number) => ({

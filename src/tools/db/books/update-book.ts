@@ -6,6 +6,7 @@ import {
     createSuccessResult,
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
+import { ratingData, ratingError } from '../rating'
 import { UpdateBookInputSchema } from './schemas'
 import { normalizeStatusInput, statusLabel } from './status'
 
@@ -36,10 +37,8 @@ export function registerUpdateBookTool(server: McpServer): void {
                     review,
                 } = args
 
-                // Validate rating if provided
-                if (rating !== undefined && (rating < 1 || rating > 10)) {
-                    return createErrorResult('Rating must be between 1 and 10')
-                }
+                const ratingProblem = ratingError(rating)
+                if (ratingProblem) return createErrorResult(ratingProblem)
 
                 // Build update data
                 const updateData: any = {}
@@ -58,13 +57,7 @@ export function registerUpdateBookTool(server: McpServer): void {
                         updateData.status = normalizedStatus
                     }
                 }
-                if (rating !== undefined) {
-                    updateData.rating = rating
-                    updateData.ratedAt = new Date()
-                }
-                if (review !== undefined) {
-                    updateData.review = review
-                }
+                Object.assign(updateData, ratingData({ rating, review }))
 
                 // Handle author associations if provided
                 if (authorIds !== undefined) {

@@ -7,6 +7,7 @@ import {
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
 import { normalizeStatusInput, statusLabel } from '../books/status'
+import { ratingData, ratingError } from '../rating'
 import { UpdateVideoGameInputSchema } from './schemas'
 
 const name = 'update-videogame'
@@ -31,8 +32,12 @@ export function registerUpdateVideoGameTool(server: McpServer): void {
                     igdbId,
                     releasedAt,
                     status,
+                    rating,
+                    review,
                 } = args
-                const data: any = {}
+                const ratingProblem = ratingError(rating)
+                if (ratingProblem) return createErrorResult(ratingProblem)
+                const data: any = { ...ratingData({ rating, review }) }
                 if (title !== undefined) data.title = title
                 if (description !== undefined) data.description = description
                 if (platform !== undefined) data.platform = platform

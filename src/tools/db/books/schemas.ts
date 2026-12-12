@@ -1,6 +1,7 @@
 // Input schemas for book-related MCP tools
 import { z } from 'zod'
 import '../../../openapi/extend'
+import { CreateRatingInputFields, UpdateRatingInputFields } from '../rating'
 
 /** Reading/watching/playing status; published as the `ItemStatus` component. */
 export const ItemStatusSchema = z
@@ -19,11 +20,7 @@ export const CreateBookInputSchema = {
         .string()
         .optional()
         .describe('Publication date (ISO 8601 format)'),
-    rating: z
-        .number()
-        .optional()
-        .describe('Your rating (1-10 scale, optional)'),
-    review: z.string().optional().describe('Your review text (optional)'),
+    ...CreateRatingInputFields,
     authorIds: z
         .array(z.number())
         .optional()
@@ -37,11 +34,7 @@ export const UpdateBookInputSchema = {
         'Book status (e.g., Not started, In progress, Completed)',
     ),
     description: z.string().optional().describe('Book description'),
-    rating: z
-        .number()
-        .optional()
-        .describe('Your rating (1-10 scale, optional)'),
-    review: z.string().optional().describe('Your review text (optional)'),
+    ...UpdateRatingInputFields,
     isbn: z.string().optional().describe('ISBN (must be unique)'),
     publishedAt: z
         .string()

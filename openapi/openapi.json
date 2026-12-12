@@ -101,6 +101,15 @@
 					},
 					"status": {
 						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"description": "Your rating, a whole number from 1 to 10. Checked by the server (#227)."
+					},
+					"review": {
+						"type": "string",
+						"description": "Your review text."
 					}
 				},
 				"required": [
@@ -133,6 +142,17 @@
 					},
 					"status": {
 						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Your rating, a whole number from 1 to 10. `null` clears it. Checked\nby the server (#227)."
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "Your review text. `null` clears it."
 					}
 				},
 				"required": [
@@ -720,6 +740,15 @@
 					},
 					"status": {
 						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"description": "Your rating, a whole number from 1 to 10. Checked by the server (#227)."
+					},
+					"review": {
+						"type": "string",
+						"description": "Your review text."
 					}
 				},
 				"required": [
@@ -751,6 +780,17 @@
 					},
 					"status": {
 						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Your rating, a whole number from 1 to 10. `null` clears it. Checked\nby the server (#227)."
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "Your review text. `null` clears it."
 					}
 				},
 				"required": [
@@ -1774,7 +1814,7 @@
 					},
 					"rating": {
 						"type": "number",
-						"description": "Your rating (1-10 scale, optional)",
+						"description": "Your rating (1-10, whole numbers, optional)",
 						"format": "double"
 					},
 					"review": {
@@ -1812,12 +1852,14 @@
 					},
 					"rating": {
 						"type": "number",
-						"description": "Your rating (1-10 scale, optional)",
+						"nullable": true,
+						"description": "Your rating (1-10, whole numbers); null clears it",
 						"format": "double"
 					},
 					"review": {
 						"type": "string",
-						"description": "Your review text (optional)"
+						"nullable": true,
+						"description": "Your review text; null clears it"
 					},
 					"isbn": {
 						"type": "string",
@@ -1897,6 +1939,15 @@
 						"required": false,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "minRating",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					},
 					{
@@ -2705,6 +2756,15 @@
 						"required": false,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "minRating",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					},
 					{

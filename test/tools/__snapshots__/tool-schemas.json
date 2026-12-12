@@ -419,7 +419,7 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10 scale, optional)",
+          "description": "Your rating (1-10, whole numbers, optional)",
           "type": "number"
         },
         "review": {
@@ -593,6 +593,14 @@
         "releasedAt": {
           "description": "Release date (ISO 8601 format)",
           "type": "string"
+        },
+        "rating": {
+          "description": "Your rating (1-10, whole numbers, optional)",
+          "type": "number"
+        },
+        "review": {
+          "description": "Your review text (optional)",
+          "type": "string"
         }
       },
       "required": [
@@ -712,6 +720,14 @@
         },
         "releasedAt": {
           "description": "Release date (ISO 8601)",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Your rating (1-10, whole numbers, optional)",
+          "type": "number"
+        },
+        "review": {
+          "description": "Your review text (optional)",
           "type": "string"
         }
       },
@@ -2058,12 +2074,18 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10 scale, optional)",
-          "type": "number"
+          "description": "Your rating (1-10, whole numbers); null clears it",
+          "type": [
+            "number",
+            "null"
+          ]
         },
         "review": {
-          "description": "Your review text (optional)",
-          "type": "string"
+          "description": "Your review text; null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "isbn": {
           "description": "ISBN (must be unique)",
@@ -2230,6 +2252,20 @@
         "releasedAt": {
           "description": "Release date (ISO 8601 format)",
           "type": "string"
+        },
+        "rating": {
+          "description": "Your rating (1-10, whole numbers); null clears it",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "Your review text; null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2405,6 +2441,20 @@
         "releasedAt": {
           "description": "Release date (ISO 8601)",
           "type": "string"
+        },
+        "rating": {
+          "description": "Your rating (1-10, whole numbers); null clears it",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "Your review text; null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [

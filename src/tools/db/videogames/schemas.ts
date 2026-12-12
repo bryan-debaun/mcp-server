@@ -1,5 +1,6 @@
 // Input schemas for video game-related MCP tools
 import { z } from 'zod'
+import { CreateRatingInputFields, UpdateRatingInputFields } from '../rating'
 
 const StatusEnum = z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'])
 const PlatformEnum = z.enum(['PlayStation', 'Xbox', 'PC'])
@@ -11,6 +12,7 @@ export const CreateVideoGameInputSchema = {
     description: z.string().optional().describe('Game description'),
     igdbId: z.string().optional().describe('IGDB ID (optional, unique)'),
     releasedAt: z.string().optional().describe('Release date (ISO 8601)'),
+    ...CreateRatingInputFields,
 }
 
 export const UpdateVideoGameInputSchema = {
@@ -23,6 +25,7 @@ export const UpdateVideoGameInputSchema = {
     ),
     igdbId: z.string().optional().describe('IGDB ID (optional, unique)'),
     releasedAt: z.string().optional().describe('Release date (ISO 8601)'),
+    ...UpdateRatingInputFields,
 }
 
 export const DeleteVideoGameInputSchema = {

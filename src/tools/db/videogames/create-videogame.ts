@@ -7,6 +7,7 @@ import {
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
 import { normalizeStatusInput, statusLabel } from '../books/status'
+import { ratingData, ratingError } from '../rating'
 import { CreateVideoGameInputSchema } from './schemas'
 
 const name = 'create-videogame'
@@ -30,7 +31,11 @@ export function registerCreateVideoGameTool(server: McpServer): void {
                     igdbId,
                     releasedAt,
                     status,
+                    rating,
+                    review,
                 } = args
+                const ratingProblem = ratingError(rating)
+                if (ratingProblem) return createErrorResult(ratingProblem)
                 const normalizedStatus = normalizeStatusInput(status)
 
                 const game = await prisma.videoGame.create({
@@ -41,6 +46,7 @@ export function registerCreateVideoGameTool(server: McpServer): void {
                         igdbId,
                         releasedAt: releasedAt ? new Date(releasedAt) : null,
                         status: normalizedStatus,
+                        ...ratingData({ rating, review }),
                     },
                 })
 

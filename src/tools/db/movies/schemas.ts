@@ -1,5 +1,6 @@
 // Input schemas for movie-related MCP tools
 import { z } from 'zod'
+import { CreateRatingInputFields, UpdateRatingInputFields } from '../rating'
 
 const StatusEnum = z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'])
 
@@ -18,6 +19,7 @@ export const CreateMovieInputSchema = {
         .string()
         .optional()
         .describe('Release date (ISO 8601 format)'),
+    ...CreateRatingInputFields,
 }
 
 export const UpdateMovieInputSchema = {
@@ -33,6 +35,7 @@ export const UpdateMovieInputSchema = {
         .string()
         .optional()
         .describe('Release date (ISO 8601 format)'),
+    ...UpdateRatingInputFields,
 }
 
 export const DeleteMovieInputSchema = {
