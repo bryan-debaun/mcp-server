@@ -1,6 +1,6 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
-import { initPrisma, prisma } from '../../src/db/index'
+import { initPrisma, prisma, registerPrismaModel } from '../../src/db/index'
 
 const argv = yargs(hideBin(process.argv))
     .option('batch-size', { type: 'number', default: 100 })
@@ -34,6 +34,8 @@ if (
 
 export default async function backfill(batchSize = Number(argv['batch-size'])) {
     await initPrisma()
+    // Books are a kind, whose model is registered on use (#230).
+    registerPrismaModel('book')
     console.log(
         `Starting backfill of book aggregates (batchSize=${batchSize}) dryRun=${argv['dry-run']}`,
     )

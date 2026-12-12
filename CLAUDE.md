@@ -60,9 +60,9 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
 
 **Implication:** for what hasn't moved yet (articles, bets and the résumé, which aren't catalog kinds), write the tool under `src/tools/db/<category>/`, register it, then add a route that delegates via `callTool`. Don't duplicate logic in the route. A new catalog kind doesn't go here: see "Adding a catalog kind" below.
 
-**Books, Authors, Movies, VideoGames and ContentCreators are the direction of travel** ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md), #228–#230). The logic lives in use cases over a repository **port**. Books were moved by hand (`src/kinds/books/operations.ts`); Authors, Movies, VideoGames and ContentCreators come from the `defineResourceKind()` factory. The MCP tools (`src/tools/db/books/tools.ts`) and the routes (`src/http/routes/books.ts`) are both thin adapters over those use cases. The routes reach them through `servicesOf(req)`, not `callTool`.
+**The catalog kinds (Books, Authors, Movies, VideoGames, ContentCreators) are the direction of travel** ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md), #228–#230). The logic lives in use cases over a repository **port**, and every kind comes from the `defineResourceKind()` factory. Its MCP tools and REST routes are both thin adapters over those use cases. The routes reach them through `servicesOf(req)`, not `callTool`.
 - **`src/domain/`** holds the value objects (`Rating`, `ItemStatus`), the domain errors and the generic `CatalogRepository` port. **It imports nothing outside itself**, and neither does `src/kinds/*/domain.ts`: no Zod, Prisma, Express, logger or config. Biome enforces this.
-- **`src/kinds/books/`** holds the aggregate and its rules (`domain.ts`), the Prisma adapter, the in-memory adapter and the use cases.
+- **`src/kinds/<kind>/`** holds the aggregate and its rules (`domain.ts`), the Zod shapes (`definition.ts`), the Prisma adapter, the in-memory adapter and the kind's definition (`index.ts`). Books' Prisma adapter is hand-written, because a book writes its author links.
 - **`src/composition.ts`** is the one place that picks concrete adapters. `registerTools(server, services?)` and `createHttpApp({ services })` take them; production defaults to Prisma. `Dependencies.kinds` overrides a registered kind's repository by name (tests pass in-memory ones).
 - **Errors are domain errors**, translated by class:
   - `ValidationError` → 400
@@ -71,7 +71,7 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
   - `UnavailableError` → **503**
 
   A missing database is never an empty list.
-- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ books, clock, kinds: { movie: repo } }) })`. A test that builds the *production* app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`, which also exports `memoryKindRepositories(clock)`.
+- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ clock, kinds: { movie: repo } }) })`. A test that builds the *production* app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`, which also exports `memoryKindRepositories(clock)`.
 - **One contract for both adapters.** `test/kinds/<kind>/repository-contract.ts` runs against the in-memory adapter in the unit suite and against Postgres in the db-integration job (`test/integration/<kind>-repository.test.ts`).
 
 #### The resource factory and the kind registry (#229)

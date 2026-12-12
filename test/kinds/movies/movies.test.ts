@@ -33,7 +33,6 @@ vi.mock('../../../src/auth/jwt', () => ({
 import { createServices } from '../../../src/composition'
 import { UnavailableError } from '../../../src/domain/errors'
 import { createHttpApp } from '../../../src/http/server'
-import { createMemoryBookRepository } from '../../../src/kinds/books/memory-repository'
 import type { MovieRepository } from '../../../src/kinds/movies/domain'
 import { createMemoryMovieRepository } from '../../../src/kinds/movies/memory-repository'
 import { logger } from '../../../src/logger'
@@ -55,7 +54,6 @@ function services(movies: () => MovieRepository = () => repo) {
         delete: (...a) => movies().delete(...a),
     }
     return createServices({
-        books: createMemoryBookRepository(clock),
         clock,
         kinds: { movie: forwarding },
     })

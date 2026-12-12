@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { UnavailableError } from '../../../../src/domain/errors'
-import type { BookRepository } from '../../../../src/kinds/books/domain'
+import { systemClock } from '../../../src/domain/catalog-repository'
+import { UnavailableError } from '../../../src/domain/errors'
+import type { BookRepository } from '../../../src/kinds/books/domain'
+import { books } from '../../../src/kinds/books/index'
 import {
     createMemoryBookRepository,
     type MemoryBookRepository,
-} from '../../../../src/kinds/books/memory-repository'
-import { createBookOperations } from '../../../../src/kinds/books/operations'
-import { registerBookTools } from '../../../../src/tools/db/books/index'
+} from '../../../src/kinds/books/memory-repository'
 
-// The book MCP tools over an in-memory repository (#228): no database and no
-// module mocks. Each tool is a thin adapter, so these check the wiring and
-// the error results; the rules themselves are tested in test/kinds/books.
+// The book MCP tools over an in-memory repository (#228, #230): no database
+// and no module mocks. The factory builds them from the kind, so these check
+// the names and error results Books has always had; the rules themselves are
+// in operations.test.ts.
 
 type Handler = (args: any) => Promise<any>
 
@@ -20,7 +21,9 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
         registerTool: (name: string, _cfg: unknown, handler: Handler) =>
             handlers.set(name, handler),
     }
-    registerBookTools(server, createBookOperations({ books: repo }))
+    books.registerTools(server, {
+        kinds: new Map([['book', books.createOperations(repo, systemClock)]]),
+    })
     return handlers
 }
 

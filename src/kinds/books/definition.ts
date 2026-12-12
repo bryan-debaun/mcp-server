@@ -1,7 +1,11 @@
-// Input schemas for book-related MCP tools
+// The Book kind's Zod shapes: the tool inputs, the published resources and
+// the REST request shapes (ADR 0011, #228, #230).
 import { z } from 'zod'
-import '../../../openapi/extend'
-import { CreateRatingInputFields, UpdateRatingInputFields } from '../rating'
+import '../../openapi/extend'
+import {
+    CreateRatingInputFields,
+    UpdateRatingInputFields,
+} from '../../tools/db/rating'
 
 /** Reading/watching/playing status; published as the `ItemStatus` component. */
 export const ItemStatusSchema = z
@@ -9,7 +13,11 @@ export const ItemStatusSchema = z
     .openapi('ItemStatus')
 const StatusEnum = ItemStatusSchema
 
-export const CreateBookInputSchema = {
+// ---------------------------------------------------------------------------
+// MCP tool inputs
+// ---------------------------------------------------------------------------
+
+export const CreateBookInput = {
     title: z.string().describe('Book title'),
     status: StatusEnum.optional().describe(
         'Book status (e.g., Not started, In progress, Completed)',
@@ -27,8 +35,8 @@ export const CreateBookInputSchema = {
         .describe('Array of author IDs to associate with this book'),
 }
 
-export const UpdateBookInputSchema = {
-    id: z.number().describe('Book ID'),
+/** Without `id`: the factory adds it. */
+export const UpdateBookInput = {
     title: z.string().optional().describe('Book title'),
     status: StatusEnum.optional().describe(
         'Book status (e.g., Not started, In progress, Completed)',
@@ -46,41 +54,21 @@ export const UpdateBookInputSchema = {
         .describe('Array of author IDs to associate with this book'),
 }
 
-export const DeleteBookInputSchema = {
-    id: z.number().describe('Book ID to delete'),
-}
-
-export const GetBookInputSchema = {
-    id: z.number().describe('Book ID to retrieve'),
-}
-
-export const ListBooksInputSchema = {
+/** Without `limit`/`offset`: the factory adds them. */
+export const BookFilterInput = {
     authorId: z.number().optional().describe('Filter by author ID'),
     minRating: z.number().optional().describe('Minimum average rating (1-10)'),
     search: z.string().optional().describe('Search in title and description'),
     status: StatusEnum.optional().describe(
         'Filter by status (Not started, In progress, Completed)',
     ),
-    limit: z
-        .number()
-        .optional()
-        .describe('Maximum number of results (default 50)'),
-    offset: z
-        .number()
-        .optional()
-        .describe('Number of results to skip (default 0)'),
 }
 
 // ---------------------------------------------------------------------------
-// Response shapes (what `get-book` / `list-books` / `create-book` / ... return)
-//
-// Declared once here; the REST layer publishes them in the OpenAPI document
-// under the names the website's generated client already uses. #206 will reuse
-// them as the tools' `outputSchema`.
-//
-// These are plain (non-strict) objects so response validation tolerates the
-// extra fields the tools return (`statusLabel`, `limit`, `offset`, ...), while
-// `additionalProperties: false` keeps the published contract unchanged.
+// The published resources, under the names the website's generated client
+// already uses. Plain (non-strict) objects, so response checks tolerate the
+// extra fields a book carries (`statusLabel`, and `authors` on a write),
+// while `additionalProperties: false` keeps the published contract unchanged.
 // ---------------------------------------------------------------------------
 
 const BookFields = {
@@ -128,11 +116,8 @@ export const ListBooksResponseSchema = z
         additionalProperties: false,
     })
 
-/** Result of deleting a book. */
-export const DeleteBookResponseSchema = z.object({ success: z.boolean() })
-
 // ---------------------------------------------------------------------------
-// HTTP request shapes, derived from the tool inputs above so the REST API and
+// REST request shapes, derived from the tool inputs above so the REST API and
 // the MCP tools accept the same fields.
 // ---------------------------------------------------------------------------
 
@@ -144,20 +129,26 @@ const optionalStatus = ItemStatusSchema.optional()
 
 /** `POST /api/books` body. Strict: unknown fields are rejected. */
 export const CreateBookRequestSchema = z
-    .object({ ...CreateBookInputSchema, status: optionalStatus })
+    .object({ ...CreateBookInput, status: optionalStatus })
     .strict()
     .openapi('CreateBookRequest', { description: 'Create book request' })
 
 /** `PUT /api/books/{id}` body (`id` comes from the path). Strict. */
 export const UpdateBookRequestSchema = z
-    .object(UpdateBookInputSchema)
-    .omit({ id: true })
-    .extend({ status: optionalStatus })
+    .object({ ...UpdateBookInput, status: optionalStatus })
     .strict()
     .openapi('UpdateBookRequest', { description: 'Update book request' })
 
 /** `GET /api/books` query string. */
 export const ListBooksQuerySchema = z.object({
-    ...ListBooksInputSchema,
+    ...BookFilterInput,
+    limit: z
+        .number()
+        .optional()
+        .describe('Maximum number of results (default 50)'),
+    offset: z
+        .number()
+        .optional()
+        .describe('Number of results to skip (default 0)'),
     status: optionalStatus,
 })

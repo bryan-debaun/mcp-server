@@ -20,8 +20,6 @@ import {
     registerSettleBetTool,
     registerUpdateBetTool,
 } from './bets/index'
-// Book tools
-import { registerBookTools } from './books/index'
 import { registerGetUserTool } from './get-user'
 import { registerListUsersTool } from './list-users'
 // Résumé content (singleton) tools (#147)
@@ -38,7 +36,7 @@ import {
 
 /**
  * `services` carries the use cases that no longer reach for the database
- * client themselves: Books (#228) and every registered kind (#229).
+ * client themselves: every registered kind (#229, #230).
  * Defaults to production wiring.
  */
 export function registerDbTools(
@@ -48,9 +46,6 @@ export function registerDbTools(
     // User tools
     registerListUsersTool(server)
     registerGetUserTool(server)
-
-    // Book tools
-    registerBookTools(server, services.books)
 
     // Every registered kind's tools (src/kinds/index.ts, #229)
     for (const kind of kinds) kind.registerTools(server, services)

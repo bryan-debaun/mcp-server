@@ -37,7 +37,6 @@ import {
     createMemoryAuthorRepository,
     type MemoryAuthorRepository,
 } from '../../../src/kinds/authors/memory-repository'
-import { createMemoryBookRepository } from '../../../src/kinds/books/memory-repository'
 import { registerTools } from '../../../src/tools/index'
 
 const NOW = new Date('2026-12-12T10:00:00.000Z')
@@ -55,7 +54,6 @@ function services() {
         delete: (...a) => repo.delete(...a),
     }
     return createServices({
-        books: createMemoryBookRepository(clock),
         clock,
         kinds: { author: forwarding },
     })

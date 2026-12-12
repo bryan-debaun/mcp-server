@@ -22,8 +22,10 @@ if (!RUN_DB_TESTS) {
 
     afterAll(async () => {
         await initPrisma()
-        // Authors are a kind now, so their model is registered on use (#230).
+        // Authors and books are kinds now, so their models are registered on
+        // use (#230).
         registerPrismaModel('author')
+        registerPrismaModel('book')
         await prisma.book.deleteMany({ where: { title: { contains: runTag } } })
         await prisma.author.deleteMany({
             where: { name: { contains: runTag } },
@@ -33,6 +35,7 @@ if (!RUN_DB_TESTS) {
     bookRepositoryContract('Prisma', async () => {
         await initPrisma()
         registerPrismaModel('author')
+        registerPrismaModel('book')
         return {
             repo: createPrismaBookRepository(),
             addAuthor: async (name) =>

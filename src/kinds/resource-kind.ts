@@ -60,6 +60,9 @@ export interface RouteDocs {
     errors?: Record<number, string>
 }
 
+/** Documentation for each of a kind's routes. */
+export type KindDocs = Partial<Record<Action, RouteDocs>>
+
 /**
  * The escape hatch: resources a kind owns besides its own CRUD, e.g. Team,
  * League and Venue for a sports-game kind (ADR 0011). They're contributed
@@ -138,7 +141,7 @@ export interface ResourceKindDefinition<
         /** The `id` path parameter's description. */
         idDescription?: string
         /** Per-route documentation. */
-        docs?: Partial<Record<Action, RouteDocs>>
+        docs?: KindDocs
     }
 
     /** Turn loose input into the domain's terms; the domain validates. */

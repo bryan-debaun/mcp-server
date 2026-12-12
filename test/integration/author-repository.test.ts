@@ -21,6 +21,7 @@ if (!RUN_DB_TESTS) {
     afterAll(async () => {
         await initPrisma()
         registerPrismaModel('author')
+        registerPrismaModel('book')
         // Links go with either side (onDelete: Cascade).
         await prisma.book.deleteMany({ where: { title: { contains: runTag } } })
         await prisma.author.deleteMany({
@@ -30,6 +31,7 @@ if (!RUN_DB_TESTS) {
 
     authorRepositoryContract('Prisma', async () => {
         await initPrisma()
+        registerPrismaModel('book')
         return {
             repo: createPrismaAuthorRepository(),
             tag: `${runTag}-t${++testSeq}-`,
