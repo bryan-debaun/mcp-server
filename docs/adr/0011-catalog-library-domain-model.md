@@ -4,7 +4,7 @@ Date: 2026-12-12
 
 ## Status
 
-Proposed (#226). Part of the Catalog & Library epic (bryan-debaun/workspace#36), whose other issues wait on this one.
+Accepted (#226, PR #237, merged 2026-12-12). Part of the Catalog & Library epic (bryan-debaun/workspace#36).
 
 ## Context
 
