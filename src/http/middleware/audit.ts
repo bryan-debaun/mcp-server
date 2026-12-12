@@ -25,10 +25,7 @@ import { logger } from '../../logger'
  * registered kinds contribute their own (#229); the rest are listed until
  * they move onto the factory (#230).
  */
-const ENTITY_BY_SEGMENT: Record<string, string> = {
-    books: 'book',
-    ...kindAuditEntities(),
-}
+const ENTITY_BY_SEGMENT: Record<string, string> = kindAuditEntities()
 
 /** HTTP method → audit action. Reads (GET) are intentionally absent. */
 const ACTION_BY_METHOD: Record<string, 'create' | 'update' | 'delete'> = {

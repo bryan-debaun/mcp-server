@@ -37,8 +37,6 @@ export const MODEL_NAMES = [
     'profile',
     'role',
     'auditLog',
-    'book',
-    'bookAuthor',
     'article',
     'resume',
     'resumeDownloadRequest',

@@ -8,6 +8,8 @@ vi.mock('../../../src/db/index', () => ({
     prisma: { book: { findMany: vi.fn(async () => []) } },
     initPrisma: vi.fn(async () => {}),
     databaseUnavailableReason: vi.fn(() => 'DATABASE_URL not configured'),
+    // Books register their models on first use (#230).
+    registerPrismaModel: vi.fn(),
 }))
 
 import {

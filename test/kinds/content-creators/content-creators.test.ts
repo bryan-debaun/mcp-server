@@ -31,7 +31,6 @@ vi.mock('../../../src/auth/jwt', () => ({
 
 import { createServices } from '../../../src/composition'
 import { createHttpApp } from '../../../src/http/server'
-import { createMemoryBookRepository } from '../../../src/kinds/books/memory-repository'
 import type { ContentCreatorRepository } from '../../../src/kinds/content-creators/domain'
 import { createMemoryContentCreatorRepository } from '../../../src/kinds/content-creators/memory-repository'
 import { registerTools } from '../../../src/tools/index'
@@ -51,7 +50,6 @@ function services() {
         delete: (...a) => repo.delete(...a),
     }
     return createServices({
-        books: createMemoryBookRepository(clock),
         clock,
         kinds: { 'content-creator': forwarding },
     })

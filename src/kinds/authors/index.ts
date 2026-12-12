@@ -6,6 +6,7 @@
 // rows instead, which the website read as blank titles.
 
 import { defineResourceKind, type KindInput } from '../resource-kind'
+import { tsoaControllerDocs } from '../tsoa-contract'
 import {
     AuthorFilterInput,
     AuthorSchema,
@@ -57,13 +58,6 @@ function toAuthorWithBooks(author: Author) {
     }
 }
 
-const ERRORS = {
-    badRequest: { 400: 'Invalid request' },
-    badId: { 400: 'Invalid author ID' },
-    unauthorized: { 401: 'Unauthorized' },
-    serverError: { 500: 'Internal server error' },
-}
-
 export const authors = defineResourceKind({
     name: 'author',
     plural: 'authors',
@@ -83,47 +77,11 @@ export const authors = defineResourceKind({
         listResponse: ListAuthorsResponseSchema,
         idDescription: 'Author ID',
         // What `AuthorsController` documented.
-        docs: {
-            list: {
-                summary: 'Get a list of authors',
-                description: 'List authors with optional filtering',
-                errors: ERRORS.serverError,
-            },
-            get: {
-                summary: 'Get author details by ID',
-                description: 'Get an author by ID',
-                errors: ERRORS.badId,
-            },
-            create: {
-                summary: 'Create a new author',
-                description: 'Create a new author (admin only)',
-                body: 'Author data',
-                errors: {
-                    ...ERRORS.badRequest,
-                    ...ERRORS.unauthorized,
-                    ...ERRORS.serverError,
-                },
-            },
-            update: {
-                summary: 'Update an existing author',
-                description: 'Update an author (admin only)',
-                body: 'Updated author data',
-                errors: {
-                    ...ERRORS.badRequest,
-                    ...ERRORS.unauthorized,
-                    ...ERRORS.serverError,
-                },
-            },
-            delete: {
-                summary: 'Delete an author by ID',
-                description: 'Delete an author (admin only)',
-                errors: {
-                    ...ERRORS.badId,
-                    ...ERRORS.unauthorized,
-                    ...ERRORS.serverError,
-                },
-            },
-        },
+        docs: tsoaControllerDocs({
+            singular: 'author',
+            plural: 'authors',
+            article: 'an',
+        }),
     },
     toolDescriptions: {
         get: 'Get an author by ID with their books (public)',

@@ -6,12 +6,14 @@
 // them changes.
 
 import { authors } from './authors/index'
+import { books } from './books/index'
 import { contentCreators } from './content-creators/index'
 import { movies } from './movies/index'
 import { checkRegistry, type ResourceKind } from './resource-kind'
 import { videoGames } from './videogames/index'
 
 export const kinds: readonly ResourceKind[] = [
+    books,
     authors,
     movies,
     videoGames,

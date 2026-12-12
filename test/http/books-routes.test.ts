@@ -41,8 +41,8 @@ import {
     type MemoryBookRepository,
 } from '../../src/kinds/books/memory-repository'
 
-// The real routes, use cases and rules over an in-memory repository (#228):
-// no database and no tool mocks.
+// The real routes, use cases and rules over an in-memory repository (#228;
+// built by the resource factory since #230): no database and no tool mocks.
 const NOW = new Date('2026-12-12T10:00:00.000Z')
 const clock = () => NOW
 
@@ -50,7 +50,9 @@ let repo: MemoryBookRepository
 let app: Awaited<ReturnType<typeof createHttpApp>>
 
 async function appOver(books: BookRepository) {
-    return createHttpApp({ services: createServices({ books, clock }) })
+    return createHttpApp({
+        services: createServices({ clock, kinds: { book: books } }),
+    })
 }
 
 beforeAll(async () => {

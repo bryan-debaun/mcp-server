@@ -1,6 +1,6 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
-import { initPrisma, prisma } from '../../src/db/index'
+import { initPrisma, prisma, registerPrismaModel } from '../../src/db/index'
 
 const argv = yargs(hideBin(process.argv))
     .option('force', { type: 'boolean', default: false })
@@ -32,6 +32,8 @@ if (
 
 export default async function smoke() {
     await initPrisma()
+    // Books are a kind, whose model is registered on use (#230).
+    registerPrismaModel('book')
     const bookCount = await prisma.book.count()
     const aggCountRaw: any =
         await prisma.$queryRaw`SELECT COUNT(*)::int as c FROM "RatingAggregate"`

@@ -134,7 +134,6 @@ let services: Services
 
 function servicesFor(kind: ResourceKind, repository: WidgetRepo): Services {
     return {
-        books: undefined as never,
         kinds: new Map([[kind.name, kind.createOperations(repository, clock)]]),
     }
 }

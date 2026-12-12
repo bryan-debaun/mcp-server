@@ -1,6 +1,7 @@
 // BookRepository backed by Prisma. Prisma's types and error codes stay in this
 // file: callers see domain types and domain errors only (ADR 0011).
 
+import { registerPrismaModel } from '../../db/index'
 import type { Page } from '../../domain/catalog-repository'
 import { NotFoundError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
@@ -18,6 +19,10 @@ import type {
     BookPatch,
     BookRepository,
 } from './domain'
+
+/** The Prisma models this kind owns: the book, and its links to authors. */
+export const BOOK_MODEL = 'book'
+export const BOOK_AUTHOR_MODEL = 'bookAuthor'
 
 const MESSAGES = {
     entity: 'Book',
@@ -62,7 +67,12 @@ function where(filter: BookFilter) {
 export function createPrismaBookRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): BookRepository {
-    const run = prismaRunner(client, MESSAGES)
+    // Registered on first use, not at import (the no-database registration).
+    const run = prismaRunner(async () => {
+        registerPrismaModel(BOOK_MODEL)
+        registerPrismaModel(BOOK_AUTHOR_MODEL)
+        return client()
+    }, MESSAGES)
 
     return {
         list: (filter: BookFilter, page: Page) =>

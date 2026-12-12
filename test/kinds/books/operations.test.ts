@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { ValidationError } from '../../../src/domain/errors'
+import { books as bookKind } from '../../../src/kinds/books/index'
 import { createMemoryBookRepository } from '../../../src/kinds/books/memory-repository'
-import { createBookOperations } from '../../../src/kinds/books/operations'
 
+// The book use cases, as the factory builds them from the kind (#230).
 const NOW = new Date('2026-12-12T10:00:00.000Z')
 
 function setup() {
     const books = createMemoryBookRepository(() => NOW)
-    const ops = createBookOperations({ books, clock: () => NOW })
+    // The operations are typed for any kind; these tests read book fields.
+    const ops: Record<
+        'list' | 'get' | 'create' | 'update' | 'remove',
+        (...args: any[]) => Promise<any>
+    > = bookKind.createOperations(books, () => NOW)
     return { books, ops }
 }
 
-describe('book operations (#228)', () => {
+describe('book operations (#228, #230)', () => {
     it('publishes a book in the contract shape: ISO dates, absent optionals omitted', async () => {
         const { books, ops } = setup()
         const author = books.addAuthor('Frank Herbert')
@@ -93,6 +98,6 @@ describe('book operations (#228)', () => {
         expect(all).toMatchObject({ total: 2, limit: 50, offset: 0 })
 
         const done = await ops.list({ status: 'completed' })
-        expect(done.books.map((b) => b.title)).toEqual(['One'])
+        expect(done.books.map((b: any) => b.title)).toEqual(['One'])
     })
 })
