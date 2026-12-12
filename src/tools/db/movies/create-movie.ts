@@ -7,6 +7,7 @@ import {
 } from '../../github-issues/results'
 import { registerTool } from '../../registration'
 import { normalizeStatusInput, statusLabel } from '../books/status'
+import { ratingData, ratingError } from '../rating'
 import { CreateMovieInputSchema } from './schemas'
 
 const name = 'create-movie'
@@ -23,8 +24,18 @@ export function registerCreateMovieTool(server: McpServer): void {
         config,
         async (args: any): Promise<CallToolResult> => {
             try {
-                const { title, description, iasn, imdbId, releasedAt, status } =
-                    args
+                const {
+                    title,
+                    description,
+                    iasn,
+                    imdbId,
+                    releasedAt,
+                    status,
+                    rating,
+                    review,
+                } = args
+                const ratingProblem = ratingError(rating)
+                if (ratingProblem) return createErrorResult(ratingProblem)
                 const normalizedStatus = normalizeStatusInput(status)
 
                 const movie = await prisma.movie.create({
@@ -35,6 +46,7 @@ export function registerCreateMovieTool(server: McpServer): void {
                         imdbId,
                         releasedAt: releasedAt ? new Date(releasedAt) : null,
                         status: normalizedStatus,
+                        ...ratingData({ rating, review }),
                     },
                 })
 
