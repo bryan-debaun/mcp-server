@@ -12,10 +12,12 @@ import { fileURLToPath } from 'node:url'
  * Output is deterministic (TSOA's content first, in its order, then the Zod
  * entries in declaration order), so the CI drift gate stays clean across runs.
  *
- * Two adjustments keep the published contract identical to what TSOA wrote for
+ * Three adjustments keep the published contract identical to what TSOA wrote for
  * the same shapes (the oasdiff gate in CI would otherwise flag them):
  *   - a `number` schema without a `format` becomes `format: double` (TSOA writes
  *     every TypeScript number that way; `.int()` still yields `integer`);
+ *   - a nullable reference, which Zod writes `anyOf: [$ref, { nullable: true }]`,
+ *     becomes TSOA's `allOf: [$ref], nullable: true` (the same meaning);
  *   - a parameter's description is not repeated inside its `schema`.
  */
 import { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi'
@@ -44,6 +46,18 @@ function normalize(node: unknown): void {
     const schema = node as SchemaObject
     if (schema.type === 'number' && schema.format === undefined) {
         schema.format = 'double'
+    }
+    const anyOf = schema.anyOf
+    if (
+        anyOf?.length === 2 &&
+        isReferenceObject(anyOf[0]) &&
+        !isReferenceObject(anyOf[1]) &&
+        Object.keys(anyOf[1]).length === 1 &&
+        anyOf[1].nullable === true
+    ) {
+        delete schema.anyOf
+        schema.allOf = [anyOf[0]]
+        schema.nullable = true
     }
     for (const value of Object.values(node)) normalize(value)
 }

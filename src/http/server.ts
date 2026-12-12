@@ -16,6 +16,7 @@ import { registerPlaybackRoute } from './playback-route'
 import { registerProtectedResourceMetadata } from './protected-resource-metadata'
 import { registerRoutes } from './routes/index'
 import { installServices } from './services'
+import { autoStartSpotifyAdapter } from './spotify-autostart'
 import { registerSwaggerRoute } from './swagger-route'
 import { applyTrustProxy } from './trust-proxy'
 import { RegisterRoutes } from './tsoa-routes'
@@ -79,15 +80,9 @@ export async function createHttpApp(
     registerProtectedResourceMetadata(app)
     registerPlaybackRoute(app)
     registerMetricsRoute(app)
-    // Book/author catalog routes are served by the TSOA controllers (RegisterRoutes below)
-    // Spotify read-only endpoints (require MCP API key when MCP_API_KEY set)
-    try {
-        const mod = await import('./spotify-route')
-        mod.registerSpotifyRoute(app)
-        logger.info('registered Spotify HTTP routes at /api/spotify/*')
-    } catch (e) {
-        logger.error('failed to register spotify-route', e)
-    }
+    // The Spotify routes are Zod-first routes (registerRoutes below); the
+    // adapter that feeds them starts polling here.
+    autoStartSpotifyAdapter()
     // Audit admin catalog mutations (one place; logs successful writes) — #37
     app.use(auditAdminCatalogMutations)
     // Register tsoa-generated routes
@@ -225,16 +220,9 @@ export async function registerDbDependentRoutes(app: any) {
     // Install MCP API key middleware to protect DB-dependent routes when `MCP_API_KEY` is set
     app.use(mcpAuthMiddleware)
 
-    // Book/author catalog routes are served by the TSOA controllers (RegisterRoutes below)
-
-    // Spotify read-only endpoints (require MCP API key when MCP_API_KEY set)
-    try {
-        const mod = await import('./spotify-route')
-        mod.registerSpotifyRoute(app)
-        logger.info('registered Spotify HTTP routes at /api/spotify/*')
-    } catch (e) {
-        logger.error('failed to register spotify-route', e)
-    }
+    // The Spotify routes are Zod-first routes (registerRoutes below); the
+    // adapter that feeds them starts polling here.
+    autoStartSpotifyAdapter()
 
     // Audit admin catalog mutations (one place; logs successful writes) — #37
     app.use(auditAdminCatalogMutations)

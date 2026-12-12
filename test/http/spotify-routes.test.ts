@@ -1,0 +1,203 @@
+import request from 'supertest'
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest'
+
+// Pin the gateway key; see books-routes.test.ts for why.
+const gatewayKey = vi.hoisted(() => {
+    const previous = process.env.MCP_API_KEY
+    process.env.MCP_API_KEY = 'test-gateway-key'
+    return { value: 'test-gateway-key', previous }
+})
+
+afterAll(() => {
+    if (gatewayKey.previous === undefined) delete process.env.MCP_API_KEY
+    else process.env.MCP_API_KEY = gatewayKey.previous
+})
+
+const adapter = vi.hoisted(() => ({
+    getLikedTracks: vi.fn(),
+    getPlaylists: vi.fn(),
+    setSpotifyRefreshToken: vi.fn(),
+    startSpotifyAdapter: vi.fn(),
+}))
+vi.mock('../../src/adapters/spotify/spotify-adapter', () => adapter)
+
+// The admin route keeps the token in .env.local outside production: never
+// let a test write the real one.
+const files = vi.hoisted(() => ({
+    readFileSync: vi.fn(() => 'OTHER=1\n'),
+    writeFileSync: vi.fn(),
+}))
+vi.mock('node:fs', async (original) => {
+    const real: any = await original()
+    return { ...real, default: { ...real.default, ...files }, ...files }
+})
+
+// The production wiring below needs use cases that don't touch a database.
+vi.mock('../../src/composition', async (original) =>
+    (await import('../support/in-memory-composition')).withInMemoryRepositories(
+        original,
+    ),
+)
+
+import express from 'express'
+import { config } from '../../src/config'
+import { setPlayback } from '../../src/http/playback-store'
+import { createHttpApp, registerDbDependentRoutes } from '../../src/http/server'
+
+// The Spotify routes (#219), Zod-first: what the hand-written handlers did,
+// under the contract the TSOA controllers published.
+let app: Awaited<ReturnType<typeof createHttpApp>>
+
+beforeAll(async () => {
+    app = await createHttpApp()
+})
+
+beforeEach(() => {
+    vi.clearAllMocks()
+    adapter.startSpotifyAdapter.mockResolvedValue(undefined)
+})
+
+const read = (path: string) =>
+    request(app).get(path).set('X-Mcp-Api-Key', gatewayKey.value)
+const seed = (body: object) =>
+    request(app)
+        .post('/api/admin/spotify/oauth-callback')
+        .set('X-Mcp-Api-Key', gatewayKey.value)
+        .send(body)
+
+describe('Spotify routes (#219)', () => {
+    it('GET /api/spotify/now-playing sends the playback state', async () => {
+        setPlayback({
+            is_playing: true,
+            progress_ms: 1200,
+            track: {
+                id: 't1',
+                title: 'Song',
+                artists: ['Artist'],
+                album: null,
+                duration_ms: 200000,
+            },
+        })
+        const res = await read('/api/spotify/now-playing')
+        expect(res.status).toBe(200)
+        expect(res.body).toMatchObject({
+            source: 'spotify',
+            is_playing: true,
+            track: { id: 't1', title: 'Song' },
+        })
+    })
+
+    it("sends Spotify's whole page of liked tracks, paging 20 from 0 by default", async () => {
+        const page = {
+            href: 'https://api.spotify.com/v1/me/tracks',
+            items: [
+                {
+                    added_at: '2026-01-01T00:00:00Z',
+                    track: {
+                        id: 'x',
+                        name: 'Song',
+                        artists: [{ name: 'A' }],
+                        album: { name: 'Album' },
+                        duration_ms: 1,
+                    },
+                },
+            ],
+            total: 1,
+            limit: 20,
+            offset: 0,
+        }
+        adapter.getLikedTracks.mockResolvedValue(page)
+        const res = await read('/api/spotify/liked')
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual(page)
+        expect(adapter.getLikedTracks).toHaveBeenCalledWith(20, 0)
+
+        await read('/api/spotify/liked?limit=5&offset=10')
+        expect(adapter.getLikedTracks).toHaveBeenLastCalledWith(5, 10)
+    })
+
+    it('GET /api/spotify/playlists pages through the adapter', async () => {
+        adapter.getPlaylists.mockResolvedValue({
+            items: [{ id: 'p', name: 'Mix', tracks: { total: 3 } }],
+            total: 1,
+            limit: 2,
+            offset: 0,
+        })
+        const res = await read('/api/spotify/playlists?limit=2')
+        expect(res.status).toBe(200)
+        expect(res.body.items[0].name).toBe('Mix')
+        expect(adapter.getPlaylists).toHaveBeenCalledWith(2, 0)
+    })
+
+    it('answers 500 with an error when the adapter fails', async () => {
+        adapter.getLikedTracks.mockRejectedValue(new Error('not configured'))
+        const res = await read('/api/spotify/liked')
+        expect(res.status).toBe(500)
+        expect(res.body).toEqual({ error: 'not configured' })
+    })
+
+    it('needs the gateway key', async () => {
+        expect(
+            (await request(app).get('/api/spotify/now-playing')).status,
+        ).toBe(401)
+    })
+})
+
+describe('POST /api/admin/spotify/oauth-callback (#219)', () => {
+    it('refuses a request with neither a code nor a refresh token', async () => {
+        const res = await seed({})
+        expect(res.status).toBe(400)
+        expect(res.body.error).toMatch(/code.*refreshToken/)
+        expect(adapter.setSpotifyRefreshToken).not.toHaveBeenCalled()
+    })
+
+    it('refuses unknown fields', async () => {
+        expect((await seed({ refreshToken: 'r', extra: 1 })).status).toBe(400)
+    })
+
+    it('seeds a refresh token, keeps it in .env.local outside production, and starts the adapter', async () => {
+        const res = await seed({ refreshToken: 'r-123' })
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual({ success: true, persistedToEnvFile: true })
+        expect(adapter.setSpotifyRefreshToken).toHaveBeenCalledWith('r-123')
+        expect(files.writeFileSync).toHaveBeenCalledWith(
+            expect.stringMatching(/\.env\.local$/),
+            'OTHER=1\nSPOTIFY_REFRESH_TOKEN=r-123\n',
+            { encoding: 'utf8' },
+        )
+        expect(adapter.startSpotifyAdapter).toHaveBeenCalled()
+    })
+
+    it('still succeeds when the adapter fails to start', async () => {
+        adapter.startSpotifyAdapter.mockRejectedValue(new Error('no creds'))
+        expect((await seed({ refreshToken: 'r' })).body.success).toBe(true)
+    })
+
+    // The route publishes no security of its own (as the TSOA controller
+    // did): in production it sits behind the gateway middleware that
+    // `registerDbDependentRoutes` installs ahead of every route.
+    it('sits behind the gateway key in the production wiring', async () => {
+        const previous = config.security.mcpApiKey
+        config.security.mcpApiKey = gatewayKey.value
+        try {
+            const gated = express()
+            gated.use(express.json())
+            await registerDbDependentRoutes(gated)
+            const res = await request(gated)
+                .post('/api/admin/spotify/oauth-callback')
+                .send({ refreshToken: 'r' })
+            expect(res.status).toBe(401)
+            expect(adapter.setSpotifyRefreshToken).not.toHaveBeenCalled()
+        } finally {
+            config.security.mcpApiKey = previous
+        }
+    })
+})

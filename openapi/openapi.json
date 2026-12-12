@@ -7,287 +7,6 @@
 		"requestBodies": {},
 		"responses": {},
 		"schemas": {
-			"Track": {
-				"properties": {
-					"duration_ms": {
-						"type": "number",
-						"format": "double"
-					},
-					"album": {
-						"type": "string",
-						"nullable": true
-					},
-					"artists": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"title": {
-						"type": "string"
-					},
-					"id": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"duration_ms",
-					"artists",
-					"title",
-					"id"
-				],
-				"type": "object"
-			},
-			"Device": {
-				"properties": {
-					"volume_percent": {
-						"type": "number",
-						"format": "double"
-					},
-					"name": {
-						"type": "string"
-					},
-					"id": {
-						"type": "string"
-					}
-				},
-				"type": "object"
-			},
-			"PlaybackState": {
-				"properties": {
-					"shuffle_state": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"repeat_state": {
-						"type": "string",
-						"enum": [
-							"track",
-							"context",
-							"off",
-							null
-						],
-						"nullable": true
-					},
-					"device": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/Device"
-							}
-						],
-						"nullable": true
-					},
-					"track": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/Track"
-							}
-						],
-						"nullable": true
-					},
-					"progress_ms": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"is_playing": {
-						"type": "boolean"
-					},
-					"timestamp": {
-						"type": "string"
-					},
-					"source": {
-						"type": "string",
-						"enum": [
-							"spotify"
-						],
-						"nullable": false
-					}
-				},
-				"required": [
-					"is_playing",
-					"timestamp",
-					"source"
-				],
-				"type": "object"
-			},
-			"LikedTrackItem": {
-				"description": "Minimal typed responses for client generation. These intentionally mirror\nthe subset of fields the website currently needs — the adapter returns\nthe full Spotify payload for liked/playlists and we cast to these shapes.",
-				"properties": {
-					"added_at": {
-						"type": "string"
-					},
-					"track": {
-						"properties": {
-							"duration_ms": {
-								"type": "number",
-								"format": "double"
-							},
-							"album": {
-								"properties": {
-									"name": {
-										"type": "string"
-									}
-								},
-								"type": "object",
-								"nullable": true
-							},
-							"artists": {
-								"items": {
-									"properties": {
-										"name": {
-											"type": "string"
-										}
-									},
-									"required": [
-										"name"
-									],
-									"type": "object"
-								},
-								"type": "array"
-							},
-							"name": {
-								"type": "string"
-							},
-							"id": {
-								"type": "string"
-							}
-						},
-						"required": [
-							"duration_ms",
-							"artists",
-							"name",
-							"id"
-						],
-						"type": "object"
-					}
-				},
-				"required": [
-					"added_at",
-					"track"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LikedTracksResponse": {
-				"properties": {
-					"items": {
-						"items": {
-							"$ref": "#/components/schemas/LikedTrackItem"
-						},
-						"type": "array"
-					},
-					"total": {
-						"type": "number",
-						"format": "double"
-					},
-					"limit": {
-						"type": "number",
-						"format": "double"
-					},
-					"offset": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"items",
-					"total",
-					"limit",
-					"offset"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"PlaylistItem": {
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"tracks": {
-						"properties": {
-							"total": {
-								"type": "number",
-								"format": "double"
-							}
-						},
-						"required": [
-							"total"
-						],
-						"type": "object"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"tracks"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"PlaylistsResponse": {
-				"properties": {
-					"items": {
-						"items": {
-							"$ref": "#/components/schemas/PlaylistItem"
-						},
-						"type": "array"
-					},
-					"total": {
-						"type": "number",
-						"format": "double"
-					},
-					"limit": {
-						"type": "number",
-						"format": "double"
-					},
-					"offset": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"items",
-					"total",
-					"limit",
-					"offset"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"SeedResponse": {
-				"properties": {
-					"success": {
-						"type": "boolean"
-					},
-					"persistedToEnvFile": {
-						"type": "boolean"
-					},
-					"message": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"success"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"SeedRequest": {
-				"properties": {
-					"code": {
-						"type": "string"
-					},
-					"refreshToken": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
 			"ResumeDownloadStatus": {
 				"type": "string",
 				"enum": [
@@ -1998,6 +1717,287 @@
 					"id"
 				],
 				"additionalProperties": false
+			},
+			"PlaybackState": {
+				"type": "object",
+				"properties": {
+					"source": {
+						"type": "string",
+						"enum": [
+							"spotify"
+						],
+						"nullable": false
+					},
+					"timestamp": {
+						"type": "string"
+					},
+					"is_playing": {
+						"type": "boolean"
+					},
+					"progress_ms": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"track": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/Track"
+							}
+						],
+						"nullable": true
+					},
+					"device": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/Device"
+							}
+						],
+						"nullable": true
+					},
+					"repeat_state": {
+						"type": "string",
+						"nullable": true,
+						"enum": [
+							"track",
+							"context",
+							"off",
+							null
+						]
+					},
+					"shuffle_state": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
+				"required": [
+					"source",
+					"timestamp",
+					"is_playing"
+				]
+			},
+			"Track": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"album": {
+						"type": "string",
+						"nullable": true
+					},
+					"duration_ms": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"artists",
+					"duration_ms"
+				]
+			},
+			"Device": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"volume_percent": {
+						"type": "number",
+						"format": "double"
+					}
+				}
+			},
+			"LikedTracksResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/LikedTrackItem"
+						}
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"items",
+					"total",
+					"limit",
+					"offset"
+				],
+				"additionalProperties": false
+			},
+			"LikedTrackItem": {
+				"type": "object",
+				"properties": {
+					"added_at": {
+						"type": "string"
+					},
+					"track": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"artists": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"name"
+									]
+								}
+							},
+							"album": {
+								"type": "object",
+								"nullable": true,
+								"properties": {
+									"name": {
+										"type": "string"
+									}
+								}
+							},
+							"duration_ms": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"required": [
+							"id",
+							"name",
+							"artists",
+							"duration_ms"
+						]
+					}
+				},
+				"required": [
+					"added_at",
+					"track"
+				],
+				"description": "Minimal typed responses for client generation. These intentionally mirror\nthe subset of fields the website currently needs — the adapter returns\nthe full Spotify payload for liked/playlists and we cast to these shapes.",
+				"additionalProperties": false
+			},
+			"PlaylistsResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PlaylistItem"
+						}
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"items",
+					"total",
+					"limit",
+					"offset"
+				],
+				"additionalProperties": false
+			},
+			"PlaylistItem": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"tracks": {
+						"type": "object",
+						"properties": {
+							"total": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"required": [
+							"total"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"tracks"
+				],
+				"additionalProperties": false
+			},
+			"SeedResponse": {
+				"type": "object",
+				"properties": {
+					"success": {
+						"type": "boolean"
+					},
+					"persistedToEnvFile": {
+						"type": "boolean"
+					},
+					"message": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"success"
+				],
+				"additionalProperties": false
+			},
+			"SeedRequest": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"refreshToken": {
+						"type": "string"
+					}
+				},
+				"additionalProperties": false
 			}
 		},
 		"securitySchemes": {
@@ -2027,167 +2027,6 @@
 		}
 	},
 	"paths": {
-		"/api/spotify/now-playing": {
-			"get": {
-				"operationId": "NowPlaying",
-				"responses": {
-					"200": {
-						"description": "Current playback state",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PlaybackState"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"Spotify"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": []
-			}
-		},
-		"/api/spotify/liked": {
-			"get": {
-				"operationId": "Liked",
-				"responses": {
-					"200": {
-						"description": "Currently liked tracks (Spotify)",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/LikedTracksResponse"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Spotify adapter not configured or failed"
-					}
-				},
-				"tags": [
-					"Spotify"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "query",
-						"name": "limit",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "query",
-						"name": "offset",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/api/spotify/playlists": {
-			"get": {
-				"operationId": "Playlists",
-				"responses": {
-					"200": {
-						"description": "User playlists (Spotify)",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PlaylistsResponse"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Spotify adapter not configured or failed"
-					}
-				},
-				"tags": [
-					"Spotify"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "query",
-						"name": "limit",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "query",
-						"name": "offset",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/api/admin/spotify/oauth-callback": {
-			"post": {
-				"operationId": "SeedRefreshToken",
-				"responses": {
-					"200": {
-						"description": "Refresh token seeded",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/SeedResponse"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request"
-					},
-					"500": {
-						"description": "Server error"
-					}
-				},
-				"description": "Accept a Spotify OAuth `code` (server-side exchange) or a `refreshToken` and seed\nthe server's SPOTIFY_REFRESH_TOKEN value so the adapter can start.\n\nNotes:\n- This endpoint is intended as a one-time admin helper. In production prefer setting\n  `SPOTIFY_REFRESH_TOKEN` via your host/secret manager (Render, etc.).\n- When running in `development` this will also persist the token to `.env.local`.",
-				"tags": [
-					"Admin"
-				],
-				"security": [],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/SeedRequest"
-							}
-						}
-					}
-				}
-			}
-		},
 		"/api/resumeDownloadRequests": {
 			"post": {
 				"operationId": "CreateRequest",
@@ -5201,6 +5040,165 @@
 					},
 					"404": {
 						"description": "Video game not found"
+					}
+				}
+			}
+		},
+		"/api/spotify/now-playing": {
+			"get": {
+				"operationId": "NowPlaying",
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Current playback state",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlaybackState"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/spotify/liked": {
+			"get": {
+				"operationId": "Liked",
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Currently liked tracks (Spotify)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LikedTracksResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Spotify adapter not configured or failed"
+					}
+				}
+			}
+		},
+		"/api/spotify/playlists": {
+			"get": {
+				"operationId": "Playlists",
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "User playlists (Spotify)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlaylistsResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Spotify adapter not configured or failed"
+					}
+				}
+			}
+		},
+		"/api/admin/spotify/oauth-callback": {
+			"post": {
+				"operationId": "SeedRefreshToken",
+				"description": "Accept a Spotify OAuth `code` (server-side exchange) or a `refreshToken` and seed\nthe server's SPOTIFY_REFRESH_TOKEN value so the adapter can start.\n\nNotes:\n- This endpoint is intended as a one-time admin helper. In production prefer setting\n  `SPOTIFY_REFRESH_TOKEN` via your host/secret manager (Render, etc.).\n- When running in `development` this will also persist the token to `.env.local`.",
+				"tags": [
+					"Admin"
+				],
+				"security": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SeedRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Refresh token seeded",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SeedResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"500": {
+						"description": "Server error"
 					}
 				}
 			}
