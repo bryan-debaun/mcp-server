@@ -25,8 +25,16 @@ Prisma records the attempt as failed, and refuses later deploys until you clear 
 3. Mark the attempt rolled back, over the direct (session) connection:
 
    ```sh
+   # Bash, with the secret already exported
    DATABASE_URL="$DATABASE_URL_DIRECT" pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand
    ```
+
+   ```powershell
+   # PowerShell, through Doppler (single quotes, so the inner shell expands $env:)
+   doppler run --config prd -- powershell -NoProfile -Command '$env:DATABASE_URL = $env:DATABASE_URL_DIRECT; pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand'
+   ```
+
+   Don't rely on `prisma migrate status` to confirm the failure first: on 2026-12-12 it listed only the next untried migration and didn't mention the failed one. Read `_prisma_migrations` instead. A failed attempt has `finished_at` and `rolled_back_at` both null and `applied_steps_count` 0.
 
 4. Redeploy.
 
