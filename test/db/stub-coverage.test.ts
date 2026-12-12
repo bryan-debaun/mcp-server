@@ -14,7 +14,7 @@ vi.mock('../../src/config', async (importOriginal) => {
 })
 
 describe('Prisma stub coverage', () => {
-    it('every schema.prisma model has a DB-less stub or a kind that owns it (guards against drift)', async () => {
+    it('every schema.prisma model has a DB-less stub, a kind that owns it or is a shared catalog model (guards against drift)', async () => {
         const schema = readFileSync(
             path.resolve(process.cwd(), 'prisma/schema.prisma'),
             'utf8',
@@ -29,7 +29,13 @@ describe('Prisma stub coverage', () => {
         // A registered kind owns its models (#229): its repository registers
         // them on first use, and refuses the stubs when there's no database.
         const { kinds } = await import('../../src/kinds/index')
-        const ownedByKinds = new Set(kinds.flatMap((k) => k.prismaModels))
+        // The catalog's shared tables (#232) are registered by every work
+        // and creator kind's adapter, so no one kind claims them.
+        const { CATALOG_MODELS } = await import('../../src/kinds/prisma-works')
+        const ownedByKinds = new Set([
+            ...kinds.flatMap((k) => k.prismaModels),
+            ...CATALOG_MODELS,
+        ])
 
         for (const model of models) {
             // Prisma exposes models camel-cased (Profile -> profile, BookAuthor -> bookAuthor).

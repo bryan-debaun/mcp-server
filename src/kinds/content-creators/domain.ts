@@ -1,8 +1,9 @@
 // The ContentCreator aggregate and its rules (ADR 0011). Pure: imports only
 // from `src/domain/` (enforced by Biome).
 //
-// ADR 0011 folds content creators into `Creator` (#232, #233); until then
-// they are a kind of their own, with no status or rating.
+// In the database a content creator is a `Creator` (ADR 0011, #232), still
+// addressed by its old id until #233. To the API it is a kind of its own,
+// with no status or rating.
 
 import type { CatalogRepository } from '../../domain/catalog-repository'
 import { ValidationError } from '../../domain/errors'

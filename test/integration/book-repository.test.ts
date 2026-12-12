@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, describe, it } from 'vitest'
-import { initPrisma, prisma, registerPrismaModel } from '../../src/db'
+import { initPrisma } from '../../src/db'
+import { draftAuthor } from '../../src/kinds/authors/domain'
+import { createPrismaAuthorRepository } from '../../src/kinds/authors/prisma-repository'
 import { createPrismaBookRepository } from '../../src/kinds/books/prisma-repository'
 import { bookRepositoryContract } from '../kinds/books/repository-contract'
+import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
 
 // The BookRepository contract (#228) against real Postgres, in the
 // db-integration job. The database is shared with the seed data, so every row
@@ -20,26 +23,20 @@ if (!RUN_DB_TESTS) {
     const runTag = `contract-${randomUUID().slice(0, 8)}`
     let testSeq = 0
 
-    afterAll(async () => {
-        await initPrisma()
-        // Authors and books are kinds now, so their models are registered on
-        // use (#230).
-        registerPrismaModel('author')
-        registerPrismaModel('book')
-        await prisma.book.deleteMany({ where: { title: { contains: runTag } } })
-        await prisma.author.deleteMany({
-            where: { name: { contains: runTag } },
-        })
-    })
+    afterAll(() => removeTaggedCatalogRows(runTag))
 
     bookRepositoryContract('Prisma', async () => {
         await initPrisma()
-        registerPrismaModel('author')
-        registerPrismaModel('book')
         return {
             repo: createPrismaBookRepository(),
+            // Through the author repository, so the author exists in both
+            // shapes, as the API would leave it (#232).
             addAuthor: async (name) =>
-                (await prisma.author.create({ data: { name } })).id,
+                (
+                    await createPrismaAuthorRepository().create(
+                        draftAuthor({ name }),
+                    )
+                ).id,
             tag: `${runTag}-t${++testSeq}-`,
             missingId: 2_000_000_000,
         }

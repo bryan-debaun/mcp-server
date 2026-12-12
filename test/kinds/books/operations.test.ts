@@ -17,6 +17,19 @@ function setup() {
 }
 
 describe('book operations (#228, #230)', () => {
+    it('keeps a release date as a calendar date, as the database does (#232)', async () => {
+        const { ops } = setup()
+        const created = await ops.create({
+            title: 'Dune',
+            publishedAt: '1965-08-01T15:30:00.000Z',
+        })
+        expect(created.publishedAt).toBe('1965-08-01T00:00:00.000Z')
+        const updated = await ops.update(created.id, {
+            publishedAt: '1965-08-02T09:00:00.000Z',
+        })
+        expect(updated.publishedAt).toBe('1965-08-02T00:00:00.000Z')
+    })
+
     it('publishes a book in the contract shape: ISO dates, absent optionals omitted', async () => {
         const { books, ops } = setup()
         const author = books.addAuthor('Frank Herbert')

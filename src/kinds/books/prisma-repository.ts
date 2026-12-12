@@ -1,17 +1,13 @@
 // BookRepository backed by Prisma. Prisma's types and error codes stay in this
 // file: callers see domain types and domain errors only (ADR 0011).
+//
+// Writes go to both shapes and reads come from the new one (#232): see
+// `../prisma-works`. A book's authors are `BookAuthor` rows in the old shape
+// and `Contribution`s in the new, where an author's creator id is its own id.
 
-import { registerPrismaModel } from '../../db/index'
-import type { Page } from '../../domain/catalog-repository'
-import { NotFoundError } from '../../domain/errors'
-import type { ItemStatus } from '../../domain/item-status'
-import type { Rating } from '../../domain/rating'
-import {
-    type PrismaClientSource,
-    prismaRunner,
-    searchClause,
-    sharedPrismaClient,
-} from '../prisma-support'
+import type { PrismaClientSource } from '../prisma-support'
+import { sharedPrismaClient } from '../prisma-support'
+import { createPrismaWorkRepository, workWhere } from '../prisma-works'
 import type {
     Book,
     BookDraft,
@@ -24,125 +20,82 @@ import type {
 export const BOOK_MODEL = 'book'
 export const BOOK_AUTHOR_MODEL = 'bookAuthor'
 
-const MESSAGES = {
-    entity: 'Book',
-    conflict: 'ISBN already exists',
-    missingReference: 'Invalid authorIds: an author does not exist',
-}
-
-const AUTHORS = { authors: { include: { author: true } } } as const
-
-function toBook(row: any): Book {
-    return {
-        id: row.id,
-        title: row.title,
-        description: row.description ?? null,
-        isbn: row.isbn ?? null,
-        publishedAt: row.publishedAt ?? null,
-        status: row.status as ItemStatus,
-        rating: (row.rating ?? null) as Rating | null,
-        review: row.review ?? null,
-        ratedAt: row.ratedAt ?? null,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-        authors: (row.authors ?? []).map((link: any) => ({
-            id: link.author.id,
-            name: link.author.name,
-        })),
-    }
-}
-
-function where(filter: BookFilter) {
-    const clause: any = {}
-    if (filter.authorId !== undefined) {
-        clause.authors = { some: { authorId: filter.authorId } }
-    }
-    if (filter.status !== undefined) clause.status = filter.status
-    if (filter.minRating !== undefined) {
-        clause.rating = { gte: filter.minRating }
-    }
-    return { ...clause, ...searchClause(filter.search) }
-}
+const AUTHOR = 'AUTHOR'
 
 export function createPrismaBookRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): BookRepository {
-    // Registered on first use, not at import (the no-database registration).
-    const run = prismaRunner(async () => {
-        registerPrismaModel(BOOK_MODEL)
-        registerPrismaModel(BOOK_AUTHOR_MODEL)
-        return client()
-    }, MESSAGES)
-
-    return {
-        list: (filter: BookFilter, page: Page) =>
-            run(async (db) => {
-                const rows = await db.book.findMany({
-                    where: where(filter),
-                    take: page.limit,
-                    skip: page.offset,
-                    include: AUTHORS,
-                    // `id` breaks ties so paging is stable.
-                    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-                })
-                return rows.map(toBook)
+    return createPrismaWorkRepository<Book, BookDraft, BookPatch, BookFilter>(
+        {
+            model: BOOK_MODEL,
+            models: [BOOK_AUTHOR_MODEL],
+            kind: 'BOOK',
+            releasedField: 'publishedAt',
+            entity: 'Book',
+            conflict: 'ISBN already exists',
+            missingReference: 'Invalid authorIds: an author does not exist',
+            workInclude: {
+                contributions: {
+                    where: { role: AUTHOR },
+                    orderBy: { creatorId: 'asc' },
+                    include: { creator: { select: { id: true, name: true } } },
+                },
+            },
+            toView: (row, work): Book => ({
+                id: row.id,
+                title: work.title,
+                description: work.description,
+                isbn: row.isbn ?? null,
+                publishedAt: work.released,
+                status: work.status,
+                rating: work.rating,
+                review: work.review,
+                ratedAt: work.ratedAt,
+                createdAt: work.createdAt,
+                updatedAt: work.updatedAt,
+                authors: row.work.contributions.map((c: any) => ({
+                    id: c.creator.id,
+                    name: c.creator.name,
+                })),
             }),
-
-        get: (id: number) =>
-            run(async (db) => {
-                const row = await db.book.findUnique({
-                    where: { id },
-                    include: AUTHORS,
-                })
-                if (!row) throw new NotFoundError('Book', id)
-                return toBook(row)
-            }, id),
-
-        create: (draft: BookDraft) =>
-            run(async (db) => {
-                const { authorIds, ...fields } = draft
-                const row = await db.book.create({
-                    data: {
-                        ...fields,
-                        authors: {
-                            create: authorIds.map((authorId) => ({ authorId })),
+            where: (filter: BookFilter) => ({
+                work: {
+                    ...workWhere(filter),
+                    ...(filter.authorId !== undefined && {
+                        contributions: {
+                            some: { creatorId: filter.authorId, role: AUTHOR },
                         },
-                    },
-                    include: AUTHORS,
-                })
-                return toBook(row)
+                    }),
+                },
             }),
-
-        update: (id: number, patch: BookPatch) =>
-            run(async (db) => {
-                const { authorIds, ...fields } = patch
-                const row = await db.book.update({
-                    where: { id },
-                    data: {
-                        ...fields,
-                        // Replace the author set in the same statement, so a
-                        // failure can't leave the book with no authors.
-                        ...(authorIds !== undefined && {
-                            authors: {
-                                deleteMany: {},
-                                create: authorIds.map((authorId) => ({
-                                    authorId,
-                                })),
-                            },
-                        }),
+            detailData: ({ authorIds, ...fields }, creating) => ({
+                ...fields,
+                ...(authorIds !== undefined && {
+                    authors: {
+                        // Replace the set in the same statement.
+                        ...(!creating && { deleteMany: {} }),
+                        create: authorIds.map((authorId: number) => ({
+                            authorId,
+                        })),
                     },
-                    include: AUTHORS,
+                }),
+            }),
+            async writeRelations(tx, workId, { authorIds }, creating) {
+                if (authorIds === undefined) return
+                if (!creating) {
+                    await tx.contribution.deleteMany({
+                        where: { workId, role: AUTHOR },
+                    })
+                }
+                await tx.contribution.createMany({
+                    data: authorIds.map((creatorId: number) => ({
+                        workId,
+                        creatorId,
+                        role: AUTHOR,
+                    })),
                 })
-                return toBook(row)
-            }, id),
-
-        delete: (id: number) =>
-            run(async (db) => {
-                const row = await db.book.delete({
-                    where: { id },
-                    include: AUTHORS,
-                })
-                return toBook(row)
-            }, id),
-    }
+            },
+        },
+        client,
+    )
 }

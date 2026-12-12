@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, describe, it } from 'vitest'
-import { initPrisma, prisma, registerPrismaModel } from '../../src/db'
+import { initPrisma } from '../../src/db'
 import { createPrismaMovieRepository } from '../../src/kinds/movies/prisma-repository'
 import { movieRepositoryContract } from '../kinds/movies/repository-contract'
+import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
 
 // The MovieRepository contract (#229) against real Postgres, in the
 // db-integration job. The database is shared with the seed data, so every row
@@ -18,13 +19,7 @@ if (!RUN_DB_TESTS) {
     const runTag = `contract-${randomUUID().slice(0, 8)}`
     let testSeq = 0
 
-    afterAll(async () => {
-        await initPrisma()
-        registerPrismaModel('movie')
-        await prisma.movie.deleteMany({
-            where: { title: { contains: runTag } },
-        })
-    })
+    afterAll(() => removeTaggedCatalogRows(runTag))
 
     movieRepositoryContract('Prisma', async () => {
         await initPrisma()

@@ -1,0 +1,385 @@
+// What the work kinds' Prisma adapters share (ADR 0011, #232).
+//
+// A book, movie or game is stored twice while the expand/contract migration
+// is in flight:
+//
+//   - the old shape: one row in the kind's table, with every field on it;
+//   - the new shape: a `Work` (title, description, release date), the kind's
+//     detail row pointing at it, a `LibraryEntry` (status) and `Review`s
+//     (rating and text).
+//
+// Writes go to both, in one transaction. Reads come from the new shape only,
+// so anything the dual write gets wrong shows up in the API at once rather
+// than at the contract migration (#233), which drops the old columns.
+
+import { registerPrismaModel } from '../db/index'
+import type { Page } from '../domain/catalog-repository'
+import { NotFoundError } from '../domain/errors'
+import type { ItemStatus } from '../domain/item-status'
+import type { Rating } from '../domain/rating'
+import {
+    type PrismaClientSource,
+    type PrismaErrorMessages,
+    prismaRunner,
+    searchClause,
+    sharedPrismaClient,
+} from './prisma-support'
+
+/**
+ * The models every work and creator kind reads and writes, whichever kind
+ * owns the request. No single kind owns them, so they are registered here.
+ */
+export const CATALOG_MODELS = [
+    'work',
+    'libraryEntry',
+    'review',
+    'creator',
+    'creatorRole',
+    'contribution',
+] as const
+
+/** `client`, with the catalog's models and `models` registered on first use. */
+export function catalogClient(
+    client: PrismaClientSource,
+    models: readonly string[],
+): PrismaClientSource {
+    return async () => {
+        for (const model of [...CATALOG_MODELS, ...models]) {
+            registerPrismaModel(model)
+        }
+        return client()
+    }
+}
+
+/**
+ * Run `fn` as one transaction. The shared client's `$writeTransaction` also
+ * sets the request's claims for RLS; a plain client (the seed, a test) only
+ * has `$transaction`.
+ */
+export function inTransaction<T>(
+    db: any,
+    fn: (tx: any) => Promise<T>,
+): Promise<T> {
+    return typeof db.$writeTransaction === 'function'
+        ? db.$writeTransaction(fn)
+        : db.$transaction(fn)
+}
+
+/** The `WorkKind` database enum's values. */
+export type WorkKindValue = 'BOOK' | 'MOVIE' | 'VIDEO_GAME'
+
+/** Newest review first; `id` breaks ties between reviews dated alike. */
+const LATEST_FIRST = [{ reviewedAt: 'desc' }, { id: 'desc' }]
+
+/** What to read with a work, for `workFields`. */
+export const WORK_INCLUDE = {
+    libraryEntry: true,
+    reviews: { orderBy: LATEST_FIRST, take: 1 },
+} as const
+
+/** The fields every work kind shows, as read from the new shape. */
+export interface WorkFields {
+    title: string
+    description: string | null
+    released: Date | null
+    status: ItemStatus
+    rating: Rating | null
+    review: string | null
+    ratedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+}
+
+/**
+ * A `Work` row, read with `WORK_INCLUDE`, as the fields the API shows.
+ *
+ * The rating, review and `ratedAt` are the latest review's (ADR 0011).
+ * `ratedAt` is when it was rated, so a review with text but no rating has
+ * none, as an unrated row had none before.
+ */
+export function workFields(work: any): WorkFields {
+    const latest = work.reviews?.[0] ?? null
+    const rating = latest?.rating ?? null
+    return {
+        title: work.title,
+        description: work.description ?? null,
+        released: work.releasedOn ?? null,
+        status: (work.libraryEntry?.status ?? 'NOT_STARTED') as ItemStatus,
+        rating: rating as Rating | null,
+        review: latest?.body ?? null,
+        ratedAt: rating === null ? null : latest.reviewedAt,
+        createdAt: work.createdAt,
+        updatedAt: work.updatedAt,
+    }
+}
+
+/** The filters every work kind may offer. */
+export interface WorkFilter {
+    status?: ItemStatus
+    minRating?: number
+    search?: string
+}
+
+/** A `where` on `Work` for the shared filters. */
+export function workWhere(filter: WorkFilter): Record<string, unknown> {
+    return {
+        ...(filter.status !== undefined && {
+            libraryEntry: { status: filter.status },
+        }),
+        // "Some review" is "the latest review" while a work has at most one,
+        // which holds until adding reviews (#238) arrives. #238 must make
+        // this compare the latest review only.
+        ...(filter.minRating !== undefined && {
+            reviews: { some: { rating: { gte: filter.minRating } } },
+        }),
+        ...searchClause(filter.search),
+    }
+}
+
+/** A change to the fields a work shares. Undefined means "leave it". */
+export interface WorkChange {
+    title?: string
+    description?: string | null
+    released?: Date | null
+    status?: ItemStatus
+    rating?: Rating | null
+    ratedAt?: Date | null
+    review?: string | null
+}
+
+const SHARED_KEYS = [
+    'title',
+    'description',
+    'status',
+    'rating',
+    'ratedAt',
+    'review',
+] as const
+
+/** The shared fields of a kind's draft or patch, its release date included. */
+export function workChange(change: any, releasedField: string): WorkChange {
+    const picked: WorkChange = {}
+    for (const key of SHARED_KEYS) {
+        if (change[key] !== undefined) (picked as any)[key] = change[key]
+    }
+    if (change[releasedField] !== undefined) {
+        picked.released = change[releasedField]
+    }
+    return picked
+}
+
+/** Create the work, its library entry and, if there is one, its review. */
+export async function createWork(
+    tx: any,
+    kind: WorkKindValue,
+    change: WorkChange,
+): Promise<number> {
+    const rating = change.rating ?? null
+    const body = change.review ?? null
+    const work = await tx.work.create({
+        data: {
+            kind,
+            title: change.title,
+            description: change.description ?? null,
+            releasedOn: change.released ?? null,
+            libraryEntry: {
+                create: { status: change.status ?? 'NOT_STARTED' },
+            },
+            ...((rating !== null || body !== null) && {
+                reviews: {
+                    create: {
+                        rating,
+                        body,
+                        ...(change.ratedAt && { reviewedAt: change.ratedAt }),
+                    },
+                },
+            }),
+        },
+        select: { id: true },
+    })
+    return work.id
+}
+
+/**
+ * Apply a change to a work. A rating or review change edits the latest
+ * review, creating one if there is none and deleting it if it would be left
+ * with neither (ADR 0011: the existing fields edit the latest review).
+ */
+export async function updateWork(
+    tx: any,
+    workId: number,
+    change: WorkChange,
+): Promise<void> {
+    await tx.work.update({
+        where: { id: workId },
+        data: {
+            ...(change.title !== undefined && { title: change.title }),
+            ...(change.description !== undefined && {
+                description: change.description,
+            }),
+            ...(change.released !== undefined && {
+                releasedOn: change.released,
+            }),
+            // Any change to the work's resource is a change to the work.
+            updatedAt: new Date(),
+        },
+    })
+
+    if (change.status !== undefined) {
+        await tx.libraryEntry.upsert({
+            where: { workId },
+            create: { workId, status: change.status },
+            update: { status: change.status },
+        })
+    }
+
+    if (change.rating === undefined && change.review === undefined) return
+
+    const latest = await tx.review.findFirst({
+        where: { workId },
+        orderBy: LATEST_FIRST,
+    })
+    const rating =
+        change.rating !== undefined ? change.rating : (latest?.rating ?? null)
+    const body =
+        change.review !== undefined ? change.review : (latest?.body ?? null)
+    const reviewedAt = change.ratedAt ? { reviewedAt: change.ratedAt } : {}
+
+    if (rating === null && body === null) {
+        if (latest) await tx.review.delete({ where: { id: latest.id } })
+    } else if (latest) {
+        await tx.review.update({
+            where: { id: latest.id },
+            data: { rating, body, ...reviewedAt },
+        })
+    } else {
+        await tx.review.create({
+            data: { workId, rating, body, ...reviewedAt },
+        })
+    }
+}
+
+/** How a work kind maps onto its detail table. */
+export interface PrismaWorkMapping<View, Filter> extends PrismaErrorMessages {
+    /** The detail model's accessor: "book". */
+    model: string
+    /** Other models the kind owns, registered with it: "bookAuthor". */
+    models?: readonly string[]
+    kind: WorkKindValue
+    /** The kind's name for the release date: "publishedAt". */
+    releasedField: string
+    /** Relations of the `Work` to read besides `WORK_INCLUDE`. */
+    workInclude?: Record<string, unknown>
+    /** Relations of the detail row to read. */
+    include?: Record<string, unknown>
+    /** A detail row, read with its `work`, → the view. */
+    toView(row: any, work: WorkFields): View
+    /** The filter → a `where` on the detail model. */
+    where(filter: Filter): object
+    /**
+     * The old-shape write: the draft or patch → the detail row's `data`,
+     * relations included. `creating` tells a create from an update.
+     */
+    detailData(change: any, creating: boolean): object
+    /** New-shape writes beyond the work's own, e.g. contributions. */
+    writeRelations?(
+        tx: any,
+        workId: number,
+        change: any,
+        creating: boolean,
+    ): Promise<void>
+}
+
+/**
+ * A `CatalogRepository` for a work kind, over the old and new shapes (see the
+ * top of this file). Lists are newest first, `id` breaking ties.
+ */
+export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
+    mapping: PrismaWorkMapping<View, Filter>,
+    client: PrismaClientSource = sharedPrismaClient,
+) {
+    const { model } = mapping
+    const run = prismaRunner(
+        catalogClient(client, [model, ...(mapping.models ?? [])]),
+        mapping,
+    )
+    const include = {
+        ...mapping.include,
+        work: { include: { ...WORK_INCLUDE, ...mapping.workInclude } },
+    }
+    const toView = (row: any) => mapping.toView(row, workFields(row.work))
+
+    async function read(db: any, id: number): Promise<any> {
+        const row = await db[model].findUnique({ where: { id }, include })
+        if (!row) throw new NotFoundError(mapping.entity, id)
+        return row
+    }
+
+    return {
+        list: (filter: Filter, page: Page): Promise<View[]> =>
+            run(async (db) => {
+                const rows = await db[model].findMany({
+                    where: mapping.where(filter),
+                    take: page.limit,
+                    skip: page.offset,
+                    include,
+                    orderBy: [{ work: { createdAt: 'desc' } }, { id: 'desc' }],
+                })
+                return rows.map(toView)
+            }),
+
+        get: (id: number): Promise<View> =>
+            run(async (db) => toView(await read(db, id)), id),
+
+        create: (draft: Draft): Promise<View> =>
+            run((db) =>
+                inTransaction(db, async (tx) => {
+                    const workId = await createWork(
+                        tx,
+                        mapping.kind,
+                        workChange(draft, mapping.releasedField),
+                    )
+                    const row = await tx[model].create({
+                        data: { ...mapping.detailData(draft, true), workId },
+                        select: { id: true },
+                    })
+                    await mapping.writeRelations?.(tx, workId, draft, true)
+                    return toView(await read(tx, row.id))
+                }),
+            ),
+
+        update: (id: number, patch: Patch): Promise<View> =>
+            run(
+                (db) =>
+                    inTransaction(db, async (tx) => {
+                        // The old shape first: a missing id fails here (P2025).
+                        const { workId } = await tx[model].update({
+                            where: { id },
+                            data: mapping.detailData(patch, false),
+                            select: { workId: true },
+                        })
+                        await updateWork(
+                            tx,
+                            workId,
+                            workChange(patch, mapping.releasedField),
+                        )
+                        await mapping.writeRelations?.(tx, workId, patch, false)
+                        return toView(await read(tx, id))
+                    }),
+                id,
+            ),
+
+        delete: (id: number): Promise<View> =>
+            run(
+                (db) =>
+                    inTransaction(db, async (tx) => {
+                        const row = await read(tx, id)
+                        // Deleting the work deletes the detail row, its
+                        // entry, reviews and contributions (all cascade).
+                        await tx.work.delete({ where: { id: row.workId } })
+                        return toView(row)
+                    }),
+                id,
+            ),
+    }
+}

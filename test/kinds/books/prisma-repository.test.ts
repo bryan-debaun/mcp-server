@@ -26,14 +26,21 @@ function failingWith(error: unknown) {
     const fail = vi.fn(async () => {
         throw error
     })
-    const book = {
+    const model = {
         findMany: fail,
         findUnique: fail,
+        findFirst: fail,
         create: fail,
+        createMany: fail,
         update: fail,
+        upsert: fail,
         delete: fail,
+        deleteMany: fail,
     }
-    return createPrismaBookRepository(async () => ({ book }))
+    const db: any = { book: model, work: model, contribution: model }
+    // Writes run in a transaction (#232); this one hands back the same fake.
+    db.$transaction = (fn: (tx: any) => Promise<unknown>) => fn(db)
+    return createPrismaBookRepository(async () => db)
 }
 
 describe('Prisma BookRepository', () => {

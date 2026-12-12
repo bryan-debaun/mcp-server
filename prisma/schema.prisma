@@ -106,6 +106,14 @@ model Book {
   updatedAt   DateTime     @updatedAt
   authors     BookAuthor[]
 
+  // The detail row of a Work (ADR 0011, #232). `kind` is always BOOK: a
+  // CHECK in the migration says so, and the composite key means the Work
+  // it points at is a BOOK too.
+  workId Int
+  kind   WorkKind @default(BOOK)
+  work   Work     @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
+
+  @@unique([workId, kind])
   @@index([title])
   @@index([isbn])
   @@index([status])
@@ -142,6 +150,12 @@ model Movie {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+  // The detail row of a Work (ADR 0011, #232); see Book.
+  workId Int
+  kind   WorkKind @default(MOVIE)
+  work   Work     @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
+
+  @@unique([workId, kind])
   @@index([title])
   @@index([iasn])
   @@index([rating])
@@ -161,6 +175,13 @@ model VideoGame {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+  // The detail row of a Work (ADR 0011, #232); see Book.
+  workId    Int
+  kind      WorkKind            @default(VIDEO_GAME)
+  work      Work                @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
+  platforms VideoGamePlatform[]
+
+  @@unique([workId, kind])
   @@index([title])
   @@index([platform])
   @@index([rating])
@@ -175,6 +196,129 @@ model ContentCreator {
   updatedAt   DateTime @updatedAt
 
   @@index([name])
+}
+
+// ---------------------------------------------------------------------------
+// The normalised catalog and library (ADR 0011). Added by the expand migration
+// (#232): the per-kind tables above are still written as well, and the
+// contract migration (#233) drops what moved here.
+// ---------------------------------------------------------------------------
+
+enum WorkKind {
+  BOOK
+  MOVIE
+  VIDEO_GAME
+}
+
+// What a creator is (CreatorRole) or did on a work (Contribution).
+enum CreatorRoleType {
+  AUTHOR
+  CONTENT_CREATOR
+}
+
+// What every kind of work shares. Internal: the API addresses a work by its
+// detail row's id (Book.id and so on), so published URLs keep working.
+model Work {
+  id          Int       @id @default(autoincrement())
+  kind        WorkKind
+  title       String
+  description String?
+  // A calendar date: no time of day, no zone.
+  releasedOn  DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  book          Book?
+  movie         Movie?
+  videoGame     VideoGame?
+  libraryEntry  LibraryEntry?
+  reviews       Review[]
+  contributions Contribution[]
+
+  // The target of each detail table's (workId, kind) key.
+  @@unique([id, kind])
+  @@index([title])
+}
+
+// A game can be on several platforms. Replaces VideoGame.platform, which the
+// API keeps returning (the first platform) until #233.
+model VideoGamePlatform {
+  videoGameId Int
+  platform    Platform
+  videoGame   VideoGame @relation(fields: [videoGameId], references: [id], onDelete: Cascade)
+
+  @@id([videoGameId, platform])
+  @@index([platform])
+}
+
+// Where I am with a work. One per work: the system is single-user.
+model LibraryEntry {
+  workId    Int        @id
+  status    ItemStatus @default(NOT_STARTED)
+  updatedAt DateTime   @updatedAt
+  work      Work       @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+// A dated opinion of a work or a creator: a rating, some words, or both. The
+// API's rating/review/ratedAt show the latest. CHECKs in the migration: one
+// subject exactly, rating from 1 to 10, and a rating or a body.
+model Review {
+  id         Int      @id @default(autoincrement())
+  workId     Int?
+  creatorId  Int?
+  rating     Int?
+  body       String?
+  reviewedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  work       Work?    @relation(fields: [workId], references: [id], onDelete: Cascade)
+  creator    Creator? @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([workId, reviewedAt(sort: Desc)])
+  @@index([creatorId, reviewedAt(sort: Desc)])
+}
+
+// Someone who makes works: an author, a content creator. Each Author is the
+// Creator with the same id. A content creator's old id is
+// `legacyContentCreatorId`, which the API keeps using until #233.
+model Creator {
+  id                     Int      @id @default(autoincrement())
+  name                   String
+  bio                    String?
+  website                String?
+  legacyContentCreatorId Int?     @unique
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  roles         CreatorRole[]
+  contributions Contribution[]
+  reviews       Review[]
+
+  @@index([name])
+}
+
+// What a creator is, so an author with no books still lists as an author.
+model CreatorRole {
+  creatorId Int
+  role      CreatorRoleType
+  creator   Creator         @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@id([creatorId, role])
+  @@index([role])
+}
+
+// What a creator did on a work. Replaces BookAuthor.
+model Contribution {
+  workId    Int
+  creatorId Int
+  role      CreatorRoleType
+  work      Work            @relation(fields: [workId], references: [id], onDelete: Cascade)
+  creator   Creator         @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@id([workId, creatorId, role])
+  @@index([creatorId])
 }
 
 // DB-backed site articles (philosophy content). Drafts stay out of public

@@ -3,7 +3,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 describe('RLS migration lint', () => {
-    it('all CREATE TABLEs have a matching ENABLE ROW LEVEL SECURITY statement somewhere in migrations', () => {
+    it('all CREATE TABLEs have a matching ENABLE ROW LEVEL SECURITY statement, or apply_standard_rls call, somewhere in migrations', () => {
         const migrationsDir = path.resolve(__dirname, '../../prisma/migrations')
         const dirs = readdirSync(migrationsDir).filter(
             (d) => d !== 'migration_lock.toml',
@@ -34,6 +34,11 @@ describe('RLS migration lint', () => {
         const enableRegex =
             /ALTER TABLE\s+(?:IF EXISTS\s+)?"([^"]+)"\s+ENABLE ROW LEVEL SECURITY/gi
         while ((m = enableRegex.exec(allSql))) {
+            enabledTables.add(m[1])
+        }
+        // Or the helper that does it (#231): `SELECT apply_standard_rls('"T"')`.
+        const helperRegex = /apply_standard_rls\(\s*'"([^"]+)"'\s*\)/gi
+        while ((m = helperRegex.exec(allSql))) {
             enabledTables.add(m[1])
         }
 

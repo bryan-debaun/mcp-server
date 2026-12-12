@@ -1,14 +1,13 @@
 // VideoGameRepository backed by Prisma. Prisma's types and error codes stay
 // in the adapter: callers see domain types and domain errors only (ADR 0011).
+//
+// Writes go to both shapes and reads come from the new one (#232): see
+// `../prisma-works`. A game's platform is `VideoGame.platform` in the old
+// shape and a `VideoGamePlatform` row in the new, which allows several; the
+// API shows the first until it offers the set.
 
-import type { ItemStatus } from '../../domain/item-status'
-import type { Rating } from '../../domain/rating'
-import {
-    createPrismaCatalogRepository,
-    type PrismaClientSource,
-    searchClause,
-    sharedPrismaClient,
-} from '../prisma-support'
+import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
+import { createPrismaWorkRepository, workWhere } from '../prisma-works'
 import {
     type Platform,
     VIDEO_GAME_CONFLICT_MESSAGE,
@@ -19,40 +18,14 @@ import {
     type VideoGameRepository,
 } from './domain'
 
-/** The Prisma model this kind owns. */
+/** The Prisma models this kind owns: the game, and its platforms. */
 export const VIDEO_GAME_MODEL = 'videoGame'
-
-function toVideoGame(row: any): VideoGame {
-    return {
-        id: row.id,
-        title: row.title,
-        description: row.description ?? null,
-        platform: row.platform as Platform,
-        igdbId: row.igdbId ?? null,
-        releasedAt: row.releasedAt ?? null,
-        status: row.status as ItemStatus,
-        rating: (row.rating ?? null) as Rating | null,
-        review: row.review ?? null,
-        ratedAt: row.ratedAt ?? null,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-    }
-}
-
-function where(filter: VideoGameFilter) {
-    return {
-        ...(filter.platform !== undefined && { platform: filter.platform }),
-        ...(filter.minRating !== undefined && {
-            rating: { gte: filter.minRating },
-        }),
-        ...searchClause(filter.search),
-    }
-}
+export const VIDEO_GAME_PLATFORM_MODEL = 'videoGamePlatform'
 
 export function createPrismaVideoGameRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): VideoGameRepository {
-    return createPrismaCatalogRepository<
+    return createPrismaWorkRepository<
         VideoGame,
         VideoGameDraft,
         VideoGamePatch,
@@ -60,10 +33,43 @@ export function createPrismaVideoGameRepository(
     >(
         {
             model: VIDEO_GAME_MODEL,
+            models: [VIDEO_GAME_PLATFORM_MODEL],
+            kind: 'VIDEO_GAME',
+            releasedField: 'releasedAt',
             entity: 'Video game',
             conflict: VIDEO_GAME_CONFLICT_MESSAGE,
-            toView: toVideoGame,
-            where,
+            // In the enum's order, so "the first" is the same every read.
+            include: { platforms: { orderBy: { platform: 'asc' } } },
+            toView: (row, work): VideoGame => ({
+                id: row.id,
+                title: work.title,
+                description: work.description,
+                platform: row.platforms[0]?.platform as Platform,
+                igdbId: row.igdbId ?? null,
+                releasedAt: work.released,
+                status: work.status,
+                rating: work.rating,
+                review: work.review,
+                ratedAt: work.ratedAt,
+                createdAt: work.createdAt,
+                updatedAt: work.updatedAt,
+            }),
+            where: (filter: VideoGameFilter) => ({
+                ...(filter.platform !== undefined && {
+                    platforms: { some: { platform: filter.platform } },
+                }),
+                work: workWhere(filter),
+            }),
+            // The column and the set, in the same statement.
+            detailData: (change, creating) => ({
+                ...change,
+                ...(change.platform !== undefined && {
+                    platforms: {
+                        ...(!creating && { deleteMany: {} }),
+                        create: [{ platform: change.platform }],
+                    },
+                }),
+            }),
         },
         client,
     )

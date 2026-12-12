@@ -8,18 +8,28 @@ function makeDb() {
             findUnique: vi.fn().mockResolvedValue(null),
             upsert: vi.fn().mockResolvedValue({ id: 'uuid' }),
         },
-        author: { upsert: vi.fn().mockResolvedValue({ id: 1 }) },
-        book: { upsert: vi.fn().mockResolvedValue({ id: 1 }) },
-        bookAuthor: { upsert: vi.fn().mockResolvedValue({}) },
-        movie: {
-            upsert: vi.fn().mockResolvedValue({ id: 1, iasn: 'IASN-001' }),
-        },
-        videoGame: { upsert: vi.fn().mockResolvedValue({ id: 1 }) },
-        contentCreator: { upsert: vi.fn().mockResolvedValue({ id: 1 }) },
         article: {
             upsert: vi.fn().mockResolvedValue({ id: 1, slug: 'cptsd' }),
         },
         $executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
+    }
+}
+
+/** The catalog repositories the sample data goes through (#232). */
+function makeCatalog() {
+    const repo = () => ({
+        list: vi.fn(),
+        get: vi.fn(),
+        create: vi.fn(async (draft: object) => ({ id: 1, ...draft })),
+        update: vi.fn(),
+        delete: vi.fn(),
+    })
+    return {
+        authors: repo(),
+        books: repo(),
+        movies: repo(),
+        videoGames: repo(),
+        contentCreators: repo(),
     }
 }
 
@@ -39,23 +49,35 @@ describe('seed: canonical content always ensured (#120 / migrate-on-deploy)', ()
             email: 'brn.dbn@gmail.com',
         })
 
-        await runSeed(db)
+        const catalog = makeCatalog()
+        await runSeed(db, catalog as any)
 
         expect(db.article.upsert).toHaveBeenCalledWith(
             expect.objectContaining({ where: { slug: 'cptsd' } }),
         )
         // Bulk sample data must be short-circuited (ADR-0008).
-        expect(db.book.upsert).not.toHaveBeenCalled()
+        expect(catalog.books.create).not.toHaveBeenCalled()
         expect(db.profile.upsert).not.toHaveBeenCalled()
     })
 
     it('seeds the article AND sample data on a fresh DB', async () => {
         const db = makeDb() // profile.findUnique → null (not seeded)
 
-        await runSeed(db)
+        const catalog = makeCatalog()
+        await runSeed(db, catalog as any)
 
         expect(db.article.upsert).toHaveBeenCalled()
-        expect(db.book.upsert).toHaveBeenCalled()
+        // Through the repositories, so the sample data is written as the API
+        // writes it (both shapes while #232's expand is live).
+        expect(catalog.books.create).toHaveBeenCalledTimes(3)
+        expect(catalog.books.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                title: 'The Way of Kings',
+                rating: 10,
+                authorIds: [1],
+            }),
+        )
+        expect(catalog.videoGames.create).toHaveBeenCalledTimes(3)
         expect(db.profile.upsert).toHaveBeenCalled()
     })
 
@@ -66,6 +88,6 @@ describe('seed: canonical content always ensured (#120 / migrate-on-deploy)', ()
             new Error('relation "Article" does not exist'),
         )
 
-        await expect(runSeed(db)).resolves.not.toThrow()
+        await expect(runSeed(db, makeCatalog() as any)).resolves.not.toThrow()
     })
 })

@@ -1,12 +1,19 @@
 // AuthorRepository backed by Prisma. Prisma's types and error codes stay in
 // the adapter: callers see domain types and domain errors only.
+//
+// Writes go to both shapes and reads come from the new one (#232). An author
+// is an `Author` row in the old shape and, in the new, the `Creator` with the
+// same id and the AUTHOR role. Its books are its AUTHOR contributions.
 
+import type { Page } from '../../domain/catalog-repository'
+import { NotFoundError } from '../../domain/errors'
 import {
-    createPrismaCatalogRepository,
     type PrismaClientSource,
+    prismaRunner,
     searchClause,
     sharedPrismaClient,
 } from '../prisma-support'
+import { catalogClient, inTransaction } from '../prisma-works'
 import {
     type Author,
     type AuthorDraft,
@@ -19,46 +26,117 @@ import {
 /** The Prisma model this kind owns. */
 export const AUTHOR_MODEL = 'author'
 
-function toAuthor(row: any): Author {
+const AUTHOR = 'AUTHOR'
+const IS_AUTHOR = { roles: { some: { role: AUTHOR } } }
+
+const INCLUDE = {
+    contributions: {
+        where: { role: AUTHOR },
+        include: {
+            work: { select: { title: true, book: { select: { id: true } } } },
+        },
+    },
+}
+
+function toAuthor(creator: any): Author {
     return {
-        id: row.id,
-        name: row.name,
-        bio: row.bio ?? null,
-        website: row.website ?? null,
-        books: (row.books ?? [])
-            .map((link: any) => ({ id: link.book.id, title: link.book.title }))
+        id: creator.id,
+        name: creator.name,
+        bio: creator.bio ?? null,
+        website: creator.website ?? null,
+        books: creator.contributions
+            .filter((c: any) => c.work.book)
+            .map((c: any) => ({ id: c.work.book.id, title: c.work.title }))
             .sort(byTitle),
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
+        createdAt: creator.createdAt,
+        updatedAt: creator.updatedAt,
     }
 }
 
 export function createPrismaAuthorRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): AuthorRepository {
-    return createPrismaCatalogRepository<
-        Author,
-        AuthorDraft,
-        AuthorPatch,
-        AuthorFilter
-    >(
-        {
-            model: AUTHOR_MODEL,
-            entity: 'Author',
-            // The table has no unique columns besides the id.
-            conflict: 'Author already exists',
-            toView: toAuthor,
-            where: (filter) => searchClause(filter.search, ['name', 'bio']),
-            include: {
-                books: {
-                    include: { book: { select: { id: true, title: true } } },
-                },
-            },
-            // By name, as authors have always been listed. Postgres compares
-            // names by its collation, so the order of names differing only in
-            // case or accents may differ from the in-memory adapter's.
-            orderBy: [{ name: 'asc' }, { id: 'asc' }],
-        },
-        client,
-    )
+    const run = prismaRunner(catalogClient(client, [AUTHOR_MODEL]), {
+        entity: 'Author',
+        // The table has no unique columns besides the id.
+        conflict: 'Author already exists',
+    })
+
+    async function read(db: any, id: number): Promise<Author> {
+        const creator = await db.creator.findFirst({
+            where: { id, ...IS_AUTHOR },
+            include: INCLUDE,
+        })
+        if (!creator) throw new NotFoundError('Author', id)
+        return toAuthor(creator)
+    }
+
+    return {
+        list: (filter: AuthorFilter, page: Page) =>
+            run(async (db) => {
+                const rows = await db.creator.findMany({
+                    where: {
+                        ...IS_AUTHOR,
+                        ...searchClause(filter.search, ['name', 'bio']),
+                    },
+                    take: page.limit,
+                    skip: page.offset,
+                    include: INCLUDE,
+                    // By name, as authors have always been listed. Postgres
+                    // compares names by its collation, so the order of names
+                    // differing only in case or accents may differ from the
+                    // in-memory adapter's.
+                    orderBy: [{ name: 'asc' }, { id: 'asc' }],
+                })
+                return rows.map(toAuthor)
+            }),
+
+        get: (id: number) => run((db) => read(db, id), id),
+
+        create: (draft: AuthorDraft) =>
+            run((db) =>
+                inTransaction(db, async (tx) => {
+                    // The creator's sequence hands out the id; the Author row
+                    // takes the same one (it was moved past every author's).
+                    const creator = await tx.creator.create({
+                        data: { ...draft, roles: { create: { role: AUTHOR } } },
+                        select: { id: true, createdAt: true },
+                    })
+                    await tx.author.create({
+                        data: {
+                            ...draft,
+                            id: creator.id,
+                            createdAt: creator.createdAt,
+                        },
+                    })
+                    return read(tx, creator.id)
+                }),
+            ),
+
+        update: (id: number, patch: AuthorPatch) =>
+            run(
+                (db) =>
+                    inTransaction(db, async (tx) => {
+                        await read(tx, id)
+                        await tx.author.update({ where: { id }, data: patch })
+                        await tx.creator.update({ where: { id }, data: patch })
+                        return read(tx, id)
+                    }),
+                id,
+            ),
+
+        delete: (id: number) =>
+            run(
+                (db) =>
+                    inTransaction(db, async (tx) => {
+                        const author = await read(tx, id)
+                        // Cascades: BookAuthor from Author; contributions,
+                        // roles and reviews from Creator.
+                        await tx.author.delete({ where: { id } })
+                        await tx.creator.delete({ where: { id } })
+                        return author
+                    }),
+                id,
+            ),
+    }
 }

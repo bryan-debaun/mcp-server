@@ -1,6 +1,6 @@
 import { config } from '../config'
 import { logger } from '../logger'
-import { withRequestClaims } from './with-request-claims'
+import { withRequestClaims, writeTransaction } from './with-request-claims'
 
 // `prisma` is captured by reference by importers. `initPrisma()` populates it
 // with either a real PrismaClient (model accessors + raw helpers forwarded) or,
@@ -94,6 +94,7 @@ function applyStubs(reason: string) {
     prisma.$queryRaw = async () => fail()
     prisma.$executeRaw = async () => fail()
     prisma.$transaction = async () => fail()
+    prisma.$writeTransaction = async () => fail()
     prisma.$disconnect = async () => {
         /* noop */
     }
@@ -142,6 +143,9 @@ export async function initPrisma() {
             prisma.$queryRaw = (...args: any[]) => real.$queryRaw(...args)
             prisma.$executeRaw = (...args: any[]) => real.$executeRaw(...args)
             prisma.$transaction = (...args: any[]) => real.$transaction(...args)
+            // Several writes as one transaction, claims included. See
+            // `writeTransaction`.
+            prisma.$writeTransaction = writeTransaction(real)
             prisma.$disconnect = () =>
                 real.$disconnect ? real.$disconnect() : Promise.resolve()
 
