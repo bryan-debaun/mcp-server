@@ -1,5 +1,5 @@
 import { graphql } from '@octokit/graphql'
-import { config } from '../../config.js'
+import { config } from '../../config'
 import type {
     AddProjectItemResponse,
     IssueNodeIdResponse,
@@ -7,7 +7,7 @@ import type {
     ProjectMetadata,
     ProjectQueryResponse,
     UpdateFieldValueResponse,
-} from './types.js'
+} from './types'
 
 /**
  * In-memory cache for project metadata

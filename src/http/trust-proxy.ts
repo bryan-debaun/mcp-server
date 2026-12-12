@@ -1,5 +1,5 @@
 import type express from 'express'
-import { config } from '../config.js'
+import { config } from '../config'
 
 /**
  * Tell Express how many proxies to trust, so `req.ip` is the address the

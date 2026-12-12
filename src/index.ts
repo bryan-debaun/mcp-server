@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { logCapabilityWarnings } from './capabilities.js'
+import { logCapabilityWarnings } from './capabilities'
 // config.ts loads dotenv at module init — import it before anything else.
-import { config } from './config.js'
-import { logger } from './logger.js'
-import { flushSentry, initSentry } from './sentry.js'
-import { createServer } from './server.js'
-import { registerTools } from './tools/index.js'
+import { config } from './config'
+import { logger } from './logger'
+import { flushSentry, initSentry } from './sentry'
+import { createServer } from './server'
+import { registerTools } from './tools/index'
 
 // Initialize error reporting first so startup failures are captured. No-op
 // unless SENTRY_DSN is set. Bridges logger.error and installs Sentry's
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
         const env = config.nodeEnv
 
         // Determine transport via a testable helper
-        const { decideTransport } = await import('./transport-selection.js')
+        const { decideTransport } = await import('./transport-selection')
         const decision = decideTransport({
             mcpTransport: explicitEnv,
             port,
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
 
         if (!useStdio) {
             // Hosted mode: start HTTP server and do not use stdio transport.
-            const { startHttpServer } = await import('./http/server.js')
+            const { startHttpServer } = await import('./http/server')
             await startHttpServer(port as number)
             logger.info(`MCP server started in HTTP mode on port ${port}`)
         } else {

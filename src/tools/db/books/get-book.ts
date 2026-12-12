@@ -1,13 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { prisma } from '../../../db/index.js'
+import { prisma } from '../../../db/index'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../../github-issues/results.js'
-import { registerTool } from '../../registration.js'
-import { GetBookInputSchema } from './schemas.js'
-import { statusLabel } from './status.js'
+} from '../../github-issues/results'
+import { registerTool } from '../../registration'
+import { GetBookInputSchema } from './schemas'
+import { statusLabel } from './status'
 
 const name = 'get-book'
 const config = {

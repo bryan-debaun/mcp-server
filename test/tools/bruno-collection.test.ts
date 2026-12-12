@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import type { OpenAPIObject } from 'openapi3-ts/oas30'
 import { describe, expect, it } from 'vitest'
-import { operations } from '../../src/openapi/operations.js'
+import { operations } from '../../src/openapi/operations'
 
 const ROOT = path.resolve(__dirname, '../..')
 const BRUNO = path.join(ROOT, 'tools', 'bruno')

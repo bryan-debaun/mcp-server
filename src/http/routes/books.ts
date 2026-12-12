@@ -7,14 +7,14 @@ import {
     ListBooksQuerySchema,
     ListBooksResponseSchema,
     UpdateBookRequestSchema,
-} from '../../tools/db/books/schemas.js'
-import { callTool } from '../../tools/local.js'
+} from '../../tools/db/books/schemas'
+import { callTool } from '../../tools/local'
 import {
     httpError,
     isNotFound,
     isUniqueViolation,
-} from '../controllers/_http-errors.js'
-import { defineRoute } from '../zod-route.js'
+} from '../controllers/_http-errors'
+import { defineRoute } from '../zod-route'
 
 const TAGS = ['Books']
 

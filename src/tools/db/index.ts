@@ -6,7 +6,7 @@ import {
     registerGetArticleTool,
     registerListArticlesTool,
     registerUpdateArticleTool,
-} from './articles/index.js'
+} from './articles/index'
 // Author tools
 import {
     registerCreateAuthorTool,
@@ -14,7 +14,7 @@ import {
     registerGetAuthorTool,
     registerListAuthorsTool,
     registerUpdateAuthorTool,
-} from './authors/index.js'
+} from './authors/index'
 // Bet tools (sports-betting tracker)
 import {
     registerBetAnalyticsTool,
@@ -25,7 +25,7 @@ import {
     registerPrepareBetSlipTool,
     registerSettleBetTool,
     registerUpdateBetTool,
-} from './bets/index.js'
+} from './bets/index'
 // Book tools
 import {
     registerCreateBookTool,
@@ -33,7 +33,7 @@ import {
     registerGetBookTool,
     registerListBooksTool,
     registerUpdateBookTool,
-} from './books/index.js'
+} from './books/index'
 // ContentCreator tools
 import {
     registerCreateContentCreatorTool,
@@ -41,9 +41,9 @@ import {
     registerGetContentCreatorTool,
     registerListContentCreatorsTool,
     registerUpdateContentCreatorTool,
-} from './content-creators/index.js'
-import { registerGetUserTool } from './get-user.js'
-import { registerListUsersTool } from './list-users.js'
+} from './content-creators/index'
+import { registerGetUserTool } from './get-user'
+import { registerListUsersTool } from './list-users'
 // Movie tools
 import {
     registerCreateMovieTool,
@@ -51,12 +51,9 @@ import {
     registerGetMovieTool,
     registerListMoviesTool,
     registerUpdateMovieTool,
-} from './movies/index.js'
+} from './movies/index'
 // Résumé content (singleton) tools (#147)
-import {
-    registerGetResumeTool,
-    registerUpdateResumeTool,
-} from './resume/index.js'
+import { registerGetResumeTool, registerUpdateResumeTool } from './resume/index'
 // Résumé-download-request tools (#139)
 import {
     registerApproveResumeDownloadRequestTool,
@@ -65,7 +62,7 @@ import {
     registerGetResumeDownloadRequestTool,
     registerListResumeDownloadRequestsTool,
     registerRecordResumeDownloadTool,
-} from './resume-download-requests/index.js'
+} from './resume-download-requests/index'
 // VideoGame tools
 import {
     registerCreateVideoGameTool,
@@ -73,7 +70,7 @@ import {
     registerGetVideoGameTool,
     registerListVideoGamesTool,
     registerUpdateVideoGameTool,
-} from './videogames/index.js'
+} from './videogames/index'
 
 export function registerDbTools(server: McpServer): void {
     // User tools

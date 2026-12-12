@@ -1,17 +1,17 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../src/tools/github-projects/graphql.js')
-vi.mock('../../../src/tools/github-issues/octokit.js', () => ({
+vi.mock('../../../src/tools/github-projects/graphql')
+vi.mock('../../../src/tools/github-issues/octokit', () => ({
     createOctokitClient: vi.fn(),
 }))
-vi.mock('../../../src/tools/github-issues/label-helper.js', () => ({
+vi.mock('../../../src/tools/github-issues/label-helper', () => ({
     ensureLabelsExist: vi.fn().mockResolvedValue(undefined),
 }))
 
-import * as octokitModule from '../../../src/tools/github-issues/octokit.js'
-import { registerCreateIssueInProjectTool } from '../../../src/tools/github-projects/create-issue-in-project.js'
-import * as graphql from '../../../src/tools/github-projects/graphql.js'
+import * as octokitModule from '../../../src/tools/github-issues/octokit'
+import { registerCreateIssueInProjectTool } from '../../../src/tools/github-projects/create-issue-in-project'
+import * as graphql from '../../../src/tools/github-projects/graphql'
 
 const PROJECT_FIELDS = {
     projectId: 'PVT_123',

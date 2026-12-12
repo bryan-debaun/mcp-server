@@ -1,5 +1,5 @@
-export { InMemoryDirectory } from './in-memory.js'
-export { LogtoDirectory } from './logto.js'
+export { InMemoryDirectory } from './in-memory'
+export { LogtoDirectory } from './logto'
 export {
     type CreateUserInput,
     type DirectoryUser,
@@ -9,4 +9,4 @@ export {
     testUsername,
     UserAlreadyExistsError,
     type UserDirectory,
-} from './types.js'
+} from './types'

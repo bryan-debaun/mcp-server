@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { initPrisma, prisma } from '../../src/db'
-import { getMigrationStatus } from '../../src/db/migration-status.js'
+import { getMigrationStatus } from '../../src/db/migration-status'
 
 const RUN_DB_TESTS = process.env.RUN_DB_INTEGRATION === 'true'
 

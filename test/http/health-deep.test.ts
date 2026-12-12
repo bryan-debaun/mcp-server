@@ -3,20 +3,20 @@ import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mock the DB module so the deep check is deterministic without a real Postgres.
-vi.mock('../../src/db/index.js', () => ({
+vi.mock('../../src/db/index', () => ({
     initPrisma: vi.fn(async () => {}),
     prisma: { $queryRaw: vi.fn() },
 }))
 
 // Migration status is covered in depth in test/db/migration-status.test.ts;
 // here we only drive its outcomes to check how health reports them.
-vi.mock('../../src/db/migration-status.js', () => ({
+vi.mock('../../src/db/migration-status', () => ({
     getMigrationStatus: vi.fn(async () => ({ checked: true, pending: [] })),
 }))
 
-import { config } from '../../src/config.js'
-import { initPrisma, prisma } from '../../src/db/index.js'
-import { getMigrationStatus } from '../../src/db/migration-status.js'
+import { config } from '../../src/config'
+import { initPrisma, prisma } from '../../src/db/index'
+import { getMigrationStatus } from '../../src/db/migration-status'
 import { registerHealthRoute } from '../../src/http/health-route'
 
 const mockQueryRaw = prisma.$queryRaw as unknown as ReturnType<typeof vi.fn>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../src/db/index'
 
-import { registerListBooksTool } from '../../../../src/tools/db/books/list-books.js'
+import { registerListBooksTool } from '../../../../src/tools/db/books/list-books'
 
 describe('db list-books tool', () => {
     it('normalizes status query and passes canonical value to prisma.findMany', async () => {

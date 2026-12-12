@@ -9,7 +9,7 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { registerCreateMovieTool } from '../../../../src/tools/db/movies/create-movie.js'
+import { registerCreateMovieTool } from '../../../../src/tools/db/movies/create-movie'
 
 describe('db create-movie tool', () => {
     it('creates a movie and normalizes status', async () => {

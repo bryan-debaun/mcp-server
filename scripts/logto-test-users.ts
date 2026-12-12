@@ -13,15 +13,15 @@
  * remove a real account — that is what makes it safe to run unattended against
  * the shared tenant ADR 0001 commits us to.
  */
-import { LogtoDirectory } from '../src/auth/user-directory/logto.js'
+import { LogtoDirectory } from '../src/auth/user-directory/logto'
 import {
     cleanupOrphanedTestUsers,
     findTestUserByRunId,
     newRunId,
     seedTestUser,
-} from '../src/auth/user-directory/seed.js'
-import { isTestUser } from '../src/auth/user-directory/types.js'
-import { config } from '../src/config.js'
+} from '../src/auth/user-directory/seed'
+import { isTestUser } from '../src/auth/user-directory/types'
+import { config } from '../src/config'
 
 const out = (s: string) => process.stdout.write(`${s}\n`)
 const die = (s: string): never => {

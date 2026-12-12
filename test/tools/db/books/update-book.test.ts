@@ -18,7 +18,7 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { registerUpdateBookTool } from '../../../../src/tools/db/books/update-book.js'
+import { registerUpdateBookTool } from '../../../../src/tools/db/books/update-book'
 
 describe('db update-book tool', () => {
     it('normalizes flexible status input on update', async () => {

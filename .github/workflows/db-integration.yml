@@ -49,8 +49,9 @@ jobs:
       # can produce false negatives when later migrations drop objects. The
       # repository already performs a syntax check (`pnpm run sql:parse`) and
       # migrations are validated by `prisma migrate deploy` above.
+      # `build` ends with tsdown, which also bundles prisma/seed.ts into dist/seed.js (#225).
       - name: Build TypeScript (including seed script)
-        run: pnpm run build && pnpm exec tsc prisma/seed.ts --ignoreConfig --outDir dist --module NodeNext --moduleResolution NodeNext --target ES2022 --esModuleInterop --skipLibCheck
+        run: pnpm run build
       - name: Seed DB
         run: pnpm run prisma:seed
       - name: Run tests

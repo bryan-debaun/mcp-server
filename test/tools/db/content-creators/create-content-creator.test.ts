@@ -9,7 +9,7 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { registerCreateContentCreatorTool } from '../../../../src/tools/db/content-creators/create-content-creator.js'
+import { registerCreateContentCreatorTool } from '../../../../src/tools/db/content-creators/create-content-creator'
 
 describe('db create-content-creator tool', () => {
     it('creates a content creator', async () => {

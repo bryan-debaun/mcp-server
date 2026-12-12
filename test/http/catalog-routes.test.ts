@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 // Mock the tool layer so these controller-wiring tests are deterministic and
 // independent of database availability. (Previously they relied on the
 // controllers/routes swallowing DB errors into an empty 200 — that masking is gone.)
-vi.mock('../../src/tools/local.js', () => ({
+vi.mock('../../src/tools/local', () => ({
     callTool: vi.fn(async (name: string) => {
         if (name === 'list-books') return { books: [], total: 0 }
         if (name === 'list-authors') return { authors: [], total: 0 }
@@ -14,7 +14,7 @@ vi.mock('../../src/tools/local.js', () => ({
     }),
 }))
 
-import { startHttpServer } from '../../src/http/server.js'
+import { startHttpServer } from '../../src/http/server'
 
 describe('books routes (Zod-first) and authors (TSOA)', () => {
     let server: Server

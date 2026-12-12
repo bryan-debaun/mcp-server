@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express'
-import { config } from '../config.js'
-import { logger } from '../logger.js'
-import { getPlayback } from './playback-store.js'
+import { config } from '../config'
+import { logger } from '../logger'
+import { getPlayback } from './playback-store'
 
 // Adapter methods are imported dynamically in registerDbDependentRoutes so tests
 // that don't enable Spotify won't fail to import this module.
@@ -18,7 +18,7 @@ export function registerSpotifyRoute(app: any) {
     app.get('/api/spotify/liked', async (req: Request, res: Response) => {
         try {
             const { getLikedTracks } = await import(
-                '../adapters/spotify/spotify-adapter.js'
+                '../adapters/spotify/spotify-adapter'
             )
             const limit = Number(req.query.limit ?? 20)
             const offset = Number(req.query.offset ?? 0)
@@ -33,7 +33,7 @@ export function registerSpotifyRoute(app: any) {
     app.get('/api/spotify/playlists', async (req: Request, res: Response) => {
         try {
             const { getPlaylists } = await import(
-                '../adapters/spotify/spotify-adapter.js'
+                '../adapters/spotify/spotify-adapter'
             )
             const limit = Number(req.query.limit ?? 20)
             const offset = Number(req.query.offset ?? 0)
@@ -59,7 +59,7 @@ export function registerSpotifyRoute(app: any) {
 
         try {
             const { startSpotifyAdapter } = await import(
-                '../adapters/spotify/spotify-adapter.js'
+                '../adapters/spotify/spotify-adapter'
             )
             startSpotifyAdapter().catch((err) =>
                 logger.error('spotify-adapter: auto-start failed', err),

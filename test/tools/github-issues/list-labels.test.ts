@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../src/tools/github-issues/octokit.js', () => ({
+vi.mock('../../../src/tools/github-issues/octokit', () => ({
     createOctokitClient: vi.fn(),
     parseRepo: (repo: string) => {
         const [owner, repoName] = repo.split('/')
@@ -9,8 +9,8 @@ vi.mock('../../../src/tools/github-issues/octokit.js', () => ({
     },
 }))
 
-import { registerListLabelsTool } from '../../../src/tools/github-issues/list-labels.js'
-import * as octokitModule from '../../../src/tools/github-issues/octokit.js'
+import { registerListLabelsTool } from '../../../src/tools/github-issues/list-labels'
+import * as octokitModule from '../../../src/tools/github-issues/octokit'
 
 describe('list-labels tool', () => {
     let mockServer: any

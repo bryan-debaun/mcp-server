@@ -1,6 +1,6 @@
-import { config } from '../../config.js'
-import { setPlayback } from '../../http/playback-store.js'
-import { logger } from '../../logger.js'
+import { config } from '../../config'
+import { setPlayback } from '../../http/playback-store'
+import { logger } from '../../logger'
 
 const TOKEN_ENDPOINT = 'https://accounts.spotify.com/api/token'
 const API_BASE = 'https://api.spotify.com/v1'

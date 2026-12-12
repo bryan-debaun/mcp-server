@@ -2,19 +2,19 @@
 
 // Mock the auth module so we can drive verification/role-resolution outcomes
 // without real JWKS/JWTs. authentication.ts imports these named exports.
-vi.mock('../../src/auth/jwt.js', () => ({
+vi.mock('../../src/auth/jwt', () => ({
     verifyAccessToken: vi.fn(),
     resolveAppRole: vi.fn(),
 }))
 
 // Mock config so the api_key gate's MCP_API_KEY can be toggled per test without
 // touching process.env (config is a validated singleton loaded at import time).
-vi.mock('../../src/config.js', () => ({
+vi.mock('../../src/config', () => ({
     config: { security: { mcpApiKey: undefined as string | undefined } },
 }))
 
-import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt.js'
-import { config } from '../../src/config.js'
+import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt'
+import { config } from '../../src/config'
 import { expressAuthentication } from '../../src/http/authentication'
 
 const mockVerify = verifyAccessToken as unknown as ReturnType<typeof vi.fn>

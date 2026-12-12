@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeIp } from '../../src/auth/requireAdmin.js'
+import { normalizeIp } from '../../src/auth/requireAdmin'
 
 describe('normalizeIp (admin IP allowlist matching)', () => {
     it.each([

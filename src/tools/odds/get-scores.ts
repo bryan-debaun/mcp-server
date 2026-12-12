@@ -1,12 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { getScores } from '../../adapters/odds/the-odds-api.js'
+import { getScores } from '../../adapters/odds/the-odds-api'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../github-issues/results.js'
-import { registerTool } from '../registration.js'
-import { GetScoresInputSchema } from './schemas.js'
+} from '../github-issues/results'
+import { registerTool } from '../registration'
+import { GetScoresInputSchema } from './schemas'
 
 const name = 'get-scores'
 const config = {

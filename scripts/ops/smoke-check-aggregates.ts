@@ -1,6 +1,6 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
-import { initPrisma, prisma } from '../../src/db/index.js'
+import { initPrisma, prisma } from '../../src/db/index'
 
 const argv = yargs(hideBin(process.argv))
     .option('force', { type: 'boolean', default: false })

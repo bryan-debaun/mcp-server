@@ -1,7 +1,7 @@
 import express from 'express'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
-import * as metrics from '../../src/http/metrics-route.js'
+import * as metrics from '../../src/http/metrics-route'
 
 /**
  * Every exported metric must actually appear at `/metrics`.

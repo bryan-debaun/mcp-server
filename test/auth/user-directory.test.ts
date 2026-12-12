@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { InMemoryDirectory } from '../../src/auth/user-directory/in-memory.js'
+import { InMemoryDirectory } from '../../src/auth/user-directory/in-memory'
 import {
     cleanupOrphanedTestUsers,
     findTestUserByRunId,
     newRunId,
     seedTestUser,
     teardownTestUser,
-} from '../../src/auth/user-directory/seed.js'
+} from '../../src/auth/user-directory/seed'
 import {
     isTestUser,
     testEmail,
     testUsername,
     UserAlreadyExistsError,
-} from '../../src/auth/user-directory/types.js'
+} from '../../src/auth/user-directory/types'
 
 describe('InMemoryDirectory', () => {
     it('creates a user and returns an opaque, non-UUID id', async () => {

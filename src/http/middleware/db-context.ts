@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express'
-import { beginDbContext } from '../../db/request-context.js'
+import { beginDbContext } from '../../db/request-context'
 
 /**
  * Open a per-request database-identity scope.

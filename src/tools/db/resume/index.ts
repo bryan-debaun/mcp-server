@@ -1,2 +1,2 @@
-export { registerGetResumeTool } from './get-resume.js'
-export { registerUpdateResumeTool } from './update-resume.js'
+export { registerGetResumeTool } from './get-resume'
+export { registerUpdateResumeTool } from './update-resume'

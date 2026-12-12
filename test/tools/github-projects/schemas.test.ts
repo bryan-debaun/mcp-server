@@ -10,7 +10,7 @@ import {
     ProjectNumberSchema,
     SetProjectFieldValueInputSchema,
     UpdateProjectFieldInputSchema,
-} from '../../../src/tools/github-projects/schemas.js'
+} from '../../../src/tools/github-projects/schemas'
 
 describe('github-projects schemas', () => {
     describe('OwnerSchema', () => {

@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
     runWithDbContext,
     TRUSTED_SERVICE_CONTEXT,
-} from '../../src/db/request-context.js'
-import { withRequestClaims } from '../../src/db/with-request-claims.js'
+} from '../../src/db/request-context'
+import { withRequestClaims } from '../../src/db/with-request-claims'
 
 const RUN_DB_TESTS = process.env.RUN_DB_INTEGRATION === 'true'
 

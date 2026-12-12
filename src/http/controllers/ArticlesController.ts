@@ -15,9 +15,9 @@ import {
     SuccessResponse,
     Tags,
 } from 'tsoa'
-import { requestIsAdmin } from '../../auth/optional-admin.js'
-import { callTool } from '../../tools/local.js'
-import { httpError, isNotFound, isUniqueViolation } from './_http-errors.js'
+import { requestIsAdmin } from '../../auth/optional-admin'
+import { callTool } from '../../tools/local'
+import { httpError, isNotFound, isUniqueViolation } from './_http-errors'
 
 export type ArticleStatus = 'draft' | 'published'
 /** Read visibility filter. `all` returns both; `draft`/`all` require admin. */

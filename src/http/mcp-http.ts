@@ -1,9 +1,9 @@
 ﻿import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { Application, Request, Response } from 'express'
-import { config } from '../config.js'
-import { logger } from '../logger.js'
-import { wwwAuthenticateValue } from './protected-resource-metadata.js'
+import { config } from '../config'
+import { logger } from '../logger'
+import { wwwAuthenticateValue } from './protected-resource-metadata'
 
 // Simple newline-delimited JSON HTTP stream transport
 export class HttpStreamTransport {
@@ -280,8 +280,8 @@ export function registerMcpHttp(app: Application): void {
                 'mcp-http: POST /mcp created StreamableHTTPServerTransport',
             )
 
-            const mod = await import('../server.js')
-            const { registerTools } = await import('../tools/index.js')
+            const mod = await import('../server')
+            const { registerTools } = await import('../tools/index')
             const serverInstance: McpServer = mod.createServer()
             registerTools(serverInstance)
             logger.debug('mcp-http: POST /mcp registering tools and connecting')
@@ -339,8 +339,8 @@ export function registerMcpHttp(app: Application): void {
 
             // Wire it to an MCP server instance
             try {
-                const mod = await import('../server.js')
-                const { registerTools } = await import('../tools/index.js')
+                const mod = await import('../server')
+                const { registerTools } = await import('../tools/index')
                 const serverInstance: McpServer = mod.createServer()
                 registerTools(serverInstance)
                 logger.debug(

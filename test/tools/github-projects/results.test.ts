@@ -5,7 +5,7 @@ import {
     createOptionNotFoundError,
     createPermissionError,
     createSuccessResult,
-} from '../../../src/tools/github-projects/results.js'
+} from '../../../src/tools/github-projects/results'
 
 describe('github-projects results', () => {
     describe('createSuccessResult', () => {

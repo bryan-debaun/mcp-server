@@ -2,7 +2,7 @@
  * Centralized environment configuration with Zod validation.
  * This is the ONLY place in the codebase that reads process.env directly.
  *
- * Usage: import { config } from './config.js'
+ * Usage: import { config } from './config'
  */
 
 // Load dotenv before reading process.env. Only in non-production — hosted

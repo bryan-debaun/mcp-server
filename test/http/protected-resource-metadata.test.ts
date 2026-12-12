@@ -1,9 +1,9 @@
 import express from 'express'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { config } from '../../src/config.js'
-import { mcpAuthMiddleware } from '../../src/http/middleware/mcp-auth.js'
-import { registerProtectedResourceMetadata } from '../../src/http/protected-resource-metadata.js'
+import { config } from '../../src/config'
+import { mcpAuthMiddleware } from '../../src/http/middleware/mcp-auth'
+import { registerProtectedResourceMetadata } from '../../src/http/protected-resource-metadata'
 
 const WELL_KNOWN = '/.well-known/oauth-protected-resource'
 

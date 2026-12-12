@@ -12,8 +12,8 @@
 import express from 'express'
 import * as http from 'http'
 import { afterEach, describe, expect, it } from 'vitest'
-import { config } from '../../src/config.js'
-import { registerMcpHttp } from '../../src/http/mcp-http.js'
+import { config } from '../../src/config'
+import { registerMcpHttp } from '../../src/http/mcp-http'
 
 const RUN = process.env.RUN_TRANSPORT_INTEGRATION === 'true'
 

@@ -1,8 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import {
-    runWithDbContext,
-    TRUSTED_SERVICE_CONTEXT,
-} from './db/request-context.js'
+import { runWithDbContext, TRUSTED_SERVICE_CONTEXT } from './db/request-context'
 
 /**
  * Creates and configures the MCP server instance.

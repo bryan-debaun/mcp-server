@@ -3,15 +3,15 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../../github-issues/results.js'
+} from '../../github-issues/results'
 import {
     americanToDecimal,
     buildParlay,
     PARLAY_CAVEAT,
-} from '../../odds/odds-math.js'
-import { registerTool } from '../../registration.js'
-import { draftkingsLink } from './draftkings.js'
-import { PrepareBetSlipInputSchema } from './schemas.js'
+} from '../../odds/odds-math'
+import { registerTool } from '../../registration'
+import { draftkingsLink } from './draftkings'
+import { PrepareBetSlipInputSchema } from './schemas'
 
 const name = 'prepare-bet-slip'
 const config = {

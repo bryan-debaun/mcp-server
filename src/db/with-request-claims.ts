@@ -1,8 +1,5 @@
-import { logger } from '../logger.js'
-import {
-    getDbContext,
-    IDENTITY_REQUIRED_OPERATIONS,
-} from './request-context.js'
+import { logger } from '../logger'
+import { getDbContext, IDENTITY_REQUIRED_OPERATIONS } from './request-context'
 
 /**
  * Wrap a PrismaClient so identity-carrying operations announce who is acting.

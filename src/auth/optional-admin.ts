@@ -1,5 +1,5 @@
 import type { Request } from 'express'
-import { resolveAppRole, verifyAccessToken } from './jwt.js'
+import { resolveAppRole, verifyAccessToken } from './jwt'
 
 /**
  * Best-effort check of whether a request carries a valid **admin** access token.

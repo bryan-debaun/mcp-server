@@ -1,13 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { prisma } from '../../../db/index.js'
+import { prisma } from '../../../db/index'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../../github-issues/results.js'
-import { registerTool } from '../../registration.js'
-import { americanToDecimal } from './metrics.js'
-import { SettleBetInputSchema } from './schemas.js'
+} from '../../github-issues/results'
+import { registerTool } from '../../registration'
+import { americanToDecimal } from './metrics'
+import { SettleBetInputSchema } from './schemas'
 
 const name = 'settle-bet'
 const config = {

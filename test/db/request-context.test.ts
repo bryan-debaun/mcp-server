@@ -8,8 +8,8 @@ import {
     runWithDbContext,
     setDbContextClaims,
     TRUSTED_SERVICE_CONTEXT,
-} from '../../src/db/request-context.js'
-import { dbContextMiddleware } from '../../src/http/middleware/db-context.js'
+} from '../../src/db/request-context'
+import { dbContextMiddleware } from '../../src/http/middleware/db-context'
 
 describe('db request context', () => {
     it('is undefined outside any scope', () => {

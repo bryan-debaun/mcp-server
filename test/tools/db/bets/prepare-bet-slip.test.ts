@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { registerPrepareBetSlipTool } from '../../../../src/tools/db/bets/prepare-bet-slip.js'
+import { registerPrepareBetSlipTool } from '../../../../src/tools/db/bets/prepare-bet-slip'
 
 const handlers = new Map<string, (a: any) => Promise<any>>()
 const fake: any = {

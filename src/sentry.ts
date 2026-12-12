@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/node'
-import { config } from './config.js'
-import { logger, setBreadcrumbReporter, setErrorReporter } from './logger.js'
+import { config } from './config'
+import { logger, setBreadcrumbReporter, setErrorReporter } from './logger'
 
 let initialized = false
 

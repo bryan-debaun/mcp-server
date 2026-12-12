@@ -4,15 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 // Drive JWT verification / role resolution without real JWKS or tokens.
-vi.mock('../../src/auth/jwt.js', () => ({
+vi.mock('../../src/auth/jwt', () => ({
     verifyAccessToken: vi.fn(),
     resolveAppRole: vi.fn(),
 }))
 
-import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt.js'
-import { config } from '../../src/config.js'
-import { defineRoute, registerZodRoutes } from '../../src/http/zod-route.js'
-import { registry } from '../../src/openapi/registry.js'
+import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt'
+import { config } from '../../src/config'
+import { defineRoute, registerZodRoutes } from '../../src/http/zod-route'
+import { registry } from '../../src/openapi/registry'
 
 const mockVerify = verifyAccessToken as unknown as ReturnType<typeof vi.fn>
 const mockResolve = resolveAppRole as unknown as ReturnType<typeof vi.fn>

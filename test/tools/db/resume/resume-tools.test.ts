@@ -11,9 +11,9 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { prisma } from '../../../../src/db/index.js'
-import { registerGetResumeTool } from '../../../../src/tools/db/resume/get-resume.js'
-import { registerUpdateResumeTool } from '../../../../src/tools/db/resume/update-resume.js'
+import { prisma } from '../../../../src/db/index'
+import { registerGetResumeTool } from '../../../../src/tools/db/resume/get-resume'
+import { registerUpdateResumeTool } from '../../../../src/tools/db/resume/update-resume'
 
 const resume = (prisma as any).resume as Record<
     string,

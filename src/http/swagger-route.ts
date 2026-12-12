@@ -3,7 +3,7 @@ import { readFileSync } from 'fs'
 import { dirname, join } from 'path'
 import swaggerUi from 'swagger-ui-express'
 import { fileURLToPath } from 'url'
-import { logger } from '../logger.js'
+import { logger } from '../logger'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)

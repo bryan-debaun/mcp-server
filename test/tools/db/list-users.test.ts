@@ -7,7 +7,7 @@ vi.mock('../../../src/db/index', () => ({
     },
 }))
 
-import { registerListUsersTool } from '../../../src/tools/db/list-users.js'
+import { registerListUsersTool } from '../../../src/tools/db/list-users'
 
 describe('db list-users tool', () => {
     it('returns users', async () => {

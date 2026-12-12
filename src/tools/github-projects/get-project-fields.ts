@@ -1,13 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { registerTool } from '../registration.js'
-import { getProjectFields } from './graphql.js'
+import { registerTool } from '../registration'
+import { getProjectFields } from './graphql'
 import {
     createErrorResult,
     createPermissionError,
     createSuccessResult,
-} from './results.js'
-import { GetProjectFieldsInputSchema } from './schemas.js'
+} from './results'
+import { GetProjectFieldsInputSchema } from './schemas'
 
 const name = 'get-project-fields'
 const config = {

@@ -3,8 +3,8 @@
  * Mirrors the Spotify adapter pattern: a small typed surface over `fetch`, with
  * graceful failure when `ODDS_API_KEY` is unset (callers surface a clean error).
  */
-import { config } from '../../config.js'
-import { logger } from '../../logger.js'
+import { config } from '../../config'
+import { logger } from '../../logger'
 
 export interface OddsApiSport {
     key: string

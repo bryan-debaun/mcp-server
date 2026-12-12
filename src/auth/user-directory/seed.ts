@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { logger } from '../../logger.js'
+import { logger } from '../../logger'
 import {
     type DirectoryUser,
     isTestUser,
@@ -7,7 +7,7 @@ import {
     testUsername,
     UserAlreadyExistsError,
     type UserDirectory,
-} from './types.js'
+} from './types'
 
 /**
  * Seed and tear down namespaced test users.

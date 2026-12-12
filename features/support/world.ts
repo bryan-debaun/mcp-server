@@ -5,8 +5,8 @@ import {
     setWorldConstructor,
     World,
 } from '@cucumber/cucumber'
-import { config } from '../../src/config.js'
-import { startHttpServer } from '../../src/http/server.js'
+import { config } from '../../src/config'
+import { startHttpServer } from '../../src/http/server'
 
 setDefaultTimeout(30_000)
 

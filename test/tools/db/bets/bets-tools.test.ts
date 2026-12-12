@@ -12,12 +12,12 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { prisma } from '../../../../src/db/index.js'
-import { registerBetAnalyticsTool } from '../../../../src/tools/db/bets/bet-analytics.js'
-import { registerCreateBetTool } from '../../../../src/tools/db/bets/create-bet.js'
-import { registerGetBetTool } from '../../../../src/tools/db/bets/get-bet.js'
-import { registerListBetsTool } from '../../../../src/tools/db/bets/list-bets.js'
-import { registerSettleBetTool } from '../../../../src/tools/db/bets/settle-bet.js'
+import { prisma } from '../../../../src/db/index'
+import { registerBetAnalyticsTool } from '../../../../src/tools/db/bets/bet-analytics'
+import { registerCreateBetTool } from '../../../../src/tools/db/bets/create-bet'
+import { registerGetBetTool } from '../../../../src/tools/db/bets/get-bet'
+import { registerListBetsTool } from '../../../../src/tools/db/bets/list-bets'
+import { registerSettleBetTool } from '../../../../src/tools/db/bets/settle-bet'
 
 const bet = (prisma as any).bet as Record<string, ReturnType<typeof vi.fn>>
 const handlers = new Map<string, (args: any) => Promise<any>>()

@@ -10,7 +10,7 @@ import {
     removeFieldOptions,
     updateProjectFieldName,
     updateProjectFieldValue,
-} from '../../src/tools/github-projects/graphql.js'
+} from '../../src/tools/github-projects/graphql'
 
 const RUN_INTEGRATION = process.env.RUN_GITHUB_PROJECTS_INTEGRATION === 'true'
 

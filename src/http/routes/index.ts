@@ -1,6 +1,6 @@
 import type { Application } from 'express'
-import { registerZodRoutes, type ZodRoute } from '../zod-route.js'
-import { booksRoutes } from './books.js'
+import { registerZodRoutes, type ZodRoute } from '../zod-route'
+import { booksRoutes } from './books'
 
 /**
  * Every route declared with the Zod-first helper (ADR 0010). Importing this

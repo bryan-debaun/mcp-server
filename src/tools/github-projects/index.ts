@@ -1,13 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { registerBulkSetProjectFieldValuesTool } from './bulk-set-project-field-values.js'
-import { registerCreateIssueInProjectTool } from './create-issue-in-project.js'
-import { registerCreateProjectFieldTool } from './create-project-field.js'
-import { registerDeleteProjectFieldTool } from './delete-project-field.js'
-import { registerGetProjectFieldsTool } from './get-project-fields.js'
-import { registerGetProjectStatusOptionsTool } from './get-project-status-options.js'
-import { registerListProjectItemsTool } from './list-project-items.js'
-import { registerSetProjectFieldValueTool } from './set-project-field-value.js'
-import { registerUpdateProjectFieldTool } from './update-project-field.js'
+import { registerBulkSetProjectFieldValuesTool } from './bulk-set-project-field-values'
+import { registerCreateIssueInProjectTool } from './create-issue-in-project'
+import { registerCreateProjectFieldTool } from './create-project-field'
+import { registerDeleteProjectFieldTool } from './delete-project-field'
+import { registerGetProjectFieldsTool } from './get-project-fields'
+import { registerGetProjectStatusOptionsTool } from './get-project-status-options'
+import { registerListProjectItemsTool } from './list-project-items'
+import { registerSetProjectFieldValueTool } from './set-project-field-value'
+import { registerUpdateProjectFieldTool } from './update-project-field'
 
 /**
  * Registers all GitHub Projects V2 tools with the MCP server.

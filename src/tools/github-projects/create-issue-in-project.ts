@@ -1,16 +1,16 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { ensureLabelsExist } from '../github-issues/label-helper.js'
-import { createOctokitClient } from '../github-issues/octokit.js'
-import { registerTool } from '../registration.js'
+import { ensureLabelsExist } from '../github-issues/label-helper'
+import { createOctokitClient } from '../github-issues/octokit'
+import { registerTool } from '../registration'
 import {
     addIssueToProject,
     getIssueNodeId,
     getProjectFields,
     updateProjectFieldValue,
-} from './graphql.js'
-import { createErrorResult, createSuccessResult } from './results.js'
-import { CreateIssueInProjectInputSchema } from './schemas.js'
+} from './graphql'
+import { createErrorResult, createSuccessResult } from './results'
+import { CreateIssueInProjectInputSchema } from './schemas'
 
 const name = 'create-issue-in-project'
 const toolConfig = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { jsonToMarkdown } from '../../../src/tools/github-issues/json-to-markdown.js'
+import { jsonToMarkdown } from '../../../src/tools/github-issues/json-to-markdown'
 
 describe('jsonToMarkdown', () => {
     it('renders flat object as bullet list', () => {

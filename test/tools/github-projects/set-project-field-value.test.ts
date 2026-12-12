@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as graphql from '../../../src/tools/github-projects/graphql.js'
-import { registerSetProjectFieldValueTool } from '../../../src/tools/github-projects/set-project-field-value.js'
+import * as graphql from '../../../src/tools/github-projects/graphql'
+import { registerSetProjectFieldValueTool } from '../../../src/tools/github-projects/set-project-field-value'
 
-vi.mock('../../../src/tools/github-projects/graphql.js')
+vi.mock('../../../src/tools/github-projects/graphql')
 
 describe('set-project-field-value tool', () => {
     let mockServer: any

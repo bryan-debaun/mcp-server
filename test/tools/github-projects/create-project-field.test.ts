@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerCreateProjectFieldTool } from '../../../src/tools/github-projects/create-project-field.js'
-import * as graphql from '../../../src/tools/github-projects/graphql.js'
+import { registerCreateProjectFieldTool } from '../../../src/tools/github-projects/create-project-field'
+import * as graphql from '../../../src/tools/github-projects/graphql'
 
 // Mock the graphql module
-vi.mock('../../../src/tools/github-projects/graphql.js')
+vi.mock('../../../src/tools/github-projects/graphql')
 
 describe('create-project-field tool', () => {
     let mockServer: any

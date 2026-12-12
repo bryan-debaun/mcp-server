@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { registerTool } from '../registration.js'
-import { listProjectItems } from './graphql.js'
-import { createErrorResult, createSuccessResult } from './results.js'
-import { ListProjectItemsInputSchema } from './schemas.js'
+import { registerTool } from '../registration'
+import { listProjectItems } from './graphql'
+import { createErrorResult, createSuccessResult } from './results'
+import { ListProjectItemsInputSchema } from './schemas'
 
 const name = 'list-project-items'
 const toolConfig = {

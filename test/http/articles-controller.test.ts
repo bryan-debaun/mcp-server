@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mock the tool layer and the admin resolver so we can assert the controller's
 // draft-gating logic in isolation (no DB, no JWKS).
-vi.mock('../../src/tools/local.js', () => ({ callTool: vi.fn() }))
-vi.mock('../../src/auth/optional-admin.js', () => ({
+vi.mock('../../src/tools/local', () => ({ callTool: vi.fn() }))
+vi.mock('../../src/auth/optional-admin', () => ({
     requestIsAdmin: vi.fn(),
 }))
 
-import { requestIsAdmin } from '../../src/auth/optional-admin.js'
+import { requestIsAdmin } from '../../src/auth/optional-admin'
 import { ArticlesController } from '../../src/http/controllers/ArticlesController'
-import { callTool } from '../../src/tools/local.js'
+import { callTool } from '../../src/tools/local'
 
 const mockCallTool = callTool as unknown as ReturnType<typeof vi.fn>
 const mockIsAdmin = requestIsAdmin as unknown as ReturnType<typeof vi.fn>

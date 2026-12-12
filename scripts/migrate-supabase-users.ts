@@ -38,7 +38,7 @@ if (fs.existsSync(envLocalPath)) {
     console.error(`Loaded and applied environment from ${envLocalPath}`)
 }
 
-import { initPrisma, prisma } from '../src/db/index.js'
+import { initPrisma, prisma } from '../src/db/index'
 
 type Opts = {
     dryRun: boolean

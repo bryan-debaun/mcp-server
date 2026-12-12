@@ -19,11 +19,10 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 
-# Copy source and build (prisma generate + tsoa routes + tsc + seed compile)
+# Copy source and build (prisma generate + tsoa routes + type-check + tsdown, which
+# also bundles prisma/seed.ts into dist/seed.js)
 COPY . .
 RUN pnpm run build
-# (`build` already ends with `build:seed`, which compiles prisma/seed.ts to
-# dist/seed.js. A second tsc step here used to repeat that.)
 
 # Reduce to production dependencies in place. pnpm's content-addressed node_modules
 # stays self-contained: the generated @prisma/client (with its embedded WASM query

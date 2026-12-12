@@ -4,8 +4,8 @@ import pkg from '@prisma/client'
 const { PrismaClient } = pkg as any
 
 import { PrismaPg } from '@prisma/adapter-pg'
-import { cptsdArticle } from './seed-data/cptsd.js'
-import { resumeSkeleton } from './seed-data/resume.js'
+import { cptsdArticle } from './seed-data/cptsd'
+import { resumeSkeleton } from './seed-data/resume'
 
 // Lazily construct the real client so importing this module (e.g. from tests
 // that inject a mock `db`) has no side effects and doesn't require DATABASE_URL.

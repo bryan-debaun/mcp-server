@@ -14,14 +14,14 @@ import {
     SuccessResponse,
     Tags,
 } from 'tsoa'
-import { callTool } from '../../tools/local.js'
+import { callTool } from '../../tools/local'
 import {
     httpError,
     isExpiredWindow,
     isInvalidState,
     isNotFound,
     isQuotaExceeded,
-} from './_http-errors.js'
+} from './_http-errors'
 
 export type ResumeDownloadStatus =
     | 'pending'

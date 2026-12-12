@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { registerCloseIssueTool } from './close-issue.js'
-import { registerCreateIssueTool } from './create-issue.js'
-import { registerGetIssueTool } from './get-issue.js'
-import { registerGetOpenIssuesTool } from './get-open-issues.js'
-import { registerListLabelsTool } from './list-labels.js'
-import { registerUpdateIssueTool } from './update-issue.js'
+import { registerCloseIssueTool } from './close-issue'
+import { registerCreateIssueTool } from './create-issue'
+import { registerGetIssueTool } from './get-issue'
+import { registerGetOpenIssuesTool } from './get-open-issues'
+import { registerListLabelsTool } from './list-labels'
+import { registerUpdateIssueTool } from './update-issue'
 
 /**
  * Registers all GitHub Issues tools with the MCP server.

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import {
     CreateBetInputSchema,
     UpdateBetInputSchema,
-} from '../../../../src/tools/db/bets/schemas.js'
+} from '../../../../src/tools/db/bets/schemas'
 
 // Validates the #137 change at the schema layer (the MCP framework enforces these
 // on the tool input, so this is where the contract actually lives).

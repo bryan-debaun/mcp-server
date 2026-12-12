@@ -1,6 +1,6 @@
 // Re-export all book tool registration functions
-export { registerCreateBookTool } from './create-book.js'
-export { registerDeleteBookTool } from './delete-book.js'
-export { registerGetBookTool } from './get-book.js'
-export { registerListBooksTool } from './list-books.js'
-export { registerUpdateBookTool } from './update-book.js'
+export { registerCreateBookTool } from './create-book'
+export { registerDeleteBookTool } from './delete-book'
+export { registerGetBookTool } from './get-book'
+export { registerListBooksTool } from './list-books'
+export { registerUpdateBookTool } from './update-book'

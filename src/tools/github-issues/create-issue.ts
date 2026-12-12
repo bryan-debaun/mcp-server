@@ -1,12 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import fs from 'fs'
-import { registerTool } from '../registration.js'
-import { jsonToMarkdown } from './json-to-markdown.js'
-import { ensureLabelsExist } from './label-helper.js'
-import { createOctokitClient, parseRepo } from './octokit.js'
-import { createErrorResult, createSuccessResult } from './results.js'
-import { CreateIssueInputSchema } from './schemas.js'
+import { registerTool } from '../registration'
+import { jsonToMarkdown } from './json-to-markdown'
+import { ensureLabelsExist } from './label-helper'
+import { createOctokitClient, parseRepo } from './octokit'
+import { createErrorResult, createSuccessResult } from './results'
+import { CreateIssueInputSchema } from './schemas'
 
 const name = 'create-issue'
 const toolConfig = {

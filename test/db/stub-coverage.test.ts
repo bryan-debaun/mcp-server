@@ -3,7 +3,7 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 // Force the DB-less stub path regardless of the local .env.local DATABASE_URL.
-vi.mock('../../src/config.js', () => ({
+vi.mock('../../src/config', () => ({
     config: { database: { url: undefined } },
 }))
 
@@ -18,7 +18,7 @@ describe('Prisma stub coverage', () => {
         )
         expect(models.length).toBeGreaterThan(0)
 
-        const { prisma, initPrisma } = await import('../../src/db/index.js')
+        const { prisma, initPrisma } = await import('../../src/db/index')
         await initPrisma()
 
         for (const model of models) {

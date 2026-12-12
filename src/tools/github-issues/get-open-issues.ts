@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { registerTool } from '../registration.js'
-import { createOctokitClient, parseRepo } from './octokit.js'
-import { createErrorResult, createSuccessResult } from './results.js'
-import { GetOpenIssuesInputSchema } from './schemas.js'
+import { registerTool } from '../registration'
+import { createOctokitClient, parseRepo } from './octokit'
+import { createErrorResult, createSuccessResult } from './results'
+import { GetOpenIssuesInputSchema } from './schemas'
 
 const name = 'get-open-issues'
 const toolConfig = {
