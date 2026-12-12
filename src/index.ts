@@ -99,7 +99,11 @@ async function main(): Promise<void> {
             logger.info('MCP server started on stdio transport')
         }
     } catch (err) {
+        // Fatal, not logged-and-continued: a process that never listens just
+        // makes Render scan for the port until the deploy times out, hiding the
+        // real error. main().catch flushes Sentry and exits 1.
         logger.error('Failed to start server transport or HTTP server:', err)
+        throw err
     }
 
     // Note: transport-specific startup messages are logged in each branch above.

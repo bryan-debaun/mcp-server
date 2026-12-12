@@ -15,3 +15,6 @@ agent-artifacts
 .idea
 Dockerfile
 .dockerignore
+
+# Claude Code agent definitions and local worktrees (a full repo copy each)
+.claude

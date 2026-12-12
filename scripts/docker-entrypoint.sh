@@ -64,11 +64,9 @@ db_reachable() {
     " >/dev/null 2>&1
 }
 
-if [ -z "$MIGRATE_URL" ]; then
-    echo "[boot] no DATABASE_URL/DATABASE_URL_DIRECT set; skipping migrations"
-elif [ "${SKIP_BOOT_MIGRATE:-}" = "1" ]; then
-    echo "[boot] SKIP_BOOT_MIGRATE=1; skipping migrations"
-else
+# Apply pending migrations with the Prisma CLI. Only reached when the cheap
+# check below says migrations are pending (or could not tell).
+run_migrate_deploy() {
     if [ -n "${DATABASE_URL_DIRECT:-}" ]; then
         echo "[boot] applying migrations over DATABASE_URL_DIRECT"
     else
@@ -76,7 +74,10 @@ else
         echo "[boot] NOTE: if that is a transaction pooler (port 6543), migrate deploy cannot take its advisory locks and WILL fail"
     fi
 
-    if DATABASE_URL="$MIGRATE_URL" pnpm exec prisma migrate deploy; then
+    # Call the Prisma CLI directly, never through pnpm: `pnpm exec` re-verifies
+    # the whole lockfile against the registry first and ran the 512 MB instance
+    # out of memory before the server started (2026-12-11). See the Dockerfile.
+    if DATABASE_URL="$MIGRATE_URL" ./node_modules/.bin/prisma migrate deploy; then
         echo "[boot] migrations up to date"
     elif [ "${BOOT_MIGRATE_NONFATAL:-}" = "1" ]; then
         # Escape hatch: restore the old behaviour without a code change, in case
@@ -99,6 +100,33 @@ else
         echo "[boot] prisma migrate deploy failed and the database is unreachable"
         echo "[boot] (paused Supabase project?) — starting anyway so health checks stay up"
     fi
+}
+
+if [ -z "$MIGRATE_URL" ]; then
+    echo "[boot] no DATABASE_URL/DATABASE_URL_DIRECT set; skipping migrations"
+elif [ "${SKIP_BOOT_MIGRATE:-}" = "1" ]; then
+    echo "[boot] SKIP_BOOT_MIGRATE=1; skipping migrations"
+else
+    # Ask the database first (one pg query, no Prisma CLI). On a normal boot
+    # nothing is pending and the CLI never loads.
+    DATABASE_URL="$MIGRATE_URL" node ./scripts/boot-migration-check.mjs
+    check=$?
+    case "$check" in
+        0)
+            echo "[boot] schema is up to date; skipping prisma migrate deploy"
+            ;;
+        20)
+            # Unreachable: most likely a paused Supabase free project. Start
+            # anyway so health checks stay up; Prisma initialises lazily and
+            # falls back to stubs, and the next boot migrates if needed.
+            echo "[boot] database unreachable (paused Supabase project?); starting without migrating"
+            ;;
+        *)
+            # 10 = pending, 30 = the check itself failed: let migrate deploy
+            # decide, with its fatal/non-fatal handling.
+            run_migrate_deploy
+            ;;
+    esac
 fi
 
 exec node dist/index.js

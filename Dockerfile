@@ -5,9 +5,13 @@ WORKDIR /app
 # Enable pnpm via corepack (version pinned by package.json "packageManager")
 RUN corepack enable
 
-# Allow passing DATABASE_URL at build time for Prisma codegen
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
+# No DATABASE_URL at build time. Nothing here needs a database: Prisma 7's
+# `generate` never connects, and prisma.config.ts treats the URL as optional.
+# The old `ARG DATABASE_URL` + `ENV DATABASE_URL=$DATABASE_URL` baked the
+# production URL (password included) into this stage's metadata, which Render
+# exports to its build cache. Without a build arg it also set the variable to an
+# empty string, which config.ts rejects as an invalid URL, so local
+# `docker build` failed.
 
 # Install full deps (with frozen lockfile) — leverage layer caching on lockfile changes.
 # pnpm-workspace.yaml carries the pnpm 11 `allowBuilds` approval; without it the
@@ -18,9 +22,8 @@ RUN pnpm install --frozen-lockfile
 # Copy source and build (prisma generate + tsoa routes + tsc + seed compile)
 COPY . .
 RUN pnpm run build
-
-# Compile seed script to JavaScript for production use
-RUN pnpm exec tsc prisma/seed.ts --ignoreConfig --outDir dist --module NodeNext --moduleResolution NodeNext --target ES2022 --esModuleInterop --skipLibCheck
+# (`build` already ends with `build:seed`, which compiles prisma/seed.ts to
+# dist/seed.js. A second tsc step here used to repeat that.)
 
 # Reduce to production dependencies in place. pnpm's content-addressed node_modules
 # stays self-contained: the generated @prisma/client (with its embedded WASM query
@@ -34,11 +37,18 @@ FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
-# pnpm available at runtime for `pnpm run start` / migrate steps
-RUN corepack enable
+# No pnpm at runtime, deliberately. pnpm 11 re-verifies the WHOLE lockfile
+# (1,274 entries, dev deps included) against its supply-chain policies before
+# `pnpm exec`/`pnpm run`, fetching full registry metadata for every package. Its
+# verification cache lives in the build stage, so every boot started from
+# scratch, and on a slow registry day it blew through the 512 MB instance
+# (2026-12-11: "Out of memory" before the server ever started). Everything here
+# runs as plain `node` or `./node_modules/.bin/*`. Hence no corepack, and no
+# lockfile / pnpm-workspace.yaml / .npmrc in this image: without them pnpm has
+# nothing to verify even if someone runs it in the Render shell.
 
-# Copy package manifests, the pruned (production) node_modules, and built artifacts
-COPY --from=build /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml /app/.npmrc ./
+# package.json stays: "type": "module" is what makes dist/*.js load as ESM.
+COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/openapi ./openapi

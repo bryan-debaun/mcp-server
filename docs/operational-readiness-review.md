@@ -119,7 +119,7 @@ GitHub automation callers      ─┘                                  ├→ Gi
   So **migrations run at container boot**, not at build. `prisma` + `@prisma/config` are kept as prod deps so the CLI survives the prune.
   - The step is **deliberately non-fatal** so a paused Supabase project doesn't crash-loop the service — see finding **D**.
   - `DATABASE_URL` must be a **direct** (non-pooled, port 5432) connection; Supabase's pgbouncer endpoint can't take the advisory locks `migrate deploy` needs.
-- **Seeding is NOT automatic** (ADR-0008) — boot never seeds. Run explicitly from the Render Shell: `pnpm exec prisma db seed`.
+- **Seeding is NOT automatic** (ADR-0008) — boot never seeds. Run explicitly from the Render Shell: `node dist/seed.js` (the compiled seed). Not `pnpm exec prisma db seed`: the runtime image has no pnpm (it ran the instance out of memory at boot, 2026-12-11), and the `prisma db seed` command in `prisma.config.ts` needs `ts-node`, a dev dependency that is pruned.
 - **Health check path:** `/healthz` (Render uses this to gate the deploy).
 
 ### Rollback (verified `docs/runbooks/deploy-render.md`)
