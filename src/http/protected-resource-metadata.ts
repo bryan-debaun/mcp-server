@@ -1,5 +1,5 @@
 import type { Application, Request, Response } from 'express'
-import { config } from '../config.js'
+import { config } from '../config'
 
 /**
  * RFC 9728 — OAuth 2.0 Protected Resource Metadata (#152).

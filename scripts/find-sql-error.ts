@@ -5,7 +5,7 @@ import {
     executeStatements,
     parseSqlStatements,
     readSqlFile,
-} from '../src/tools/sql.js'
+} from '../src/tools/sql'
 
 function usage() {
     console.log(

@@ -11,16 +11,16 @@ ESM project (`"type": "module"`), Node 24 (active LTS; 20+ supported), TypeScrip
 ## Commands
 
 ```powershell
-pnpm run build          # FULL build: prisma generate → tsoa spec+routes → fix imports → merge Zod routes → tsc → seed
+pnpm run build          # FULL build: prisma generate → tsoa spec+routes → merge Zod routes → tsc (type-check only) → tsdown (dist/ + dist/seed.js)
 pnpm run build:spec     # Regenerate tsoa routes + openapi/openapi.json ONLY (run after editing controllers or Zod routes)
-pnpm run dev            # tsc --watch
+pnpm run dev            # tsdown --watch
 pnpm start              # node dist/index.js (transport auto-selected)
 pnpm run start:http     # force HTTP transport (MCP_TRANSPORT=http)
 
 pnpm test               # vitest run (all)
 pnpm run test:watch     # vitest watch
 pnpm run test:bdd       # the BDD contract (features/*.feature) against the real Express app, no DB; CI runs it after vitest
-pnpm run typecheck      # tsc -p tsconfig.test.json --noEmit  (type-checks src + test)
+pnpm run typecheck      # tsc  (tsconfig.json: src, test, features, scripts, prisma — the same config the editor uses)
 pnpm run lint           # eslint src/**/*.ts test/**/*.ts
 pnpm run lint:fix
 pnpm run verify         # lint + typecheck (run before proposing a commit)
@@ -68,7 +68,7 @@ Business logic lives **once** in `src/tools/**`. Each tool is its own file expor
 - Keep TSOA's spec conventions while migrating: `.strict()` request bodies, `additionalProperties: false` on responses, component names via `.openapi('Name', { description })`, the same `operationId`s. Numbers get `format: double` automatically in `scripts/merge-zod-openapi.ts`; use `.int()` only as a deliberate contract change. Don't `.describe()` a property that is a `$ref` (Zod wraps it in `allOf`).
 - Mount Zod routes where `RegisterRoutes(app)` is called (`src/http/server.ts`) so they sit behind the same middleware.
 
-Still on TSOA until migrated: Controllers are decorated TSOA classes. `pnpm run build:spec` runs `tsoa spec-and-routes` to generate `src/http/tsoa-routes.ts` and `openapi/openapi.json`, then `scripts/fix-tsoa-imports.ts` rewrites the generated relative imports to add `.js` extensions (TSOA emits extensionless imports, which break ESM at runtime), then `scripts/merge-zod-openapi.ts` merges the Zod routes' paths and components into the same `openapi/openapi.json` (deterministic: TSOA's content first, then Zod's in declaration order).
+Still on TSOA until migrated: Controllers are decorated TSOA classes. `pnpm run build:spec` runs `tsoa spec-and-routes` to generate `src/http/tsoa-routes.ts` and `openapi/openapi.json` (its extensionless imports are correct as generated), then `scripts/merge-zod-openapi.ts` merges the Zod routes' paths and components into the same `openapi/openapi.json` (deterministic: TSOA's content first, then Zod's in declaration order).
 
 The two outputs are treated differently:
 - **`openapi/openapi.json` is committed.** It is the REST contract `bryandebaun.dev` is built against, so a change to it must be visible in review. CI regenerates it and fails if the result differs from the committed file (issue #203): after changing a controller's or Zod route's path, params, security or schemas, run `build:spec` and commit the spec with the change. The server serves it at `/docs/swagger.json`.
@@ -108,7 +108,7 @@ Postgres via Prisma ([prisma/schema.prisma](prisma/schema.prisma)). Catalog enti
 
 ## Conventions specific to this repo
 
-- **ESM imports must include the `.js` extension** on relative paths (e.g. `import { x } from './foo.js'`), even though the source is `.ts`. This applies to hand-written code and is the reason `fix-tsoa-imports.ts` exists for generated code.
+- **Relative imports are extensionless** (`import { x } from './foo'`), issue #225. `tsconfig.json` uses `"moduleResolution": "bundler"` with `noEmit`, so `tsc` only type-checks. It covers every hand-written root, so the editor and `pnpm typecheck` agree; the build's `tsc -p tsconfig.src.json` re-checks `src/` alone without the `DOM` lib that tests and scripts need, so server code can't lean on browser types. [tsdown](tsdown.config.ts) compiles `src/` to `dist/` file for file (`unbundle`) and writes the `.js` extensions Node needs into the output. Biome's `noRestrictedImports` rejects a relative `.js` specifier in `src`, `test`, `features`, `scripts` and `prisma`. **Exception:** `packages/mcp-client` keeps `.js`, because it is published to npm and built by plain `tsc`, whose output Node consumers load directly. `isolatedModules` is on because tsdown transpiles one file at a time: re-export a type with `export type`.
 - **Change the REST contract by expand/contract.** `bryandebaun.dev` is built against `openapi/openapi.json`, and the `OpenAPI contract` workflow (issue #204, [scripts/check-openapi-breaking.sh](scripts/check-openapi-breaking.sh)) fails a PR whose spec drops a route, a response field (optional ones included, since that breaks the generated TypeScript client) or otherwise breaks it. Add the new shape next to the old one, ship it and update the website, then remove the old shape in a later PR. A deliberate break needs the `breaking-change` label and a coordinated website change. To run the check locally (needs [`oasdiff`](https://github.com/oasdiff/oasdiff)): `git show origin/main:openapi/openapi.json > base.json; sh scripts/check-openapi-breaking.sh base.json openapi/openapi.json`.
 - One tool = one file + a `registerXxxTool` function; aggregate registration in the category `index.ts`; Zod input schemas in `schemas.ts`; success/error result builders in `results.ts`.
 - `docs/adr/` holds architecture decision records (transport, HTTP facade, hosting); `docs/handoffs/` and `agent-artifacts/` hold working notes and agent-generated drafts.

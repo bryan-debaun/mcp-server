@@ -3,10 +3,10 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../github-issues/results.js'
-import { registerTool } from '../registration.js'
-import { devig } from './odds-math.js'
-import { DevigInputSchema } from './schemas.js'
+} from '../github-issues/results'
+import { registerTool } from '../registration'
+import { devig } from './odds-math'
+import { DevigInputSchema } from './schemas'
 
 const name = 'devig'
 const config = {

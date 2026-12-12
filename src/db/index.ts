@@ -1,6 +1,6 @@
-import { config } from '../config.js'
-import { logger } from '../logger.js'
-import { withRequestClaims } from './with-request-claims.js'
+import { config } from '../config'
+import { logger } from '../logger'
+import { withRequestClaims } from './with-request-claims'
 
 // `prisma` is captured by reference by importers. `initPrisma()` populates it
 // with either a real PrismaClient (model accessors + raw helpers forwarded) or,

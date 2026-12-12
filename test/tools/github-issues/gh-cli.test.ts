@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseGhJson } from '../../../src/tools/github-issues/gh-cli.js'
+import { parseGhJson } from '../../../src/tools/github-issues/gh-cli'
 
 /**
  * gh-cli.ts is retained as a legacy module but no longer used by issue tools.

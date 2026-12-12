@@ -13,8 +13,8 @@ import {
     SuccessResponse,
     Tags,
 } from 'tsoa'
-import { callTool } from '../../tools/local.js'
-import { httpError, isNotFound } from './_http-errors.js'
+import { callTool } from '../../tools/local'
+import { httpError, isNotFound } from './_http-errors'
 
 export interface VideoGame {
     id: number

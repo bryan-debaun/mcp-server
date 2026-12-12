@@ -66,7 +66,7 @@ pnpm run build        # prisma generate → tsoa spec+routes → fix-imports →
 pnpm run build:spec   # regenerate tsoa routes + openapi/openapi.json ONLY (after editing a controller)
 pnpm run test         # vitest run (all tests, CI-safe)
 pnpm run test:watch   # vitest (interactive)
-pnpm run typecheck    # tsc -p tsconfig.test.json --noEmit (checks src + test)
+pnpm run typecheck    # tsc (tsconfig.json: src + test + features + scripts + prisma)
 pnpm run lint         # eslint
 pnpm run verify       # lint + typecheck
 pnpm start            # node dist/index.js (stdio or HTTP via MCP_TRANSPORT)

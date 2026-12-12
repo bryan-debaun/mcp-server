@@ -1,5 +1,5 @@
 import { Octokit } from '@octokit/rest'
-import { config } from '../../config.js'
+import { config } from '../../config'
 
 /**
  * Create an authenticated Octokit REST client using GITHUB_TOKEN from config.

@@ -3,10 +3,10 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../github-issues/results.js'
-import { registerTool } from '../registration.js'
-import { buildParlay } from './odds-math.js'
-import { BuildParlayInputSchema } from './schemas.js'
+} from '../github-issues/results'
+import { registerTool } from '../registration'
+import { buildParlay } from './odds-math'
+import { BuildParlayInputSchema } from './schemas'
 
 const name = 'build-parlay'
 const config = {

@@ -1,6 +1,6 @@
 ﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../src/db/index.js', () => ({
+vi.mock('../../src/db/index', () => ({
     prisma: { $queryRaw: vi.fn() },
 }))
 
@@ -10,8 +10,8 @@ vi.mock('node:fs', async (orig) => {
 })
 
 import { readdirSync } from 'node:fs'
-import { prisma } from '../../src/db/index.js'
-import { getMigrationStatus } from '../../src/db/migration-status.js'
+import { prisma } from '../../src/db/index'
+import { getMigrationStatus } from '../../src/db/migration-status'
 
 const mockQuery = prisma.$queryRaw as unknown as ReturnType<typeof vi.fn>
 const mockReaddir = readdirSync as unknown as ReturnType<typeof vi.fn>

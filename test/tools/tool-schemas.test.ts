@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { registerTools } from '../../src/tools/index.js'
+import { registerTools } from '../../src/tools/index'
 
 /**
  * `inputSchema` is the contract every MCP client sees.

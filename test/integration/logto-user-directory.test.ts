@@ -1,16 +1,16 @@
 import express from 'express'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { __resetAuthCaches, jwtMiddleware } from '../../src/auth/jwt.js'
-import { requireAdmin } from '../../src/auth/requireAdmin.js'
-import { LogtoDirectory } from '../../src/auth/user-directory/logto.js'
+import { __resetAuthCaches, jwtMiddleware } from '../../src/auth/jwt'
+import { requireAdmin } from '../../src/auth/requireAdmin'
+import { LogtoDirectory } from '../../src/auth/user-directory/logto'
 import {
     cleanupOrphanedTestUsers,
     newRunId,
     seedTestUser,
-} from '../../src/auth/user-directory/seed.js'
-import { config } from '../../src/config.js'
-import { prisma } from '../../src/db/index.js'
+} from '../../src/auth/user-directory/seed'
+import { config } from '../../src/config'
+import { prisma } from '../../src/db/index'
 
 const RUN = process.env.RUN_LOGTO_INTEGRATION === 'true'
 

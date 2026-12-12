@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { config } from '../../src/config.js'
+import { config } from '../../src/config'
 
 describe('config module', () => {
     describe('structure', () => {

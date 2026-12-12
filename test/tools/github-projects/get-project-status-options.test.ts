@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../src/tools/github-projects/graphql.js')
+vi.mock('../../../src/tools/github-projects/graphql')
 
-import { registerGetProjectStatusOptionsTool } from '../../../src/tools/github-projects/get-project-status-options.js'
-import * as graphql from '../../../src/tools/github-projects/graphql.js'
+import { registerGetProjectStatusOptionsTool } from '../../../src/tools/github-projects/get-project-status-options'
+import * as graphql from '../../../src/tools/github-projects/graphql'
 
 describe('get-project-status-options tool', () => {
     let mockServer: any

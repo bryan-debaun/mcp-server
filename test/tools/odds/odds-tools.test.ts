@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mock the adapter so the tools are deterministic and need no API key.
-vi.mock('../../../src/adapters/odds/the-odds-api.js', () => ({
+vi.mock('../../../src/adapters/odds/the-odds-api', () => ({
     getSports: vi.fn(),
     getEvents: vi.fn(),
     getOdds: vi.fn(),
@@ -10,14 +10,14 @@ vi.mock('../../../src/adapters/odds/the-odds-api.js', () => ({
     isOddsConfigured: vi.fn(() => true),
 }))
 
-import * as adapter from '../../../src/adapters/odds/the-odds-api.js'
-import { registerBuildParlayTool } from '../../../src/tools/odds/build-parlay.js'
-import { registerDevigTool } from '../../../src/tools/odds/devig.js'
-import { registerFindArbitrageTool } from '../../../src/tools/odds/find-arbitrage.js'
-import { registerFindPositiveEvTool } from '../../../src/tools/odds/find-positive-ev.js'
-import { registerGetOddsTool } from '../../../src/tools/odds/get-odds.js'
-import { registerGetScoresTool } from '../../../src/tools/odds/get-scores.js'
-import { registerListSportsTool } from '../../../src/tools/odds/list-sports.js'
+import * as adapter from '../../../src/adapters/odds/the-odds-api'
+import { registerBuildParlayTool } from '../../../src/tools/odds/build-parlay'
+import { registerDevigTool } from '../../../src/tools/odds/devig'
+import { registerFindArbitrageTool } from '../../../src/tools/odds/find-arbitrage'
+import { registerFindPositiveEvTool } from '../../../src/tools/odds/find-positive-ev'
+import { registerGetOddsTool } from '../../../src/tools/odds/get-odds'
+import { registerGetScoresTool } from '../../../src/tools/odds/get-scores'
+import { registerListSportsTool } from '../../../src/tools/odds/list-sports'
 
 const getOdds = adapter.getOdds as unknown as ReturnType<typeof vi.fn>
 const getSports = adapter.getSports as unknown as ReturnType<typeof vi.fn>

@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mock the tool layer so we can assert the controller's identity-injection and
 // error-mapping logic in isolation (no DB, no JWKS).
-vi.mock('../../src/tools/local.js', () => ({ callTool: vi.fn() }))
+vi.mock('../../src/tools/local', () => ({ callTool: vi.fn() }))
 
 import { ResumeDownloadRequestsController } from '../../src/http/controllers/ResumeDownloadRequestsController'
-import { callTool } from '../../src/tools/local.js'
+import { callTool } from '../../src/tools/local'
 
 const mockCallTool = callTool as unknown as ReturnType<typeof vi.fn>
 

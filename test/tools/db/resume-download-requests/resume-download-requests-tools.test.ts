@@ -15,13 +15,13 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { prisma } from '../../../../src/db/index.js'
-import { registerApproveResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/approve-resume-download-request.js'
-import { registerCreateResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/create-resume-download-request.js'
-import { registerDenyResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/deny-resume-download-request.js'
-import { registerGetResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/get-resume-download-request.js'
-import { registerListResumeDownloadRequestsTool } from '../../../../src/tools/db/resume-download-requests/list-resume-download-requests.js'
-import { registerRecordResumeDownloadTool } from '../../../../src/tools/db/resume-download-requests/record-download.js'
+import { prisma } from '../../../../src/db/index'
+import { registerApproveResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/approve-resume-download-request'
+import { registerCreateResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/create-resume-download-request'
+import { registerDenyResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/deny-resume-download-request'
+import { registerGetResumeDownloadRequestTool } from '../../../../src/tools/db/resume-download-requests/get-resume-download-request'
+import { registerListResumeDownloadRequestsTool } from '../../../../src/tools/db/resume-download-requests/list-resume-download-requests'
+import { registerRecordResumeDownloadTool } from '../../../../src/tools/db/resume-download-requests/record-download'
 
 const rdr = (prisma as any).resumeDownloadRequest as Record<
     string,

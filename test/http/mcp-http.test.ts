@@ -1,9 +1,9 @@
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it, vi } from 'vitest'
-import { config } from '../../src/config.js'
-import { registerMcpHttp } from '../../src/http/mcp-http.js'
-import { logger } from '../../src/logger.js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { config } from '../../src/config'
+import { registerMcpHttp } from '../../src/http/mcp-http'
+import { logger } from '../../src/logger'
 
 describe('MCP HTTP endpoints', () => {
     const origMcpApiKey = config.security.mcpApiKey

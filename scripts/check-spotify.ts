@@ -84,9 +84,7 @@ async function run() {
 
         // Try adapter helpers (getPlaylists / getLikedTracks) if available
         try {
-            const mod = await import(
-                '../src/adapters/spotify/spotify-adapter.js'
-            )
+            const mod = await import('../src/adapters/spotify/spotify-adapter')
             const { getPlaylists, getLikedTracks } = mod
 
             console.error('\nCalling getPlaylists()')

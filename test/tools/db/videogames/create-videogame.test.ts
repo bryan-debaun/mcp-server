@@ -9,7 +9,7 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { registerCreateVideoGameTool } from '../../../../src/tools/db/videogames/create-videogame.js'
+import { registerCreateVideoGameTool } from '../../../../src/tools/db/videogames/create-videogame'
 
 describe('db create-videogame tool', () => {
     it('creates a videogame and normalizes status', async () => {

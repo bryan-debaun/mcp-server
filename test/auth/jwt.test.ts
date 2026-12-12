@@ -17,8 +17,8 @@ import {
     verifyAccessToken,
 } from '../../src/auth/jwt'
 import { requireAdmin } from '../../src/auth/requireAdmin'
-import { config } from '../../src/config.js'
-import { applyTrustProxy } from '../../src/http/trust-proxy.js'
+import { config } from '../../src/config'
+import { applyTrustProxy } from '../../src/http/trust-proxy'
 
 let publicJwk: any
 let privateKey: CryptoKey
@@ -28,7 +28,7 @@ const audience = 'authenticated'
 
 let origJwksUrl: string | undefined
 let origIss: string | undefined
-let origAud: string | undefined
+let origAud: string
 let origSvcKey: string | undefined
 let origAnonKey: string | undefined
 let origJwksFromEnv: boolean
@@ -233,11 +233,11 @@ describe('JWT middleware', () => {
         config.auth.serviceRoleKey = serviceKey
 
         // Mock prisma.auditLog.create and metric
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         p.prisma.auditLog = { create: vi.fn().mockResolvedValue({ id: 1 }) }
 
         config.security.adminIpAllowlist = ['::ffff:127.0.0.1']
-        const m = (await import('../../src/http/metrics-route.js')) as any
+        const m = (await import('../../src/http/metrics-route')) as any
         const incSpy = vi
             .spyOn(m.serviceRoleBypassTotal, 'inc')
             .mockImplementation(() => {})
@@ -275,9 +275,9 @@ describe('JWT middleware', () => {
             config.auth.serviceRoleKey = serviceKey
             config.security.internalAdminKey = 'my-internal-key'
             config.security.adminIpAllowlist = [allowlisted]
-            const p = (await import('../../src/db/index.js')) as any
+            const p = (await import('../../src/db/index')) as any
             p.prisma.auditLog = { create: vi.fn().mockResolvedValue({ id: 1 }) }
-            const m = (await import('../../src/http/metrics-route.js')) as any
+            const m = (await import('../../src/http/metrics-route')) as any
             vi.spyOn(m.serviceRoleBypassTotal, 'inc').mockImplementation(
                 () => {},
             )
@@ -353,7 +353,7 @@ describe('JWT middleware', () => {
         const sub = '00b72aac-2286-48e5-955a-c8012cceb9c5'
         const token = await signFor(sub, { email: 'brn.dbn@gmail.com' })
 
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         const findMany = vi.fn().mockResolvedValue([
             {
                 id: 'local-surrogate-id',
@@ -385,7 +385,7 @@ describe('JWT middleware', () => {
         const logtoStyleSub = 'x7k2p9qm4n'
         const token = await signFor(logtoStyleSub)
 
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         const findMany = vi.fn().mockResolvedValue([
             {
                 id: 'local-surrogate-id',
@@ -408,7 +408,7 @@ describe('JWT middleware', () => {
         const sub = 'shared-subject-value'
         const token = await signFor(sub)
 
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         // Returned in the "wrong" order on purpose: selection must not depend on
         // the order Postgres happens to hand rows back in.
         const findMany = vi.fn().mockResolvedValue([
@@ -428,7 +428,7 @@ describe('JWT middleware', () => {
         const email = 'brn.dbn@gmail.com'
         const token = await signFor(sub, { email })
 
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         const findMany = vi.fn().mockResolvedValue([]) // no identity row yet
         const findUnique = vi.fn().mockResolvedValue({
             id: 'stored-random-uuid',
@@ -445,10 +445,10 @@ describe('JWT middleware', () => {
     })
 
     it('counts and logs an unresolvable subject distinctly from a resolved non-admin (issue #151)', async () => {
-        const { resolveAppRole } = await import('../../src/auth/jwt.js')
-        const m = (await import('../../src/http/metrics-route.js')) as any
-        const { logger } = (await import('../../src/logger.js')) as any
-        const p = (await import('../../src/db/index.js')) as any
+        const { resolveAppRole } = await import('../../src/auth/jwt')
+        const m = (await import('../../src/http/metrics-route')) as any
+        const { logger } = (await import('../../src/logger')) as any
+        const p = (await import('../../src/db/index')) as any
 
         const incSpy = vi
             .spyOn(m.authSubjectUnresolvedTotal, 'inc')
@@ -494,9 +494,9 @@ describe('JWT middleware', () => {
     })
 
     it('reads the app role from a configured custom claim path (#150)', async () => {
-        const { resolveAppRole } = await import('../../src/auth/jwt.js')
+        const { resolveAppRole } = await import('../../src/auth/jwt')
         const orig = config.auth.oidc.roleClaimPaths
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         const findMany = vi.fn()
         p.prisma.profile = { findMany, findUnique: vi.fn() }
 
@@ -525,9 +525,9 @@ describe('JWT middleware', () => {
             paths: string[],
             payload: any,
         ): Promise<any> => {
-            const { resolveAppRole } = await import('../../src/auth/jwt.js')
+            const { resolveAppRole } = await import('../../src/auth/jwt')
             const orig = config.auth.oidc.roleClaimPaths
-            const p = (await import('../../src/db/index.js')) as any
+            const p = (await import('../../src/db/index')) as any
             p.prisma.profile = { findMany: vi.fn(), findUnique: vi.fn() }
             try {
                 config.auth.oidc.roleClaimPaths = paths
@@ -597,7 +597,7 @@ describe('JWT middleware', () => {
             .setExpirationTime('2h')
             .sign(privateKey as any)
 
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         const findUnique = vi.fn()
         p.prisma.profile = { findUnique }
 
@@ -628,7 +628,7 @@ describe('JWT middleware', () => {
             .setExpirationTime('2h')
             .sign(privateKey as any)
 
-        const p = (await import('../../src/db/index.js')) as any
+        const p = (await import('../../src/db/index')) as any
         p.prisma.profile = { findUnique: vi.fn() }
 
         const app = express()

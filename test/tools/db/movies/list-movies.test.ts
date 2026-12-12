@@ -12,7 +12,7 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { registerListMoviesTool } from '../../../../src/tools/db/movies/list-movies.js'
+import { registerListMoviesTool } from '../../../../src/tools/db/movies/list-movies'
 
 describe('db list-movies tool', () => {
     it('returns movies and paging info', async () => {

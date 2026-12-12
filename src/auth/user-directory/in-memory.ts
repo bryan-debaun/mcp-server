@@ -3,7 +3,7 @@ import {
     type DirectoryUser,
     UserAlreadyExistsError,
     type UserDirectory,
-} from './types.js'
+} from './types'
 
 /**
  * In-memory `UserDirectory` for tests.

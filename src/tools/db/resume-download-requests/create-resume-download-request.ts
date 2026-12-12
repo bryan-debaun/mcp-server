@@ -1,13 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { prisma } from '../../../db/index.js'
+import { prisma } from '../../../db/index'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../../github-issues/results.js'
-import { registerTool } from '../../registration.js'
-import { RESUME_QUOTA_MAX, RESUME_QUOTA_WINDOW_DAYS } from './constants.js'
-import { CreateResumeDownloadRequestInputSchema } from './schemas.js'
+} from '../../github-issues/results'
+import { registerTool } from '../../registration'
+import { RESUME_QUOTA_MAX, RESUME_QUOTA_WINDOW_DAYS } from './constants'
+import { CreateResumeDownloadRequestInputSchema } from './schemas'
 
 const name = 'create-resume-download-request'
 const config = {

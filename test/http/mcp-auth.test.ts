@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // /api/books is served by the TSOA controller (which no longer swallows DB
 // errors), so mock the tool layer to keep these auth-middleware tests
 // deterministic and independent of database availability.
-vi.mock('../../src/tools/local.js', () => ({
+vi.mock('../../src/tools/local', () => ({
     callTool: vi.fn(async () => ({ books: [], total: 0 })),
 }))
 
-import { config } from '../../src/config.js'
-import { mcpAuthFailuresTotal } from '../../src/http/metrics-route.js'
-import { registerDbDependentRoutes } from '../../src/http/server.js'
+import { config } from '../../src/config'
+import { mcpAuthFailuresTotal } from '../../src/http/metrics-route'
+import { registerDbDependentRoutes } from '../../src/http/server'
 
 function getCounterValue(counter: any) {
     try {

@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response } from 'express'
-import { config } from '../config.js'
-import { prisma } from '../db/index.js'
-import { serviceRoleBypassTotal } from '../http/metrics-route.js'
-import { logger } from '../logger.js'
+import { config } from '../config'
+import { prisma } from '../db/index'
+import { serviceRoleBypassTotal } from '../http/metrics-route'
+import { logger } from '../logger'
 
 /**
  * Compare IPs in one form. Node reports an IPv4 client as either `127.0.0.1`

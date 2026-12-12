@@ -1,10 +1,10 @@
 import type { Request, Response } from 'express'
-import { capabilitySummary } from '../capabilities.js'
-import { config } from '../config.js'
-import { initPrisma, prisma } from '../db/index.js'
-import { getMigrationStatus } from '../db/migration-status.js'
-import { logger } from '../logger.js'
-import { isReady } from './readiness.js'
+import { capabilitySummary } from '../capabilities'
+import { config } from '../config'
+import { initPrisma, prisma } from '../db/index'
+import { getMigrationStatus } from '../db/migration-status'
+import { logger } from '../logger'
+import { isReady } from './readiness'
 
 /**
  * Run a trivial `SELECT 1` to keep the database connection (and a paused

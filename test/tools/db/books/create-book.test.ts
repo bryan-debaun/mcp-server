@@ -18,7 +18,7 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { registerCreateBookTool } from '../../../../src/tools/db/books/create-book.js'
+import { registerCreateBookTool } from '../../../../src/tools/db/books/create-book'
 
 describe('db create-book tool', () => {
     it('normalizes flexible status input and creates book with canonical status', async () => {

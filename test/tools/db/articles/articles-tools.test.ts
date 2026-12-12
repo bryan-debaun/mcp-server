@@ -15,12 +15,12 @@ vi.mock('../../../../src/db/index', () => ({
     },
 }))
 
-import { prisma } from '../../../../src/db/index.js'
-import { registerCreateArticleTool } from '../../../../src/tools/db/articles/create-article.js'
-import { registerDeleteArticleTool } from '../../../../src/tools/db/articles/delete-article.js'
-import { registerGetArticleTool } from '../../../../src/tools/db/articles/get-article.js'
-import { registerListArticlesTool } from '../../../../src/tools/db/articles/list-articles.js'
-import { registerUpdateArticleTool } from '../../../../src/tools/db/articles/update-article.js'
+import { prisma } from '../../../../src/db/index'
+import { registerCreateArticleTool } from '../../../../src/tools/db/articles/create-article'
+import { registerDeleteArticleTool } from '../../../../src/tools/db/articles/delete-article'
+import { registerGetArticleTool } from '../../../../src/tools/db/articles/get-article'
+import { registerListArticlesTool } from '../../../../src/tools/db/articles/list-articles'
+import { registerUpdateArticleTool } from '../../../../src/tools/db/articles/update-article'
 
 const article = (prisma as any).article as Record<
     string,

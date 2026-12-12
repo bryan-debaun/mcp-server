@@ -26,7 +26,7 @@ afterAll(() => {
     else process.env.MCP_API_KEY = gatewayKey.previous
 })
 
-vi.mock('../../src/auth/jwt.js', () => ({
+vi.mock('../../src/auth/jwt', () => ({
     verifyAccessToken: vi.fn(),
     resolveAppRole: vi.fn(),
 }))
@@ -42,7 +42,7 @@ const book = {
     ratedAt: '2026-01-02T00:00:00.000Z',
 }
 
-vi.mock('../../src/tools/local.js', () => ({
+vi.mock('../../src/tools/local', () => ({
     callTool: vi.fn(async (name: string) => {
         if (name === 'create-book' || name === 'update-book') return book
         if (name === 'delete-book') return {}
@@ -52,9 +52,9 @@ vi.mock('../../src/tools/local.js', () => ({
     }),
 }))
 
-import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt.js'
-import { createHttpApp } from '../../src/http/server.js'
-import { callTool } from '../../src/tools/local.js'
+import { resolveAppRole, verifyAccessToken } from '../../src/auth/jwt'
+import { createHttpApp } from '../../src/http/server'
+import { callTool } from '../../src/tools/local'
 
 const mockCallTool = callTool as unknown as ReturnType<typeof vi.fn>
 let app: Awaited<ReturnType<typeof createHttpApp>>

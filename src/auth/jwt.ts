@@ -1,13 +1,13 @@
 import { NextFunction, Request, Response } from 'express'
 import { createRemoteJWKSet, type JWTPayload, jwtVerify } from 'jose'
-import { config, legacyAuthEnvNames } from '../config.js'
-import { prisma } from '../db/index.js'
+import { config, legacyAuthEnvNames } from '../config'
+import { prisma } from '../db/index'
 import {
     setDbContextClaims,
     TRUSTED_SERVICE_CONTEXT,
-} from '../db/request-context.js'
-import { authSubjectUnresolvedTotal } from '../http/metrics-route.js'
-import { logger } from '../logger.js'
+} from '../db/request-context'
+import { authSubjectUnresolvedTotal } from '../http/metrics-route'
+import { logger } from '../logger'
 
 if (!config.auth.oidc.jwksUrl) {
     logger.warn(

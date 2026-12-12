@@ -4,7 +4,7 @@ import {
     type BetLike,
     betProfit,
     computeMetrics,
-} from '../../../../src/tools/db/bets/metrics.js'
+} from '../../../../src/tools/db/bets/metrics'
 
 describe('betting metrics math (#128)', () => {
     it('converts American odds to decimal', () => {

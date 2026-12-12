@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { logger } from '../logger.js'
-import { prisma } from './index.js'
+import { logger } from '../logger'
+import { prisma } from './index'
 
 /**
  * Detect migrations that exist in the repo but have not been applied to the

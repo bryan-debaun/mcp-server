@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { registerTool } from '../registration.js'
-import { getProjectFields } from './graphql.js'
-import { createErrorResult, createSuccessResult } from './results.js'
-import { GetProjectStatusOptionsInputSchema } from './schemas.js'
+import { registerTool } from '../registration'
+import { getProjectFields } from './graphql'
+import { createErrorResult, createSuccessResult } from './results'
+import { GetProjectStatusOptionsInputSchema } from './schemas'
 
 const name = 'get-project-status-options'
 const toolConfig = {

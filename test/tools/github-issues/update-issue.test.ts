@@ -1,19 +1,19 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../src/tools/github-issues/octokit.js', () => ({
+vi.mock('../../../src/tools/github-issues/octokit', () => ({
     createOctokitClient: vi.fn(),
     parseRepo: (repo: string) => {
         const [owner, repoName] = repo.split('/')
         return { owner, repo: repoName }
     },
 }))
-vi.mock('../../../src/tools/github-issues/label-helper.js', () => ({
+vi.mock('../../../src/tools/github-issues/label-helper', () => ({
     ensureLabelsExist: vi.fn().mockResolvedValue(undefined),
 }))
 
-import * as octokitModule from '../../../src/tools/github-issues/octokit.js'
-import { registerUpdateIssueTool } from '../../../src/tools/github-issues/update-issue.js'
+import * as octokitModule from '../../../src/tools/github-issues/octokit'
+import { registerUpdateIssueTool } from '../../../src/tools/github-issues/update-issue'
 
 describe('update-issue tool', () => {
     let mockServer: any

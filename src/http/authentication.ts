@@ -1,10 +1,10 @@
 import { Request } from 'express'
-import { resolveAppRole, verifyAccessToken } from '../auth/jwt.js'
-import { config } from '../config.js'
+import { resolveAppRole, verifyAccessToken } from '../auth/jwt'
+import { config } from '../config'
 import {
     setDbContextClaims,
     TRUSTED_SERVICE_CONTEXT,
-} from '../db/request-context.js'
+} from '../db/request-context'
 
 /** Build an error carrying an HTTP status so the global handler emits a clean 4xx. */
 function authError(message: string, status: number): Error {

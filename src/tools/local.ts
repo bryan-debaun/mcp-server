@@ -1,5 +1,5 @@
-import { prisma, prismaReady } from '../db/index.js'
-import { registerTools } from './index.js'
+import { prisma, prismaReady } from '../db/index'
+import { registerTools } from './index'
 
 type ToolHandler = (args: any) => Promise<any>
 

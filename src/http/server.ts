@@ -1,22 +1,22 @@
 import cors from 'cors'
 import express from 'express'
-import { config } from '../config.js'
-import { initPrisma } from '../db/index.js'
-import { logger } from '../logger.js'
-import { registerHealthRoute } from './health-route.js'
+import { config } from '../config'
+import { initPrisma } from '../db/index'
+import { logger } from '../logger'
+import { registerHealthRoute } from './health-route'
 import {
     httpRequestDurationSeconds,
     httpRequestsTotal,
     registerMetricsRoute,
-} from './metrics-route.js'
-import { auditAdminCatalogMutations } from './middleware/audit.js'
-import { dbContextMiddleware } from './middleware/db-context.js'
-import { registerPlaybackRoute } from './playback-route.js'
-import { registerProtectedResourceMetadata } from './protected-resource-metadata.js'
-import { registerRoutes } from './routes/index.js'
-import { registerSwaggerRoute } from './swagger-route.js'
-import { applyTrustProxy } from './trust-proxy.js'
-import { RegisterRoutes } from './tsoa-routes.js'
+} from './metrics-route'
+import { auditAdminCatalogMutations } from './middleware/audit'
+import { dbContextMiddleware } from './middleware/db-context'
+import { registerPlaybackRoute } from './playback-route'
+import { registerProtectedResourceMetadata } from './protected-resource-metadata'
+import { registerRoutes } from './routes/index'
+import { registerSwaggerRoute } from './swagger-route'
+import { applyTrustProxy } from './trust-proxy'
+import { RegisterRoutes } from './tsoa-routes'
 
 export async function createHttpApp(): Promise<express.Application> {
     // Backwards-compatible: keep existing behavior when callers expect Prisma initialized
@@ -69,7 +69,7 @@ export async function createHttpApp(): Promise<express.Application> {
     // Book/author catalog routes are served by the TSOA controllers (RegisterRoutes below)
     // Spotify read-only endpoints (require MCP API key when MCP_API_KEY set)
     try {
-        const mod = await import('./spotify-route.js')
+        const mod = await import('./spotify-route')
         mod.registerSpotifyRoute(app)
         logger.info('registered Spotify HTTP routes at /api/spotify/*')
     } catch (e) {
@@ -117,7 +117,7 @@ export async function createHttpApp(): Promise<express.Application> {
 
     // MCP HTTP transport (HTTP Stream + SSE fallback)
     try {
-        const mod = await import('./mcp-http.js')
+        const mod = await import('./mcp-http')
         try {
             mod.registerMcpHttp(app)
             logger.info(
@@ -204,7 +204,7 @@ export function createBasicApp(): express.Application {
 }
 
 // Helper to register DB-dependent routes and optional extras after DB init
-import { mcpAuthMiddleware } from './middleware/mcp-auth.js'
+import { mcpAuthMiddleware } from './middleware/mcp-auth'
 export async function registerDbDependentRoutes(app: any) {
     // Install MCP API key middleware to protect DB-dependent routes when `MCP_API_KEY` is set
     app.use(mcpAuthMiddleware)
@@ -213,7 +213,7 @@ export async function registerDbDependentRoutes(app: any) {
 
     // Spotify read-only endpoints (require MCP API key when MCP_API_KEY set)
     try {
-        const mod = await import('./spotify-route.js')
+        const mod = await import('./spotify-route')
         mod.registerSpotifyRoute(app)
         logger.info('registered Spotify HTTP routes at /api/spotify/*')
     } catch (e) {
@@ -269,7 +269,7 @@ export async function registerDbDependentRoutes(app: any) {
 }
 
 import { WebSocketServer } from 'ws'
-import { WsServerTransport } from './mcp-ws.js'
+import { WsServerTransport } from './mcp-ws'
 
 export async function startHttpServer(
     port: number,
@@ -302,7 +302,7 @@ export async function startHttpServer(
 
                         const transport = new WsServerTransport(ws as any)
                         // We will import the MCP server lazily so this module doesn't need a direct dependency cycle
-                        import('../server.js')
+                        import('../server')
                             .then((mod) => {
                                 // create a temporary server instance for this connection
                                 const serverInstance = mod.createServer()
@@ -334,7 +334,7 @@ export async function startHttpServer(
             // Register MCP HTTP transport immediately — no DB dependency at route-registration
             // time. Tool handlers that need Prisma will lazily call initPrisma themselves.
             try {
-                const mod = await import('./mcp-http.js')
+                const mod = await import('./mcp-http')
                 mod.registerMcpHttp(app)
                 logger.info(
                     'registered MCP HTTP transport (routes mounted at /mcp)',
@@ -362,7 +362,7 @@ export async function startHttpServer(
 
                     // Mark readiness so readiness probes return success
                     try {
-                        const { setReady } = await import('./readiness.js')
+                        const { setReady } = await import('./readiness')
                         setReady(true)
                     } catch (err) {
                         logger.error('failed to set readiness flag', err)

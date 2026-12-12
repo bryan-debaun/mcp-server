@@ -7,8 +7,8 @@ vi.mock('../../src/adapters/spotify/spotify-adapter', () => ({
     startSpotifyAdapter: mockStart,
 }))
 
-import { config } from '../../src/config.js'
-import { registerDbDependentRoutes } from '../../src/http/server.js'
+import { config } from '../../src/config'
+import { registerDbDependentRoutes } from '../../src/http/server'
 
 describe('Spotify adapter auto-start', () => {
     const origEnabled = config.spotify.enabled

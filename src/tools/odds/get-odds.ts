@@ -4,13 +4,13 @@ import {
     getEventOdds,
     getOdds,
     type OddsApiEventOdds,
-} from '../../adapters/odds/the-odds-api.js'
+} from '../../adapters/odds/the-odds-api'
 import {
     createErrorResult,
     createSuccessResult,
-} from '../github-issues/results.js'
-import { registerTool } from '../registration.js'
-import { GetOddsInputSchema } from './schemas.js'
+} from '../github-issues/results'
+import { registerTool } from '../registration'
+import { GetOddsInputSchema } from './schemas'
 
 const name = 'get-odds'
 const config = {

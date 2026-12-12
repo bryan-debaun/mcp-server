@@ -1,6 +1,6 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
-import { initPrisma, prisma } from '../../src/db/index.js'
+import { initPrisma, prisma } from '../../src/db/index'
 
 const argv = yargs(hideBin(process.argv))
     .option('batch-size', { type: 'number', default: 100 })
@@ -80,7 +80,7 @@ export default async function backfill(batchSize = Number(argv['batch-size'])) {
     console.log(`Backfill completed: processed=${processed}`)
 
     try {
-        const metrics = await import('../../src/http/metrics-route.js')
+        const metrics = await import('../../src/http/metrics-route')
         if (!argv['dry-run']) {
             metrics.bookAggregatesLastBackfillTimestamp?.set?.(
                 Math.floor(Date.now() / 1000),

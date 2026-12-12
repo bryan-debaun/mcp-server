@@ -16,10 +16,10 @@ import {
     getPlaylists,
     startSpotifyAdapter,
     stopSpotifyAdapter,
-} from '../../src/adapters/spotify/spotify-adapter.js'
-import { config } from '../../src/config.js'
-import { getPlayback, setPlayback } from '../../src/http/playback-store.js'
-import { logger } from '../../src/logger.js'
+} from '../../src/adapters/spotify/spotify-adapter'
+import { config } from '../../src/config'
+import { getPlayback, setPlayback } from '../../src/http/playback-store'
+import { logger } from '../../src/logger'
 
 // ---------------------------------------------------------------------------
 // Helpers

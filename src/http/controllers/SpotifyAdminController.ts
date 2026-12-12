@@ -9,8 +9,8 @@ import {
     SuccessResponse,
     Tags,
 } from 'tsoa'
-import { config } from '../../config.js'
-import { logger } from '../../logger.js'
+import { config } from '../../config'
+import { logger } from '../../logger'
 
 interface SeedRequest {
     code?: string
@@ -116,7 +116,7 @@ export class SpotifyAdminController extends Controller {
             // Seed the token into the adapter in-process so it's used immediately
             // (the adapter reads its own override, not process.env).
             const adapter = await import(
-                '../../adapters/spotify/spotify-adapter.js'
+                '../../adapters/spotify/spotify-adapter'
             )
             adapter.setSpotifyRefreshToken(refreshToken)
 

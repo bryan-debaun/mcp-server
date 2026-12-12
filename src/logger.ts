@@ -1,5 +1,5 @@
 import pino from 'pino'
-import { config } from './config.js'
+import { config } from './config'
 
 // Base pino logger: pretty output in development (via pino-pretty), plain JSON
 // in production, and silenced in tests (config.logLevel === 'silent').

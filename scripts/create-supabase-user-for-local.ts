@@ -20,7 +20,7 @@ if (fs.existsSync(envLocalPath)) {
     console.error(`Loaded ${envLocalPath}`)
 }
 
-import { initPrisma, prisma } from '../src/db/index.js'
+import { initPrisma, prisma } from '../src/db/index'
 
 async function main() {
     const email = process.argv[2]

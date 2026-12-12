@@ -5,7 +5,7 @@ import {
     createMcpClient,
     type McpClientOptions,
     normalizeBaseUrl,
-} from '../../packages/mcp-client/src/index.js'
+} from '../../packages/mcp-client/src/index'
 
 /**
  * Build a client whose axios instance never touches the network: the adapter

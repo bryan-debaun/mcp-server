@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { type DataTable, Given, Then, When } from '@cucumber/cucumber'
-import { config } from '../../src/config.js'
-import { mutableConfig, type ServerWorld } from '../support/world.js'
+import { config } from '../../src/config'
+import { mutableConfig, type ServerWorld } from '../support/world'
 
 // --- setup --------------------------------------------------------------------
 

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 // Mock the tool layer so these controller-wiring tests are deterministic and
 // independent of database availability. (Previously they relied on the
 // controllers swallowing DB errors into an empty 200 — that masking is gone.)
-vi.mock('../../src/tools/local.js', () => ({
+vi.mock('../../src/tools/local', () => ({
     callTool: vi.fn(async (name: string) => {
         if (name === 'list-movies') return { movies: [], total: 0 }
         if (name === 'get-movie') throw new Error('Movie not found')
@@ -12,7 +12,7 @@ vi.mock('../../src/tools/local.js', () => ({
     }),
 }))
 
-import { startHttpServer } from '../../src/http/server.js'
+import { startHttpServer } from '../../src/http/server'
 
 describe('tsoa movies controller', () => {
     let server: Server

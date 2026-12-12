@@ -25,9 +25,9 @@ import {
     type PathsObject,
     type SchemaObject,
 } from 'openapi3-ts/oas30'
-import { zodRoutes } from '../src/http/routes/index.js'
-import { operations } from '../src/openapi/operations.js'
-import { registry } from '../src/openapi/registry.js'
+import { zodRoutes } from '../src/http/routes/index'
+import { operations } from '../src/openapi/operations'
+import { registry } from '../src/openapi/registry'
 
 const specPath = join(
     dirname(fileURLToPath(import.meta.url)),

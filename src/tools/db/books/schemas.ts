@@ -1,6 +1,6 @@
 // Input schemas for book-related MCP tools
 import { z } from 'zod'
-import '../../../openapi/extend.js'
+import '../../../openapi/extend'
 
 /** Reading/watching/playing status; published as the `ItemStatus` component. */
 export const ItemStatusSchema = z

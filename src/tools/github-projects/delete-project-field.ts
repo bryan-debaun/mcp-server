@@ -1,18 +1,18 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { registerTool } from '../registration.js'
+import { registerTool } from '../registration'
 import {
     clearProjectCache,
     deleteProjectField,
     getProjectFields,
-} from './graphql.js'
+} from './graphql'
 import {
     createErrorResult,
     createFieldNotFoundError,
     createPermissionError,
     createSuccessResult,
-} from './results.js'
-import { DeleteProjectFieldInputSchema } from './schemas.js'
+} from './results'
+import { DeleteProjectFieldInputSchema } from './schemas'
 
 const name = 'delete-project-field'
 const config = {

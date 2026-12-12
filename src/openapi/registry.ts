@@ -1,5 +1,5 @@
 import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi'
-import './extend.js'
+import './extend'
 
 /**
  * The one registry every Zod-declared REST route adds itself to (ADR 0010).

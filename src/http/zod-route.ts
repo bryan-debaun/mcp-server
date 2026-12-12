@@ -14,11 +14,11 @@
  */
 import type { Application, Request, RequestHandler } from 'express'
 import { z } from 'zod'
-import { config } from '../config.js'
-import { logger } from '../logger.js'
-import { registry } from '../openapi/registry.js'
-import { expressAuthentication } from './authentication.js'
-import { httpError } from './controllers/_http-errors.js'
+import { config } from '../config'
+import { logger } from '../logger'
+import { registry } from '../openapi/registry'
+import { expressAuthentication } from './authentication'
+import { httpError } from './controllers/_http-errors'
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete'
 

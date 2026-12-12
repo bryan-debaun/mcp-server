@@ -8,7 +8,7 @@ import {
     evPerUnit,
     findArbitrage,
     impliedProb,
-} from '../../../src/tools/odds/odds-math.js'
+} from '../../../src/tools/odds/odds-math'
 
 describe('odds-math (#129)', () => {
     it('converts between American and decimal', () => {

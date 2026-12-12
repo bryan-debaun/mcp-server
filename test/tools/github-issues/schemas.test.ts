@@ -8,7 +8,7 @@ import {
     IssueNumberSchema,
     RepoSchema,
     UpdateIssueInputSchema,
-} from '../../../src/tools/github-issues/schemas.js'
+} from '../../../src/tools/github-issues/schemas'
 
 describe('schemas', () => {
     describe('RepoSchema', () => {

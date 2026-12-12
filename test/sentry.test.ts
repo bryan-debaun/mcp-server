@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { config } from '../src/config.js'
-import {
-    logger,
-    setBreadcrumbReporter,
-    setErrorReporter,
-} from '../src/logger.js'
-import { initSentry } from '../src/sentry.js'
+import { config } from '../src/config'
+import { logger, setBreadcrumbReporter, setErrorReporter } from '../src/logger'
+import { initSentry } from '../src/sentry'
 
 describe('Sentry / logger error bridge', () => {
     afterEach(() => setErrorReporter(null))

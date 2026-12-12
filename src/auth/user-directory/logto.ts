@@ -1,11 +1,11 @@
-import { config } from '../../config.js'
-import { logger } from '../../logger.js'
+import { config } from '../../config'
+import { logger } from '../../logger'
 import {
     type CreateUserInput,
     type DirectoryUser,
     UserAlreadyExistsError,
     type UserDirectory,
-} from './types.js'
+} from './types'
 
 interface LogtoUser {
     id: string

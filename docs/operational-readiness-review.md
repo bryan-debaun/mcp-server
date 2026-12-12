@@ -111,7 +111,7 @@ GitHub automation callers      ─┘                                  ├→ Gi
 > **Corrected 2026-07-31 (finding C).** The description below was wrong: it cited a `render.yaml` build command that Render **ignores** for Docker services, and claimed the seed runs at deploy time (it does not). Verified against the `Dockerfile` and `deploy/render.yaml` as they stand.
 
 - **Platform:** Render web service, `runtime: docker`, `plan: starter`, `branch: main`, `autoDeploy: true` → **every push to `main` triggers a production deploy.**
-- **Build:** driven entirely by the `Dockerfile` (multi-stage `node:24-alpine`). Render **ignores `buildCommand`/`startCommand` for Docker services** — the Dockerfile is the source of truth. It runs `pnpm run build` (= `prisma generate && tsoa spec-and-routes && tsc && build:seed`) and ships a pruned, production-only `node_modules`.
+- **Build:** driven entirely by the `Dockerfile` (multi-stage `node:24-alpine`). Render **ignores `buildCommand`/`startCommand` for Docker services** — the Dockerfile is the source of truth. It runs `pnpm run build` (= `prisma generate && tsoa spec-and-routes && tsc && tsdown`; `tsc` only type-checks since #225) and ships a pruned, production-only `node_modules`.
 - **Start + migrations:** the Dockerfile `CMD` is
   ```sh
   sh -c "pnpm exec prisma migrate deploy || echo '[boot] prisma migrate deploy failed; starting anyway'; exec node dist/index.js"

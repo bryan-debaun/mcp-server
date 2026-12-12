@@ -9,8 +9,8 @@ import {
     SuccessResponse,
     Tags,
 } from 'tsoa'
-import { callTool } from '../../tools/local.js'
-import { httpError, isNotFound, isValidationError } from './_http-errors.js'
+import { callTool } from '../../tools/local'
+import { httpError, isNotFound, isValidationError } from './_http-errors'
 
 /** JSON Resume private contact fields — never returned by the public GET. */
 export interface ResumePrivateContact {

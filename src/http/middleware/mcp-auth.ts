@@ -1,12 +1,12 @@
 import type { NextFunction, Request, Response } from 'express'
-import { config } from '../../config.js'
+import { config } from '../../config'
 import {
     setDbContextClaims,
     TRUSTED_SERVICE_CONTEXT,
-} from '../../db/request-context.js'
-import { logger } from '../../logger.js'
-import { mcpAuthFailuresTotal } from '../metrics-route.js'
-import { wwwAuthenticateValue } from '../protected-resource-metadata.js'
+} from '../../db/request-context'
+import { logger } from '../../logger'
+import { mcpAuthFailuresTotal } from '../metrics-route'
+import { wwwAuthenticateValue } from '../protected-resource-metadata'
 
 /**
  * Reject with a 401 that tells a standards-based client where to look (#152).

@@ -9,7 +9,7 @@ vi.mock('../../../src/db/index', () => ({
     },
 }))
 
-import { registerGetUserTool } from '../../../src/tools/db/get-user.js'
+import { registerGetUserTool } from '../../../src/tools/db/get-user'
 
 describe('db get-user tool', () => {
     it('returns a user when id provided', async () => {

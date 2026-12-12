@@ -135,6 +135,32 @@
             "linter": {
                 "rules": { "suspicious": { "noEmptyBlockStatements": "off" } }
             }
+        },
+        {
+            "includes": [
+                "src/**/*.ts",
+                "test/**/*.ts",
+                "features/**/*.ts",
+                "scripts/**/*.ts",
+                "prisma/**/*.ts"
+            ],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noRestrictedImports": {
+                            "level": "error",
+                            "options": {
+                                "patterns": [
+                                    {
+                                        "group": ["./**/*.js", "../**/*.js"],
+                                        "message": "Drop the .js: relative imports are extensionless here (moduleResolution bundler + tsdown, #225). packages/mcp-client is the exception; it is published and built by plain tsc."
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
         }
     ],
     "assist": {

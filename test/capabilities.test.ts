@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../src/logger.js', () => ({
+vi.mock('../src/logger', () => ({
     logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
@@ -8,9 +8,9 @@ import {
     capabilitySummary,
     logCapabilityWarnings,
     resolveCapabilities,
-} from '../src/capabilities.js'
-import { config } from '../src/config.js'
-import { logger } from '../src/logger.js'
+} from '../src/capabilities'
+import { config } from '../src/config'
+import { logger } from '../src/logger'
 
 const mockWarn = logger.warn as unknown as ReturnType<typeof vi.fn>
 

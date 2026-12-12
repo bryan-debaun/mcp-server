@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { registerDbTools } from './db/index.js'
-import { registerGitHubIssuesTools } from './github-issues/index.js'
-import { registerGitHubProjectsTools } from './github-projects/index.js'
-import { registerOddsTools } from './odds/index.js'
+import { registerDbTools } from './db/index'
+import { registerGitHubIssuesTools } from './github-issues/index'
+import { registerGitHubProjectsTools } from './github-projects/index'
+import { registerOddsTools } from './odds/index'
 
 /**
  * Registers all tool categories with the MCP server.

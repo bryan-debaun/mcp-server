@@ -8,8 +8,8 @@ import {
     SuccessResponse,
     Tags,
 } from 'tsoa'
-import { logger } from '../../logger.js'
-import { getPlayback, PlaybackState } from '../playback-store.js'
+import { logger } from '../../logger'
+import { getPlayback, PlaybackState } from '../playback-store'
 
 /**
  * Minimal typed responses for client generation. These intentionally mirror
@@ -67,7 +67,7 @@ export class SpotifyController extends Controller {
     ): Promise<LikedTracksResponse> {
         try {
             const { getLikedTracks } = await import(
-                '../../adapters/spotify/spotify-adapter.js'
+                '../../adapters/spotify/spotify-adapter'
             )
             const res: any = await getLikedTracks(
                 Number(limit ?? 20),
@@ -97,7 +97,7 @@ export class SpotifyController extends Controller {
     ): Promise<PlaylistsResponse> {
         try {
             const { getPlaylists } = await import(
-                '../../adapters/spotify/spotify-adapter.js'
+                '../../adapters/spotify/spotify-adapter'
             )
             const res: any = await getPlaylists(
                 Number(limit ?? 20),

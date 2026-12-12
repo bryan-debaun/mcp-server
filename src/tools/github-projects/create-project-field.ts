@@ -1,17 +1,17 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { registerTool } from '../registration.js'
+import { registerTool } from '../registration'
 import {
     clearProjectCache,
     createProjectField,
     getProjectFields,
-} from './graphql.js'
+} from './graphql'
 import {
     createErrorResult,
     createPermissionError,
     createSuccessResult,
-} from './results.js'
-import { CreateProjectFieldInputSchema } from './schemas.js'
+} from './results'
+import { CreateProjectFieldInputSchema } from './schemas'
 
 const name = 'create-project-field'
 const config = {
