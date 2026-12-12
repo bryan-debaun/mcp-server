@@ -125,6 +125,7 @@
                 "src/logger.ts",
                 "test/**/*.ts",
                 "scripts/**/*.ts",
+                "scripts/**/*.mjs",
                 "prisma/**/*.ts"
             ],
             "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
