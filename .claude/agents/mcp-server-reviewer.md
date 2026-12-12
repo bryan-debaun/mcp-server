@@ -40,7 +40,7 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 ## Review Checklist
 
 ### Build & Tests
-- [ ] `pnpm run build` succeeds (no tsc errors; `prisma generate` ran if schema changed; `tsoa` regenerated if a controller changed)
+- [ ] `pnpm run build` succeeds (no tsc errors; `prisma generate` ran if schema changed; `build:spec` rerun and `openapi/openapi.json` committed if a route or controller changed)
 - [ ] `pnpm run typecheck` clean; `pnpm run test` passes with no regressions
 - [ ] New behavior has new tests; edge cases and error paths covered
 - [ ] Integration gates (`RUN_DB_INTEGRATION`, `RUN_GITHUB_PROJECTS_INTEGRATION`) not accidentally removed
@@ -50,7 +50,7 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 - [ ] No orphaned `TODO` comments — each should reference a GitHub issue
 - [ ] Zod schemas present for all new MCP tool inputs, with `description` fields
 - [ ] New MCP tools registered in `src/tools/index.ts` and documented in README
-- [ ] REST is added as a TSOA controller delegating to `callTool` — logic not duplicated in the controller
+- [ ] REST is added as a Zod route (`defineRoute`, `src/http/routes/`; not a new TSOA controller) delegating to `callTool` — logic not duplicated in the controller
 - [ ] `openapi/openapi.json` regenerated and committed when a controller changed; review its diff as the REST contract change
 - [ ] ESM import paths use `.js` extension (even for `.ts` source); no `require()`
 - [ ] Prisma schema changes: migration file present, `prisma generate` in build, matching stub method added in `src/db/index.ts`

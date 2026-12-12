@@ -850,219 +850,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ItemStatus": {
-				"type": "string",
-				"enum": [
-					"NOT_STARTED",
-					"IN_PROGRESS",
-					"COMPLETED"
-				]
-			},
-			"BookWithAuthors": {
-				"description": "Book with author information",
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"isbn": {
-						"type": "string"
-					},
-					"publishedAt": {
-						"type": "string"
-					},
-					"status": {
-						"$ref": "#/components/schemas/ItemStatus"
-					},
-					"createdAt": {
-						"type": "string"
-					},
-					"updatedAt": {
-						"type": "string"
-					},
-					"rating": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"review": {
-						"type": "string",
-						"nullable": true
-					},
-					"ratedAt": {
-						"type": "string",
-						"nullable": true
-					},
-					"authors": {
-						"items": {
-							"properties": {
-								"name": {
-									"type": "string"
-								},
-								"id": {
-									"type": "number",
-									"format": "double"
-								}
-							},
-							"required": [
-								"name",
-								"id"
-							],
-							"type": "object"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"status",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ListBooksResponse": {
-				"description": "List books response",
-				"properties": {
-					"books": {
-						"items": {
-							"$ref": "#/components/schemas/BookWithAuthors"
-						},
-						"type": "array"
-					},
-					"total": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"books",
-					"total"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Book": {
-				"description": "Book representation - force TSOA refresh",
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"isbn": {
-						"type": "string"
-					},
-					"publishedAt": {
-						"type": "string"
-					},
-					"status": {
-						"$ref": "#/components/schemas/ItemStatus"
-					},
-					"createdAt": {
-						"type": "string"
-					},
-					"updatedAt": {
-						"type": "string"
-					},
-					"rating": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"review": {
-						"type": "string",
-						"nullable": true
-					},
-					"ratedAt": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"status",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateBookRequest": {
-				"description": "Create book request",
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"status": {
-						"$ref": "#/components/schemas/ItemStatus"
-					},
-					"description": {
-						"type": "string"
-					},
-					"isbn": {
-						"type": "string"
-					},
-					"publishedAt": {
-						"type": "string"
-					},
-					"authorIds": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"title"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateBookRequest": {
-				"description": "Update book request",
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"status": {
-						"$ref": "#/components/schemas/ItemStatus"
-					},
-					"description": {
-						"type": "string"
-					},
-					"isbn": {
-						"type": "string"
-					},
-					"publishedAt": {
-						"type": "string"
-					},
-					"authorIds": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
 			"BetMarket": {
 				"type": "string",
 				"enum": [
@@ -1810,6 +1597,247 @@
 				},
 				"type": "object",
 				"additionalProperties": false
+			},
+			"ListBooksResponse": {
+				"type": "object",
+				"properties": {
+					"books": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BookWithAuthors"
+						}
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"books",
+					"total"
+				],
+				"description": "List books response",
+				"additionalProperties": false
+			},
+			"BookWithAuthors": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"isbn": {
+						"type": "string"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"authors": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "number",
+									"format": "double"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"name"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"description": "Book with author information",
+				"additionalProperties": false
+			},
+			"ItemStatus": {
+				"type": "string",
+				"enum": [
+					"NOT_STARTED",
+					"IN_PROGRESS",
+					"COMPLETED"
+				]
+			},
+			"Book": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"isbn": {
+						"type": "string"
+					},
+					"publishedAt": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"description": "Book representation - force TSOA refresh",
+				"additionalProperties": false
+			},
+			"CreateBookRequest": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string",
+						"description": "Book title"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"description": {
+						"type": "string",
+						"description": "Book description"
+					},
+					"isbn": {
+						"type": "string",
+						"description": "ISBN (optional, must be unique)"
+					},
+					"publishedAt": {
+						"type": "string",
+						"description": "Publication date (ISO 8601 format)"
+					},
+					"rating": {
+						"type": "number",
+						"description": "Your rating (1-10 scale, optional)",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"description": "Your review text (optional)"
+					},
+					"authorIds": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"description": "Array of author IDs to associate with this book"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"additionalProperties": false,
+				"description": "Create book request"
+			},
+			"UpdateBookRequest": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string",
+						"description": "Book title"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"description": {
+						"type": "string",
+						"description": "Book description"
+					},
+					"rating": {
+						"type": "number",
+						"description": "Your rating (1-10 scale, optional)",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"description": "Your review text (optional)"
+					},
+					"isbn": {
+						"type": "string",
+						"description": "ISBN (must be unique)"
+					},
+					"publishedAt": {
+						"type": "string",
+						"description": "Publication date (ISO 8601 format)"
+					},
+					"authorIds": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"description": "Array of author IDs to associate with this book"
+					}
+				},
+				"additionalProperties": false,
+				"description": "Update book request"
 			}
 		},
 		"securitySchemes": {
@@ -3103,311 +3131,6 @@
 				]
 			}
 		},
-		"/api/books": {
-			"get": {
-				"operationId": "ListBooks",
-				"responses": {
-					"200": {
-						"description": "Books retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ListBooksResponse"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Internal server error"
-					}
-				},
-				"description": "List books with optional filtering",
-				"summary": "Get a list of books",
-				"tags": [
-					"Books"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"description": "Filter by author ID",
-						"in": "query",
-						"name": "authorId",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"description": "Minimum average rating (1-10)",
-						"in": "query",
-						"name": "minRating",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"description": "Search in title and description",
-						"in": "query",
-						"name": "search",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "status",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/ItemStatus"
-						}
-					},
-					{
-						"description": "Maximum number of results (default 50)",
-						"in": "query",
-						"name": "limit",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"description": "Number of results to skip (default 0)",
-						"in": "query",
-						"name": "offset",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"post": {
-				"operationId": "CreateBook",
-				"responses": {
-					"201": {
-						"description": "Book created successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Book"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request"
-					},
-					"401": {
-						"description": "Unauthorized"
-					},
-					"500": {
-						"description": "Internal server error"
-					}
-				},
-				"description": "Create a new book (admin only)",
-				"summary": "Create a new book",
-				"tags": [
-					"Books"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"description": "Book data",
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateBookRequest",
-								"description": "Book data"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/api/books/{id}": {
-			"get": {
-				"operationId": "GetBook",
-				"responses": {
-					"200": {
-						"description": "Book retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/BookWithAuthors"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid book ID"
-					},
-					"404": {
-						"description": "Book not found"
-					}
-				},
-				"description": "Get a book by ID",
-				"summary": "Get book details by ID",
-				"tags": [
-					"Books"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"description": "Book ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"put": {
-				"operationId": "UpdateBook",
-				"responses": {
-					"200": {
-						"description": "Book updated successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Book"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request"
-					},
-					"401": {
-						"description": "Unauthorized"
-					},
-					"404": {
-						"description": "Book not found"
-					},
-					"500": {
-						"description": "Internal server error"
-					}
-				},
-				"description": "Update a book (admin only)",
-				"summary": "Update an existing book",
-				"tags": [
-					"Books"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"description": "Book ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"description": "Updated book data",
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateBookRequest",
-								"description": "Updated book data"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteBook",
-				"responses": {
-					"200": {
-						"description": "Book deleted successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid book ID"
-					},
-					"401": {
-						"description": "Unauthorized"
-					},
-					"404": {
-						"description": "Book not found"
-					},
-					"500": {
-						"description": "Internal server error"
-					}
-				},
-				"description": "Delete a book (admin only)",
-				"summary": "Delete a book by ID",
-				"tags": [
-					"Books"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"description": "Book ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
 		"/api/bets": {
 			"get": {
 				"operationId": "ListBets",
@@ -4338,6 +4061,308 @@
 						}
 					}
 				]
+			}
+		},
+		"/api/books": {
+			"get": {
+				"operationId": "ListBooks",
+				"summary": "Get a list of books",
+				"description": "List books with optional filtering",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Filter by author ID",
+						"name": "authorId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Minimum average rating (1-10)",
+						"name": "minRating",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Search in title and description",
+						"name": "search",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/ItemStatus"
+						},
+						"required": false,
+						"name": "status",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Books retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListBooksResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				}
+			},
+			"post": {
+				"operationId": "CreateBook",
+				"summary": "Create a new book",
+				"description": "Create a new book (admin only)",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"description": "Book data",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateBookRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Book created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Book"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				}
+			}
+		},
+		"/api/books/{id}": {
+			"get": {
+				"operationId": "GetBook",
+				"summary": "Get book details by ID",
+				"description": "Get a book by ID",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Book ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Book retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BookWithAuthors"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid book ID"
+					},
+					"404": {
+						"description": "Book not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateBook",
+				"summary": "Update an existing book",
+				"description": "Update a book (admin only)",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Book ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"description": "Updated book data",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateBookRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Book updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Book"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Book not found"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteBook",
+				"summary": "Delete a book by ID",
+				"description": "Delete a book (admin only)",
+				"tags": [
+					"Books"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Book ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Book deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid book ID"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Book not found"
+					},
+					"500": {
+						"description": "Internal server error"
+					}
+				}
 			}
 		}
 	},
