@@ -1,13 +1,14 @@
 // The Movie aggregate and its rules (ADR 0011). Pure: imports only from
 // `src/domain/` (enforced by Biome).
 //
-// As with books, status and rating still live on the movie's own row until
-// the expand migration (#232) moves them to `LibraryEntry` and `Review`.
+// As with books, status and rating are part of the aggregate as the API shows
+// them, and live in `LibraryEntry` and `Review` in the database (#232).
 
 import type { CatalogRepository } from '../../domain/catalog-repository'
 import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import { type Rating, ratingChange } from '../../domain/rating'
+import { toReleaseDate } from '../../domain/release-date'
 
 /** A movie as read. */
 export interface Movie {
@@ -82,7 +83,7 @@ export function draftMovie(input: MovieChanges, now: Date): MovieDraft {
         description: input.description ?? null,
         iasn: input.iasn ?? null,
         imdbId: input.imdbId ?? null,
-        releasedAt: input.releasedAt ?? null,
+        releasedAt: toReleaseDate(input.releasedAt),
         status: input.status ?? 'NOT_STARTED',
         rating: rated.rating ?? null,
         ratedAt: rated.ratedAt ?? null,
@@ -97,7 +98,9 @@ export function patchMovie(input: MovieChanges, now: Date): MoviePatch {
     if (input.description !== undefined) patch.description = input.description
     if (input.iasn !== undefined) patch.iasn = input.iasn
     if (input.imdbId !== undefined) patch.imdbId = input.imdbId
-    if (input.releasedAt !== undefined) patch.releasedAt = input.releasedAt
+    if (input.releasedAt !== undefined) {
+        patch.releasedAt = toReleaseDate(input.releasedAt)
+    }
     if (input.status !== undefined) patch.status = input.status
     if (input.review !== undefined) patch.review = input.review
     return patch

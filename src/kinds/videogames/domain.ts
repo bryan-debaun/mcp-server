@@ -1,13 +1,15 @@
 // The VideoGame aggregate and its rules (ADR 0011). Pure: imports only from
 // `src/domain/` (enforced by Biome).
 //
-// As with books and movies, status and rating still live on the game's own
-// row until the expand migration (#232).
+// As with books and movies, status and rating are part of the aggregate as
+// the API shows them, and live in `LibraryEntry` and `Review` in the database
+// (#232).
 
 import type { CatalogRepository } from '../../domain/catalog-repository'
 import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import { type Rating, ratingChange } from '../../domain/rating'
+import { toReleaseDate } from '../../domain/release-date'
 
 /** Where I play a game. The database enum lists the same three. */
 export const PLATFORMS = ['PlayStation', 'Xbox', 'PC'] as const
@@ -109,7 +111,7 @@ export function draftVideoGame(
         description: input.description ?? null,
         platform: toPlatform(input.platform),
         igdbId: input.igdbId ?? null,
-        releasedAt: input.releasedAt ?? null,
+        releasedAt: toReleaseDate(input.releasedAt),
         status: input.status ?? 'NOT_STARTED',
         rating: rated.rating ?? null,
         ratedAt: rated.ratedAt ?? null,
@@ -129,7 +131,9 @@ export function patchVideoGame(
         patch.platform = toPlatform(input.platform)
     }
     if (input.igdbId !== undefined) patch.igdbId = input.igdbId
-    if (input.releasedAt !== undefined) patch.releasedAt = input.releasedAt
+    if (input.releasedAt !== undefined) {
+        patch.releasedAt = toReleaseDate(input.releasedAt)
+    }
     if (input.status !== undefined) patch.status = input.status
     if (input.review !== undefined) patch.review = input.review
     return patch

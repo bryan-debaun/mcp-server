@@ -4,6 +4,23 @@ import pkg from '@prisma/client'
 const { PrismaClient } = pkg as any
 
 import { PrismaPg } from '@prisma/adapter-pg'
+import { ConflictError } from '../src/domain/errors'
+import { type AuthorRepository, draftAuthor } from '../src/kinds/authors/domain'
+import { createPrismaAuthorRepository } from '../src/kinds/authors/prisma-repository'
+import { type BookRepository, draftBook } from '../src/kinds/books/domain'
+import { createPrismaBookRepository } from '../src/kinds/books/prisma-repository'
+import {
+    type ContentCreatorRepository,
+    draftContentCreator,
+} from '../src/kinds/content-creators/domain'
+import { createPrismaContentCreatorRepository } from '../src/kinds/content-creators/prisma-repository'
+import { draftMovie, type MovieRepository } from '../src/kinds/movies/domain'
+import { createPrismaMovieRepository } from '../src/kinds/movies/prisma-repository'
+import {
+    draftVideoGame,
+    type VideoGameRepository,
+} from '../src/kinds/videogames/domain'
+import { createPrismaVideoGameRepository } from '../src/kinds/videogames/prisma-repository'
 import { cptsdArticle } from './seed-data/cptsd'
 import { resumeSkeleton } from './seed-data/resume'
 
@@ -65,7 +82,31 @@ async function ensureCanonicalContent(db: any) {
     }
 }
 
-export async function runSeed(prismaClient?: any) {
+/** The catalog repositories the seed writes sample data through. */
+export interface CatalogRepositories {
+    authors: AuthorRepository
+    books: BookRepository
+    movies: MovieRepository
+    videoGames: VideoGameRepository
+    contentCreators: ContentCreatorRepository
+}
+
+/** The Prisma repositories, over the seed's own client. */
+function catalogRepositories(db: any): CatalogRepositories {
+    const client = async () => db
+    return {
+        authors: createPrismaAuthorRepository(client),
+        books: createPrismaBookRepository(client),
+        movies: createPrismaMovieRepository(client),
+        videoGames: createPrismaVideoGameRepository(client),
+        contentCreators: createPrismaContentCreatorRepository(client),
+    }
+}
+
+export async function runSeed(
+    prismaClient?: any,
+    repositories?: CatalogRepositories,
+) {
     const db = prismaClient ?? getPrisma()
 
     // Canonical content is ensured on every run, even when the DB is already seeded.
@@ -137,220 +178,193 @@ export async function runSeed(prismaClient?: any) {
 
     console.log('Created admin profiles:', { bryanAdmin, admin })
 
-    // Create sample authors
-    const author1 = await db.author.upsert({
-        where: { id: 1 },
-        update: {},
-        create: {
+    // Sample catalog data, through the kinds' repositories, so it is written
+    // the way the API writes it: both shapes while #232's expand is live.
+    const catalog = repositories ?? catalogRepositories(db)
+    const now = new Date()
+    const added = <T>(what: string, write: Promise<T>) =>
+        write.catch((err) => {
+            // A half-seeded database: keep what is there, add the rest.
+            if (err instanceof ConflictError) {
+                console.log(`${what} already present; skipped`)
+                return null
+            }
+            throw err
+        })
+
+    const author1 = await catalog.authors.create(
+        draftAuthor({
             name: 'Brandon Sanderson',
             bio: 'American fantasy and science fiction writer',
             website: 'https://www.brandonsanderson.com',
-        },
-    })
-
-    const author2 = await db.author.upsert({
-        where: { id: 2 },
-        update: {},
-        create: {
+        }),
+    )
+    const author2 = await catalog.authors.create(
+        draftAuthor({
             name: 'Patrick Rothfuss',
             bio: 'American writer of epic fantasy',
             website: 'https://www.patrickrothfuss.com',
-        },
-    })
+        }),
+    )
 
-    // Create sample books
-    const book1 = await db.book.upsert({
-        where: { isbn: '9780765326355' },
-        update: {},
-        create: {
-            title: 'The Way of Kings',
-            status: 'NOT_STARTED',
-            description: 'First book in The Stormlight Archive series',
-            isbn: '9780765326355',
-            publishedAt: new Date('2010-08-31'),
-            rating: 10,
-            review: 'Epic fantasy masterpiece. The worldbuilding is incredible.',
-            ratedAt: new Date(),
-        },
-    })
+    const books = [
+        await added(
+            'The Way of Kings',
+            catalog.books.create(
+                draftBook(
+                    {
+                        title: 'The Way of Kings',
+                        description:
+                            'First book in The Stormlight Archive series',
+                        isbn: '9780765326355',
+                        publishedAt: new Date('2010-08-31'),
+                        rating: 10,
+                        review: 'Epic fantasy masterpiece. The worldbuilding is incredible.',
+                        authorIds: [author1.id],
+                    },
+                    now,
+                ),
+            ),
+        ),
+        await added(
+            'The Name of the Wind',
+            catalog.books.create(
+                draftBook(
+                    {
+                        title: 'The Name of the Wind',
+                        description:
+                            'First book in The Kingkiller Chronicle series',
+                        isbn: '9780756404079',
+                        publishedAt: new Date('2007-03-27'),
+                        rating: 9,
+                        review: 'Beautiful prose and compelling story.',
+                        authorIds: [author2.id],
+                    },
+                    now,
+                ),
+            ),
+        ),
+        await added(
+            'Mistborn: The Final Empire',
+            catalog.books.create(
+                draftBook(
+                    {
+                        title: 'Mistborn: The Final Empire',
+                        description: 'First book in the Mistborn trilogy',
+                        isbn: '9780765311788',
+                        publishedAt: new Date('2006-07-17'),
+                        authorIds: [author1.id],
+                    },
+                    now,
+                ),
+            ),
+        ),
+    ]
 
-    const book2 = await db.book.upsert({
-        where: { isbn: '9780756404079' },
-        update: {},
-        create: {
-            title: 'The Name of the Wind',
-            status: 'NOT_STARTED',
-            description: 'First book in The Kingkiller Chronicle series',
-            isbn: '9780756404079',
-            publishedAt: new Date('2007-03-27'),
-            rating: 9,
-            review: 'Beautiful prose and compelling story.',
-            ratedAt: new Date(),
-        },
-    })
-
-    const book3 = await db.book.upsert({
-        where: { isbn: '9780765311788' },
-        update: {},
-        create: {
-            title: 'Mistborn: The Final Empire',
-            status: 'NOT_STARTED',
-            description: 'First book in the Mistborn trilogy',
-            isbn: '9780765311788',
-            publishedAt: new Date('2006-07-17'),
-        },
-    })
-
-    // Create book-author associations
-    await db.bookAuthor.upsert({
-        where: { bookId_authorId: { bookId: book1.id, authorId: author1.id } },
-        update: {},
-        create: {
-            bookId: book1.id,
-            authorId: author1.id,
-        },
-    })
-
-    await db.bookAuthor.upsert({
-        where: { bookId_authorId: { bookId: book2.id, authorId: author2.id } },
-        update: {},
-        create: {
-            bookId: book2.id,
-            authorId: author2.id,
-        },
-    })
-
-    await db.bookAuthor.upsert({
-        where: { bookId_authorId: { bookId: book3.id, authorId: author1.id } },
-        update: {},
-        create: {
-            bookId: book3.id,
-            authorId: author1.id,
-        },
-    })
-
-    // Sample Movies
-    // Use the unique `iasn` as the upsert key so creating this seed won't
-    // conflict if a different row already exists with the same IASN.
-    const movie1 = await db.movie.upsert({
-        where: { iasn: 'IASN-001' },
-        update: {},
-        create: {
+    const movies = []
+    for (const movie of [
+        {
             title: 'Dune',
             description: 'Epic science fiction adaptation',
             iasn: 'IASN-001',
             imdbId: 'tt1160419',
             releasedAt: new Date('2021-10-22'),
         },
-    })
-
-    const movie2 = await db.movie.upsert({
-        where: { iasn: 'IASN-002' },
-        update: {},
-        create: {
+        {
             title: 'Blade Runner 2049',
             description: 'Neo-noir science fiction film',
             iasn: 'IASN-002',
             imdbId: 'tt1856101',
-            releasedAt: new Date('2017-10-6'),
+            releasedAt: new Date('2017-10-06'),
         },
-    })
-
-    const movie3 = await db.movie.upsert({
-        where: { iasn: 'IASN-003' },
-        update: {},
-        create: {
+        {
             title: 'The Matrix',
             description: 'Groundbreaking sci-fi action film',
             iasn: 'IASN-003',
             imdbId: 'tt0133093',
             releasedAt: new Date('1999-03-31'),
         },
-    })
+    ]) {
+        movies.push(
+            await added(
+                movie.title,
+                catalog.movies.create(draftMovie(movie, now)),
+            ),
+        )
+    }
 
-    // Sample VideoGames
-    const game1 = await db.videoGame.upsert({
-        where: { id: 1 },
-        update: {},
-        create: {
+    const games = []
+    for (const game of [
+        {
             title: 'The Witcher 3',
             description: 'Open world RPG',
             platform: 'PC',
             igdbId: 'wg-001',
             releasedAt: new Date('2015-05-18'),
         },
-    })
-
-    const game2 = await db.videoGame.upsert({
-        where: { id: 2 },
-        update: {},
-        create: {
+        {
             title: 'God of War',
             description: 'Action-adventure',
             platform: 'PlayStation',
             igdbId: 'wg-002',
             releasedAt: new Date('2018-04-20'),
         },
-    })
-
-    const game3 = await db.videoGame.upsert({
-        where: { id: 3 },
-        update: {},
-        create: {
+        {
             title: 'Halo Infinite',
             description: 'First-person shooter',
             platform: 'Xbox',
             igdbId: 'wg-003',
             releasedAt: new Date('2021-12-08'),
         },
-    })
+    ]) {
+        games.push(
+            await added(
+                game.title,
+                catalog.videoGames.create(draftVideoGame(game, now)),
+            ),
+        )
+    }
 
-    // Sample ContentCreators
-    const cc1 = await db.contentCreator.upsert({
-        where: { id: 1 },
-        update: {},
-        create: {
+    const contentCreators = []
+    for (const creator of [
+        {
             name: 'GameTheory',
             description: 'Video game analysis & lore',
             website: 'https://youtube.com/gametheory',
         },
-    })
-
-    const cc2 = await db.contentCreator.upsert({
-        where: { id: 2 },
-        update: {},
-        create: {
+        {
             name: 'FilmCritic',
             description: 'Film reviews and essays',
             website: 'https://filmcritic.example',
         },
-    })
-
-    const cc3 = await db.contentCreator.upsert({
-        where: { id: 3 },
-        update: {},
-        create: {
+        {
             name: 'IndieDevChannel',
             description: 'Indie game dev diaries',
             website: 'https://indiedev.example',
         },
-    })
+    ]) {
+        contentCreators.push(
+            await catalog.contentCreators.create(draftContentCreator(creator)),
+        )
+    }
 
     // Note: the canonical CPTSD article is upserted by ensureCanonicalContent()
     // at the top of runSeed, so it is seeded even on an already-seeded DB.
 
     console.log({
         profiles: { bryanAdmin, admin },
-        authors: { author1, author2 },
-        books: { book1, book2, book3 },
-        movies: { movie1, movie2, movie3 },
-        games: { game1, game2, game3 },
-        contentCreators: { cc1, cc2, cc3 },
+        authors: [author1, author2],
+        books,
+        movies,
+        games,
+        contentCreators,
     })
 
     // Reset sequences to ensure they're ahead of any manually-inserted IDs (fixes CI test flakes with duplicate key violations)
     // Profile now uses UUID so no sequence to reset
     const sequenceResets = [
+        // Authors take their creator's id (#232), so Author's own sequence
+        // is never used; it is kept level anyway.
         { table: 'Author', sequence: 'Author_id_seq' },
         { table: 'Movie', sequence: 'Movie_id_seq' },
         { table: 'VideoGame', sequence: 'VideoGame_id_seq' },

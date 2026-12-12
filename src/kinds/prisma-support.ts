@@ -3,13 +3,7 @@
 // errors. Prisma's types and error codes stay in the adapters; callers see
 // domain types and domain errors only.
 
-import {
-    databaseUnavailableReason,
-    initPrisma,
-    prisma,
-    registerPrismaModel,
-} from '../db/index'
-import type { CatalogRepository, Page } from '../domain/catalog-repository'
+import { databaseUnavailableReason, initPrisma, prisma } from '../db/index'
 import {
     ConflictError,
     NotFoundError,
@@ -100,106 +94,6 @@ export function prismaRunner(
         } catch (err) {
             throw translatePrismaError(err, messages, id)
         }
-    }
-}
-
-/** How a kind maps to its table. */
-export interface PrismaCatalogMapping<View, Filter>
-    extends PrismaErrorMessages {
-    /** The Prisma model accessor, e.g. "movie". */
-    model: string
-    /** A row as Prisma returns it → the kind's view. */
-    toView(row: any): View
-    /** The kind's filter → a Prisma `where` clause. */
-    where(filter: Filter): object
-    /**
-     * Relations read with every row, for the view, e.g. an author's books.
-     * They are read, never written: the draft and patch are the row's own.
-     */
-    include?: object
-    /** List order. Defaults to newest first; end it with `id` so paging is stable. */
-    orderBy?: object[]
-}
-
-/**
- * A `CatalogRepository` for a kind whose draft and patch are written as they
- * are (relations, if any, are only read). Lists are newest first unless the
- * mapping says otherwise, `id` breaking ties so paging is stable.
- *
- * The model is registered with `src/db` on first use (the no-database
- * registration), so adding a kind doesn't edit the shared model list.
- */
-export function createPrismaCatalogRepository<
-    View,
-    Draft extends object,
-    Patch extends object,
-    Filter,
->(
-    mapping: PrismaCatalogMapping<View, Filter>,
-    client: PrismaClientSource = sharedPrismaClient,
-): CatalogRepository<View, Draft, Patch, Filter> {
-    const { model } = mapping
-    const source: PrismaClientSource = async () => {
-        registerPrismaModel(model)
-        return client()
-    }
-    const run = prismaRunner(source, mapping)
-    const include = mapping.include ? { include: mapping.include } : {}
-
-    return {
-        list: (filter: Filter, page: Page) =>
-            run(async (db) => {
-                const rows = await db[model].findMany({
-                    where: mapping.where(filter),
-                    take: page.limit,
-                    skip: page.offset,
-                    orderBy: mapping.orderBy ?? [
-                        { createdAt: 'desc' },
-                        { id: 'desc' },
-                    ],
-                    ...include,
-                })
-                return rows.map(mapping.toView)
-            }),
-
-        get: (id: number) =>
-            run(async (db) => {
-                const row = await db[model].findUnique({
-                    where: { id },
-                    ...include,
-                })
-                if (!row) throw new NotFoundError(mapping.entity, id)
-                return mapping.toView(row)
-            }, id),
-
-        create: (draft: Draft) =>
-            run(async (db) =>
-                mapping.toView(
-                    await db[model].create({ data: draft, ...include }),
-                ),
-            ),
-
-        update: (id: number, patch: Patch) =>
-            run(
-                async (db) =>
-                    mapping.toView(
-                        await db[model].update({
-                            where: { id },
-                            data: patch,
-                            ...include,
-                        }),
-                    ),
-                id,
-            ),
-
-        delete: (id: number) =>
-            run(
-                async (db) =>
-                    mapping.toView(
-                        await db[model].delete({ where: { id }, ...include }),
-                    ),
-                id,
-            ),
     }
 }
 

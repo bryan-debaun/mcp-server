@@ -1,14 +1,11 @@
 // MovieRepository backed by Prisma. Prisma's types and error codes stay in
 // the adapter: callers see domain types and domain errors only (ADR 0011).
+//
+// Writes go to both shapes and reads come from the new one (#232): see
+// `../prisma-works`.
 
-import type { ItemStatus } from '../../domain/item-status'
-import type { Rating } from '../../domain/rating'
-import {
-    createPrismaCatalogRepository,
-    type PrismaClientSource,
-    searchClause,
-    sharedPrismaClient,
-} from '../prisma-support'
+import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
+import { createPrismaWorkRepository, workWhere } from '../prisma-works'
 import {
     MOVIE_CONFLICT_MESSAGE,
     type Movie,
@@ -21,37 +18,10 @@ import {
 /** The Prisma model this kind owns. */
 export const MOVIE_MODEL = 'movie'
 
-function toMovie(row: any): Movie {
-    return {
-        id: row.id,
-        title: row.title,
-        description: row.description ?? null,
-        iasn: row.iasn ?? null,
-        imdbId: row.imdbId ?? null,
-        releasedAt: row.releasedAt ?? null,
-        status: row.status as ItemStatus,
-        rating: (row.rating ?? null) as Rating | null,
-        review: row.review ?? null,
-        ratedAt: row.ratedAt ?? null,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-    }
-}
-
-function where(filter: MovieFilter) {
-    return {
-        ...(filter.status !== undefined && { status: filter.status }),
-        ...(filter.minRating !== undefined && {
-            rating: { gte: filter.minRating },
-        }),
-        ...searchClause(filter.search),
-    }
-}
-
 export function createPrismaMovieRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): MovieRepository {
-    return createPrismaCatalogRepository<
+    return createPrismaWorkRepository<
         Movie,
         MovieDraft,
         MoviePatch,
@@ -59,10 +29,26 @@ export function createPrismaMovieRepository(
     >(
         {
             model: MOVIE_MODEL,
+            kind: 'MOVIE',
+            releasedField: 'releasedAt',
             entity: 'Movie',
             conflict: MOVIE_CONFLICT_MESSAGE,
-            toView: toMovie,
-            where,
+            toView: (row, work): Movie => ({
+                id: row.id,
+                title: work.title,
+                description: work.description,
+                iasn: row.iasn ?? null,
+                imdbId: row.imdbId ?? null,
+                releasedAt: work.released,
+                status: work.status,
+                rating: work.rating,
+                review: work.review,
+                ratedAt: work.ratedAt,
+                createdAt: work.createdAt,
+                updatedAt: work.updatedAt,
+            }),
+            where: (filter: MovieFilter) => ({ work: workWhere(filter) }),
+            detailData: (change) => change,
         },
         client,
     )

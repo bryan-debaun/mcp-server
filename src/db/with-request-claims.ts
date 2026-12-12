@@ -17,6 +17,44 @@ import { getDbContext, IDENTITY_REQUIRED_OPERATIONS } from './request-context'
  *
  * Reads are not wrapped. See `IDENTITY_REQUIRED_OPERATIONS` for why.
  */
+/**
+ * Announce the current request's identity inside an open transaction, for the
+ * RLS policies. `is_local => true` scopes it to that transaction.
+ */
+export async function setRequestClaims(tx: any): Promise<void> {
+    const ctx = getDbContext()
+    await tx.$executeRawUnsafe(
+        `SELECT set_config('request.jwt.claims.role',  $1, true),
+                set_config('request.jwt.claims.email', $2, true),
+                set_config('request.jwt.claims.sub',   $3, true)`,
+        ctx?.role ?? '',
+        ctx?.email ?? '',
+        ctx?.sub ?? '',
+    )
+}
+
+/**
+ * Run several writes as one transaction, with the request's claims set first.
+ *
+ * The wrapped client below gives each write its own transaction, so writes
+ * made through it can't be grouped: an outer `$transaction` would not contain
+ * them. A repository that must write several tables atomically (ADR 0011: a
+ * work, its library entry and its review) uses this instead. The `tx` it
+ * receives is the unwrapped client's, so its writes stay inside.
+ */
+export function writeTransaction(base: any) {
+    return <T>(fn: (tx: any) => Promise<T>): Promise<T> =>
+        base.$transaction(async (tx: any) => {
+            if (!getDbContext()) {
+                logger.warn(
+                    'db: transaction with no request context; RLS will refuse its writes',
+                )
+            }
+            await setRequestClaims(tx)
+            return fn(tx)
+        })
+}
+
 export function withRequestClaims(base: any): any {
     if (typeof base?.$extends !== 'function') return base
 
@@ -40,14 +78,7 @@ export function withRequestClaims(base: any): any {
                 }
 
                 return base.$transaction(async (tx: any) => {
-                    await tx.$executeRawUnsafe(
-                        `SELECT set_config('request.jwt.claims.role',  $1, true),
-                                set_config('request.jwt.claims.email', $2, true),
-                                set_config('request.jwt.claims.sub',   $3, true)`,
-                        ctx?.role ?? '',
-                        ctx?.email ?? '',
-                        ctx?.sub ?? '',
-                    )
+                    await setRequestClaims(tx)
                     // Prisma exposes the model under its camelCase accessor.
                     const accessor =
                         model.charAt(0).toLowerCase() + model.slice(1)

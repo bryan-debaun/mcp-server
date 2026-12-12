@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, describe, it } from 'vitest'
-import { initPrisma, prisma, registerPrismaModel } from '../../src/db'
+import { initPrisma } from '../../src/db'
 import { createPrismaContentCreatorRepository } from '../../src/kinds/content-creators/prisma-repository'
 import { contentCreatorRepositoryContract } from '../kinds/content-creators/repository-contract'
+import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
 
 // The ContentCreatorRepository contract (#230) against real Postgres, in the
 // db-integration job. The database is shared with the seed data, so every row
@@ -18,13 +19,7 @@ if (!RUN_DB_TESTS) {
     const runTag = `contract-${randomUUID().slice(0, 8)}`
     let testSeq = 0
 
-    afterAll(async () => {
-        await initPrisma()
-        registerPrismaModel('contentCreator')
-        await prisma.contentCreator.deleteMany({
-            where: { name: { contains: runTag } },
-        })
-    })
+    afterAll(() => removeTaggedCatalogRows(runTag))
 
     contentCreatorRepositoryContract('Prisma', async () => {
         await initPrisma()

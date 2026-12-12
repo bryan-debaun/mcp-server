@@ -25,6 +25,7 @@ import { createMemoryVideoGameRepository } from './memory-repository'
 import {
     createPrismaVideoGameRepository,
     VIDEO_GAME_MODEL,
+    VIDEO_GAME_PLATFORM_MODEL,
 } from './prisma-repository'
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */
@@ -110,5 +111,5 @@ export const videoGames = defineResourceKind({
         production: () => createPrismaVideoGameRepository(),
         memory: (clock) => createMemoryVideoGameRepository(clock),
     },
-    prismaModels: [VIDEO_GAME_MODEL],
+    prismaModels: [VIDEO_GAME_MODEL, VIDEO_GAME_PLATFORM_MODEL],
 })

@@ -1,15 +1,15 @@
 // The Book aggregate and its rules (ADR 0011). Pure: imports only from
 // `src/domain/` (enforced by Biome).
 //
-// Until the expand migration (#232) a book's status and rating still live on
-// its own row, so they are part of this aggregate for now. ADR 0011 moves them
-// to `LibraryEntry` and `Review`; the repository port is the seam that change
-// goes through.
+// A book's status and rating are part of this aggregate as the API shows
+// them. In the database they live in `LibraryEntry` and the latest `Review`
+// (ADR 0011, #232); the repository port is the seam that hides it.
 
 import type { CatalogRepository } from '../../domain/catalog-repository'
 import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import { type Rating, ratingChange } from '../../domain/rating'
+import { toReleaseDate } from '../../domain/release-date'
 
 /** A creator credited on a book, by id and display name only. */
 export interface AuthorSummary {
@@ -103,7 +103,7 @@ export function draftBook(input: NewBook, now: Date): BookDraft {
         title: checkTitle(input.title),
         description: input.description ?? null,
         isbn: input.isbn ?? null,
-        publishedAt: input.publishedAt ?? null,
+        publishedAt: toReleaseDate(input.publishedAt),
         status: input.status ?? 'NOT_STARTED',
         rating: rated.rating ?? null,
         ratedAt: rated.ratedAt ?? null,
@@ -118,7 +118,9 @@ export function patchBook(input: BookChanges, now: Date): BookPatch {
     if (input.title !== undefined) patch.title = checkTitle(input.title)
     if (input.description !== undefined) patch.description = input.description
     if (input.isbn !== undefined) patch.isbn = input.isbn
-    if (input.publishedAt !== undefined) patch.publishedAt = input.publishedAt
+    if (input.publishedAt !== undefined) {
+        patch.publishedAt = toReleaseDate(input.publishedAt)
+    }
     if (input.status !== undefined) patch.status = input.status
     if (input.review !== undefined) patch.review = input.review
     if (input.authorIds !== undefined) patch.authorIds = input.authorIds

@@ -6,7 +6,12 @@ import {
     runWithDbContext,
     TRUSTED_SERVICE_CONTEXT,
 } from '../../src/db/request-context'
-import { withRequestClaims } from '../../src/db/with-request-claims'
+import {
+    withRequestClaims,
+    writeTransaction,
+} from '../../src/db/with-request-claims'
+import { draftMovie } from '../../src/kinds/movies/domain'
+import { createPrismaMovieRepository } from '../../src/kinds/movies/prisma-repository'
 
 const RUN_DB_TESTS = process.env.RUN_DB_INTEGRATION === 'true'
 
@@ -110,13 +115,15 @@ describe('RLS enforcement (ORR gap #7)', () => {
     })
 
     it('allows reads without any identity (public catalog, fast path)', async () => {
-        await expect(db.movie.findMany({ take: 1 })).resolves.toBeDefined()
+        await expect(
+            db.contentCreator.findMany({ take: 1 }),
+        ).resolves.toBeDefined()
     })
 
     it('BLOCKS a write with no identity', async () => {
         await expect(
-            db.movie.create({
-                data: { title: 'no-context', status: 'NOT_STARTED' },
+            db.contentCreator.create({
+                data: { name: 'no-context' },
             }),
         ).rejects.toThrow(/row-level security/i)
     })
@@ -128,8 +135,8 @@ describe('RLS enforcement (ORR gap #7)', () => {
             runWithDbContext(
                 { role: 'user', email: 'someone@example.com' },
                 async () =>
-                    await db.movie.create({
-                        data: { title: 'non-admin', status: 'NOT_STARTED' },
+                    await db.contentCreator.create({
+                        data: { name: 'non-admin' },
                     }),
             ),
         ).rejects.toThrow(/row-level security/i)
@@ -139,15 +146,16 @@ describe('RLS enforcement (ORR gap #7)', () => {
         const created = await runWithDbContext(
             { role: 'admin', email: 'brn.dbn@gmail.com' },
             async () =>
-                await db.movie.create({
-                    data: { title: 'admin-write', status: 'NOT_STARTED' },
+                await db.contentCreator.create({
+                    data: { name: 'admin-write' },
                 }),
         )
         expect(created?.id).toBeDefined()
 
         await runWithDbContext(
             { role: 'admin', email: 'brn.dbn@gmail.com' },
-            async () => await db.movie.delete({ where: { id: created.id } }),
+            async () =>
+                await db.contentCreator.delete({ where: { id: created.id } }),
         )
     })
 
@@ -155,31 +163,39 @@ describe('RLS enforcement (ORR gap #7)', () => {
         const created = await runWithDbContext(
             { ...TRUSTED_SERVICE_CONTEXT },
             async () =>
-                await db.movie.create({
-                    data: { title: 'service-write', status: 'NOT_STARTED' },
+                await db.contentCreator.create({
+                    data: { name: 'service-write' },
                 }),
         )
         expect(created?.id).toBeDefined()
         await runWithDbContext(
             { ...TRUSTED_SERVICE_CONTEXT },
-            async () => await db.movie.delete({ where: { id: created.id } }),
+            async () =>
+                await db.contentCreator.delete({ where: { id: created.id } }),
         )
     })
 
     it('does not leak claims to the next call once the scope exits', async () => {
-        await runWithDbContext(
-            { role: 'admin', email: 'brn.dbn@gmail.com' },
+        const admin = { role: 'admin', email: 'brn.dbn@gmail.com' }
+        const created = await runWithDbContext(
+            admin,
             async () =>
-                await db.movie.create({
-                    data: { title: 'scoped', status: 'NOT_STARTED' },
+                await db.contentCreator.create({
+                    data: { name: 'scoped' },
                 }),
         )
         // Same connection, no scope — must be refused again.
         await expect(
-            db.movie.create({
-                data: { title: 'after-scope', status: 'NOT_STARTED' },
+            db.contentCreator.create({
+                data: { name: 'after-scope' },
             }),
         ).rejects.toThrow(/row-level security/i)
+        // An old-shape row only: leave none behind for the integrity checks.
+        await runWithDbContext(
+            admin,
+            async () =>
+                await db.contentCreator.delete({ where: { id: created.id } }),
+        )
     })
 
     // Regression guard for the footgun found during the spike: Prisma promises
@@ -190,11 +206,66 @@ describe('RLS enforcement (ORR gap #7)', () => {
             runWithDbContext(
                 { role: 'admin', email: 'brn.dbn@gmail.com' },
                 () =>
-                    db.movie.create({
-                        data: { title: 'unawaited', status: 'NOT_STARTED' },
+                    db.contentCreator.create({
+                        data: { name: 'unawaited' },
                     }),
             ),
         ).rejects.toThrow(/row-level security/i)
+    })
+
+    // A work is several tables written in one transaction (#232), which the
+    // per-write claims above can't cover: `$writeTransaction` sets the claims
+    // once, inside it. This is the client `src/db` gives the repositories.
+    describe('a multi-table write through a repository', () => {
+        const movies = () =>
+            createPrismaMovieRepository(
+                async () =>
+                    new Proxy(db, {
+                        get: (target, key) =>
+                            key === '$writeTransaction'
+                                ? writeTransaction(base)
+                                : target[key],
+                    }),
+            )
+        const draft = (title: string) =>
+            draftMovie({ title, rating: 8, status: 'IN_PROGRESS' }, new Date())
+
+        it('is BLOCKED with no identity, and leaves nothing behind', async () => {
+            await expect(
+                movies().create(draft('rls-tx-anonymous')),
+            ).rejects.toThrow(/row-level security/i)
+            const left = (await base.$queryRaw`
+                SELECT count(*)::int AS n FROM "Work" WHERE title = 'rls-tx-anonymous'
+            `) as Array<{ n: number }>
+            expect(left[0].n).toBe(0)
+        })
+
+        it('is BLOCKED for a non-admin identity', async () => {
+            await expect(
+                runWithDbContext(
+                    { role: 'user', email: 'someone@example.com' },
+                    async () =>
+                        await movies().create(draft('rls-tx-non-admin')),
+                ),
+            ).rejects.toThrow(/row-level security/i)
+        })
+
+        it('is ALLOWED for an admin, every table at once', async () => {
+            const admin = { role: 'admin', email: 'brn.dbn@gmail.com' }
+            const created = await runWithDbContext(
+                admin,
+                async () => await movies().create(draft('rls-tx-admin')),
+            )
+            expect(created).toMatchObject({
+                title: 'rls-tx-admin',
+                status: 'IN_PROGRESS',
+                rating: 8,
+            })
+            await runWithDbContext(
+                admin,
+                async () => await movies().delete(created.id),
+            )
+        })
     })
 
     it('denies schema modification to the app role', async () => {
