@@ -54,7 +54,7 @@ describe('Spotify adapter auto-start', () => {
         // The Spotify auto-start is a fire-and-forget IIFE; flush microtasks so it completes
         await new Promise((resolve) => setTimeout(resolve, 0))
 
-        // IIFE in registerSpotifyRoute should import and call startSpotifyAdapter
+        // autoStartSpotifyAdapter should import and call startSpotifyAdapter
         expect(mockStart).toHaveBeenCalled()
     })
 })

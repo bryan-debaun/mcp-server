@@ -2,6 +2,8 @@ import type { Application } from 'express'
 import { kinds } from '../../kinds/index'
 import { reviewRoutes } from '../../reviews/routes'
 import { registerZodRoutes, type ZodRoute } from '../zod-route'
+import { spotifyRoutes } from './spotify'
+import { spotifyAdminRoutes } from './spotify-admin'
 
 /**
  * Every route declared with the Zod-first helper (ADR 0010). Importing this
@@ -11,6 +13,8 @@ import { registerZodRoutes, type ZodRoute } from '../zod-route'
 export const zodRoutes: ZodRoute[] = [
     ...kinds.flatMap((kind) => kind.routes),
     ...reviewRoutes,
+    ...spotifyRoutes,
+    ...spotifyAdminRoutes,
 ]
 
 /** Mount them. Call where TSOA's `RegisterRoutes(app)` is called. */
