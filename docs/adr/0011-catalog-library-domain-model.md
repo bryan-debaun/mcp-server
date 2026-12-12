@@ -32,6 +32,10 @@ The per-kind tool code is about 75% identical. What differs is the field lists. 
 
 The model below is the option neither attempt tried: **one table, with a real foreign key**.
 
+### What a review needs to be
+
+Writing my thoughts and a rating should work the same way for **everything worth having an opinion on**: any media kind, and creators too (an author, a YouTuber). Today only books can be reviewed, movies and games have unreachable columns, and creators have nothing. A rating also isn't a single fixed fact. A re-read, a rewatch or a "halfway through, here's where I am" note is a new opinion, and overwriting the old one throws away the history that makes it interesting.
+
 ### The code depends on the database client directly
 
 53 `src` files (59 call sites) import the concrete `prisma` client. Without a database, a mutable stub returns empty reads, so "no data" and "no database" look the same. `routes/books.ts` and the website's `3bb42a6` both work around that.
@@ -48,7 +52,7 @@ The model below is the option neither attempt tried: **one table, with a real fo
 | Context | Owns | Notes |
 | --- | --- | --- |
 | **Catalog** | Works (books, movies, video games, future kinds) and the creators who make them | Facts about the world. True whoever is reading. |
-| **Library** | My status, rating and review of a work | Facts about me. References a work by id and nothing more. |
+| **Library** | My status with a work, and my reviews of works and creators | Facts about me. References works and creators by id and nothing more. |
 | **Betting** | Bets and their legs | Unchanged. A future kind (see the sports-games walk-through) may be *referenced* by a bet, by id. |
 | **Publishing** | Articles, the résumé, résumé download requests | Unchanged. |
 | **Identity** | Profiles, issuers, admin flag | Unchanged (#151 settled its shape). |
@@ -63,18 +67,22 @@ The Catalog/Library split is the one this ADR acts on.
 
 - **Each work kind is an aggregate root**: `Book`, `Movie`, `VideoGame`. The root is the shared `Work` row plus its kind's detail row, which are always written together.
 - **`Creator` is its own root**, referenced from works by id, never embedded. A book's authors are a list of `Contribution`s, not nested creators.
-- **`LibraryEntry` is a root that holds a `WorkId`.** It is the consistency boundary for "status, rating, review", so the rating rules live in one place for every kind.
+- **`LibraryEntry` is a root that holds a `WorkId`.** It records where I am with a work: its `status`. Nothing else, for now.
+- **`Review` is a root, and there can be many per subject.** A review is a dated opinion: a rating, some thoughts, or both. Its subject is either a work or a creator (`ReviewSubject`). The rating rules live in it, once, for every kind and for creators.
+  - **The current rating is the latest review's rating.** The API's `rating`, `review` and `ratedAt` fields on a book, movie or game keep their meaning: they show the most recent review.
+  - **An update through those fields edits the latest review**, or creates one if there is none, so the existing tools and routes behave as they do today. *Adding* a review, which is what keeps history, is a new operation (see the issue list).
 - **`Bet` is a root, with its legs as value objects.** This records what the code already does. Nothing changes.
 
-**The API resources span roots, and that is accepted.** The HTTP "book" is a view over `Work`, `Book`, its `Contribution`s and the `LibraryEntry`. Creating a book with a status and a rating writes two aggregates. Those writes happen in **one database transaction inside the kind's repository adapter**. The domain model doesn't pretend they are one aggregate. The compromise is confined to the adapter that serves the combined resource.
+**The API resources span roots, and that is accepted.** The HTTP "book" is a view over `Work`, `Book`, its `Contribution`s, the `LibraryEntry` and the latest `Review`. Creating a book with a status and a rating writes three aggregates. Those writes happen in **one database transaction inside the kind's repository adapter**. The domain model doesn't pretend they are one aggregate. The compromise is confined to the adapter that serves the combined resource.
 
 ### Value objects
 
 They live in `src/domain/`, are plain TypeScript, and validate in their constructors.
 
-- **`Rating`**: an integer score from 1 to 10, plus `ratedAt`. Setting or changing the score stamps `ratedAt`, and clearing it clears `ratedAt`.
+- **`Rating`**: an integer score from 1 to 10. The date belongs to the `Review` that carries it (`reviewedAt`), which is what the API's `ratedAt` reports.
   - **Where the bound is enforced:** in the value object, in the Zod schemas (which read their bounds from the domain constants rather than restating them), and in the database by a `CHECK`.
-  - **The review is not part of `Rating`.** It is a field on `LibraryEntry`, because today's API accepts a review without a score, and the migration must not drop such reviews.
+  - **A review needs a rating or some text, not necessarily both.** Today's API accepts a review without a score, and the migration must not drop those.
+- **`ReviewSubject`**: `{ kind: 'work', workId } | { kind: 'creator', creatorId }`. These are subject *types*, not media kinds: every media kind is a work, so a new kind is reviewable with no change here.
 - **`ItemStatus`**: `NOT_STARTED | IN_PROGRESS | COMPLETED`, as in ADR 0004. A kind may supply its own *labels* (a film is "Watched", not "Completed"). The values are shared.
 - **`ExternalId(scheme, value)`**: covers `isbn`, `imdbId`, `iasn` and `igdbId`. Each scheme validates its own format, such as the ISBN check digit. The columns stay on the detail tables, on purpose (see below).
 - **`ReleaseDate`**: a calendar date with no time of day or zone. Today these are `timestamp` columns named `publishedAt`/`releasedAt`. The target column is `Work.releasedOn DATE`, and the API keeps its current field names and ISO strings.
@@ -93,9 +101,14 @@ VideoGamePlatform (videoGameId, platform)          PK (videoGameId, platform)
                  -- each detail table: workId UNIQUE NOT NULL,
                  -- FK (workId, kind) → Work (id, kind), CHECK on its own kind
 
-LibraryEntry    (workId PK → Work, status, rating CHECK (rating BETWEEN 1 AND 10),
-                 ratedAt, review, updatedAt)
-                 CHECK ((rating IS NULL) = (ratedAt IS NULL))
+LibraryEntry    (workId PK → Work, status, updatedAt)
+
+Review          (id, workId → Work NULL, creatorId → Creator NULL,
+                 rating NULL CHECK (rating BETWEEN 1 AND 10), body NULL,
+                 reviewedAt, createdAt, updatedAt)
+                 CHECK (num_nonnulls(workId, creatorId) = 1)
+                 CHECK (rating IS NOT NULL OR body IS NOT NULL)
+                 INDEX (workId, reviewedAt DESC), INDEX (creatorId, reviewedAt DESC)
 
 Creator         (id, name, bio, website, createdAt, updatedAt)
 CreatorRole     (creatorId, role)                  PK (creatorId, role)
@@ -115,6 +128,11 @@ The decisions inside that sketch:
 - **One library entry per work.** The system is single-user (`20260219163147_simplify_single_user`), so `LibraryEntry` is keyed by `workId` alone. Going multi-user would add `profileId` and widen the key to `(profileId, workId)`. That is a known, contained change, not a goal.
   - **Today:** every create through the current API also creates the work's entry, so responses keep returning a `status`.
   - **Later:** a work with no entry is allowed by the model ("in the catalog, not in my library").
+- **A review points at exactly one subject, through a real foreign key.** `Review` has a nullable `workId` and a nullable `creatorId`, and a `CHECK` that exactly one is set (the "exclusive arc" pattern).
+  - Both references are real foreign keys with `ON DELETE CASCADE`. That is what the polymorphic `Rating` couldn't do.
+  - **What a new subject type costs:** one column and one term in the `CHECK`. That cost is acceptable because subject types are rare. **Media kinds don't count as subject types**: every kind is a `Work`, so a new kind is reviewable with no migration of `Review` at all.
+  - **When to switch to a shared supertype table:** if a third reviewable thing appears that is neither a work nor a creator, such as a sports game's `Team` or `Venue`, a shared `Subject(id)` table that `Work`, `Creator` and the newcomer each reference is the next step. It isn't worth a join on every read while there are only two.
+  - **Backfill:** one `Review` for each existing row that has a rating or review text, with `reviewedAt = ratedAt`, falling back to `updatedAt`.
 - **Creator roles replace three tables.**
   - `CreatorRole` records what a creator *is*, so `/api/authors` keeps listing authors who have no books yet. It is a table rather than a column because one person can be both an author and a content creator.
   - `Contribution` records what a creator did *on a work*, and replaces `BookAuthor`.
@@ -129,7 +147,7 @@ The decisions inside that sketch:
 ostinato sets the precedent: a `domain/` layer that imports nothing, plus ports and adapters. This server takes the lighter half of that.
 
 ```text
-src/domain/                 pure: value objects, Work/Creator/LibraryEntry, repository ports
+src/domain/                 pure: value objects, Work/Creator/LibraryEntry/Review, repository ports
 src/kinds/<kind>/           one folder per media kind:
     domain.ts                 the kind's detail fields and invariants (pure)
     definition.ts             its Zod schemas and resource metadata
@@ -140,7 +158,7 @@ src/kinds/index.ts          the registry: an array of kinds
 ```
 
 - **`src/domain/**` and every `src/kinds/*/domain.ts` import nothing outside the domain.** No Zod, no Prisma, no Express, no logger. This is **enforced by lint**: the same Biome `noRestrictedImports` override mechanism #225 used, scoped to those paths. Convention alone isn't enough.
-- **Repository ports per aggregate**: a repository per work kind (`BookRepository` and so on, from one generic interface), plus `CreatorRepository` and `LibraryRepository`.
+- **Repository ports per aggregate**: a repository per work kind (`BookRepository` and so on, from one generic interface), plus `CreatorRepository`, `LibraryRepository` and `ReviewRepository`.
   - **Prisma stays inside the adapters.** Prisma types don't cross the port.
   - **The in-memory adapters** are what tool and route tests run against, so most tests need no database.
 - **A missing database is a state, not an empty result.** The ports return an explicit "unavailable" failure. The routes map it to `503`. The `MODEL_NAMES` stub list goes away as each kind moves.
@@ -192,8 +210,9 @@ Sports games are **not planned**. Walking a deliberately awkward kind through th
   - `Matchup(home, away)` holds the invariant `home ≠ away`.
   - `Score(home, away)` holds non-negative integers, and is present only once the match is final.
   - Both live in the kind's `domain.ts`. The shared domain doesn't grow.
-- **The library just works.** Status, rating and review attach through `LibraryEntry` with no change. Only the labels differ: "Attending", "Watched".
+- **The library just works.** Status attaches through `LibraryEntry`, and reviews through `Review.workId`, with no change. Only the status labels differ: "Attending", "Watched".
   - This is the payoff of the Catalog/Library split. Before it, this kind would have needed a fourth copy of the rating columns.
+  - **The one strain:** reviewing a *team* or a *venue*, rather than the match, would make them a third subject type. That is the trigger for the shared `Subject` table described in the schema decisions.
 - **Creators mostly don't apply.** Teams aren't creators, so the kind has no contributions. A kind with zero contributions has to be allowed, and it is.
 - **Cross-context references stay ids.** A `Bet` might one day point at a `SportsGame`'s `Work`. That would be a nullable id on `Bet`, owned by Betting. Neither context would import the other's model.
 - **Count:** the six-file checklist holds, with the kind folder simply larger. No shared file changes beyond the registry line.
@@ -209,22 +228,31 @@ Sports games are **not planned**. Walking a deliberately awkward kind through th
    - *Against:* it gives up foreign keys, `UNIQUE` on `isbn`/`imdbId`, and database types for every kind-specific field. Their validation would move entirely into application code.
    - *Rejected:* this is a deliberate step away from normalisation, made to save one migration file per kind.
 3. **Go back to a polymorphic `Rating(entity_type, entity_id)`.**
-   - *Rejected:* already tried and abandoned (see Context). The polymorphic reference can't have a foreign key. `LibraryEntry.workId` gets the same "one place for ratings" benefit *with* one.
+   - *Rejected:* already tried and abandoned (see Context). The polymorphic reference can't have a foreign key. `Review`'s exclusive arc gets the same "one place for ratings" benefit *with* real foreign keys.
 4. **Replace Prisma with Drizzle while restructuring.**
    - *Deferred, not decided:* once the ports exist, a switch only touches the adapters, so the choice doesn't need making now, and making it now would double the size of this epic. ostinato uses Drizzle, which is not by itself a reason.
-5. **Full ostinato layering** (IoC container, one service per use case, outbox, package split).
+5. **One rating and review per work, held on `LibraryEntry`** (this ADR's first draft).
+   - *For:* the simplest shape, and exactly what the API shows today.
+   - *Against:* it can't review a creator, and each re-read or rewatch overwrites the previous opinion.
+   - *Rejected:* `Review` costs one table, and the API keeps its current fields by showing the latest review.
+6. **A shared `Subject` supertype now**, which `Work` and `Creator` both reference, with `Review.subjectId` as a single foreign key.
+   - *For:* any number of reviewable types with one column.
+   - *Against:* a supertype row and a join for every work and creator, to support two subject types.
+   - *Deferred:* adopted if a third subject type arrives (see the schema decisions).
+7. **Full ostinato layering** (IoC container, one service per use case, outbox, package split).
    - *Rejected for this server:* each piece answers a problem this server doesn't have yet (see Layering).
 
 ## Consequences
 
 - **A new media kind:** about six files, no shared-file edits, and nothing to forget. A rating can't go missing from a new kind (#227's bug), because ratings no longer live on the kind.
 - **Rating bounds:** enforced in three layers from one set of constants.
+- **Reviews:** any work of any kind, and any creator, can be reviewed. Every opinion is kept with its date, and the latest is what the API shows as the current rating. A new media kind is reviewable on arrival.
 - **Tests:** they run against in-memory repositories, so the tool and route suites stop needing a database, or the stub, for catalog work.
 - **A missing database:** reported as unavailable, never as an empty list.
 - **Schema change in two halves:**
   - **expand (#232):** additive, with dual writes and an empty oasdiff changelog;
   - **contract (#233):** waits for the website's generic library UI (bryandebaun.dev#170), and goes through the deprecation path with a versioned client release.
-- **Reads join more tables.** A book is `Work ⋈ Book ⋈ LibraryEntry`, plus contributions. At this data size that costs nothing measurable. It is noted so nobody is surprised by the query plans.
+- **Reads join more tables.** A book is `Work ⋈ Book ⋈ LibraryEntry`, plus contributions and its latest review. At this data size that costs nothing measurable. It is noted so nobody is surprised by the query plans.
 - **The factory is now load-bearing.** Kinds that don't fit it need the "additional resources" escape hatch, or a deliberate decision to stay hand-written, as Bets, Articles and the résumé do.
 
 ## Effect on the epic's issues
@@ -240,7 +268,9 @@ These are the places where this decision refines what the issues already say:
   - the existing `Book`/`Movie`/`VideoGame` tables gain `workId` and become the detail tables; they are not recreated;
   - `CreatorRole` and `Creator.legacyContentCreatorId` are added;
   - `VideoGamePlatform` is added, and `platform` stays in the API during expand;
-  - the out-of-range rating check runs before the `CHECK` is added.
-- **#233:** it also drops `Creator.legacyContentCreatorId` and the singular `platform`, through the deprecation path.
+  - the out-of-range rating check runs before the `CHECK` is added;
+  - `Review` is added and backfilled from the per-kind `rating`/`review`/`ratedAt` columns.
+- **#238 (new):** the review operations themselves: add, list, edit and delete reviews for any work or creator, through the MCP tools and generated routes (`/api/books/{id}/reviews`, `/api/authors/{id}/reviews` and so on). It follows #232, since there is nowhere to keep more than one review before that.
+- **#233:** it also drops `Creator.legacyContentCreatorId`, the singular `platform` and the per-kind rating columns, through the deprecation path.
 
 ADR 0010's context is corrected by #227's finding: it says ratings worked on movies and games, and they don't. See the correction note added to that ADR.
