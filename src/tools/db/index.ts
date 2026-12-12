@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { registerBetTools } from '../../betting/tools'
 import { createServices, type Services } from '../../composition'
 import { kinds } from '../../kinds/index'
 import { registerReviewTools } from '../../reviews/tools'
@@ -11,16 +12,7 @@ import {
     registerUpdateArticleTool,
 } from './articles/index'
 // Bet tools (sports-betting tracker)
-import {
-    registerBetAnalyticsTool,
-    registerCreateBetTool,
-    registerDeleteBetTool,
-    registerGetBetTool,
-    registerListBetsTool,
-    registerPrepareBetSlipTool,
-    registerSettleBetTool,
-    registerUpdateBetTool,
-} from './bets/index'
+import { registerPrepareBetSlipTool } from './bets/index'
 import { registerGetUserTool } from './get-user'
 import { registerListUsersTool } from './list-users'
 // Résumé content (singleton) tools (#147)
@@ -37,7 +29,8 @@ import {
 
 /**
  * `services` carries the use cases that no longer reach for the database
- * client themselves: every registered kind (#229, #230).
+ * client themselves: every registered kind (#229, #230), reviews (#238)
+ * and bets (#242).
  * Defaults to production wiring.
  */
 export function registerDbTools(
@@ -77,13 +70,7 @@ export function registerDbTools(
     registerGetResumeTool(server)
     registerUpdateResumeTool(server)
 
-    // Bet tools (sports-betting tracker)
-    registerCreateBetTool(server)
-    registerUpdateBetTool(server)
-    registerGetBetTool(server)
-    registerListBetsTool(server)
-    registerDeleteBetTool(server)
-    registerSettleBetTool(server)
-    registerBetAnalyticsTool(server)
+    // Bet tools (sports-betting tracker; use cases from #242)
+    registerBetTools(server, services)
     registerPrepareBetSlipTool(server)
 }

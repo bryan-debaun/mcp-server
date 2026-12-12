@@ -1,8 +1,3 @@
-export { registerBetAnalyticsTool } from './bet-analytics'
-export { registerCreateBetTool } from './create-bet'
-export { registerDeleteBetTool } from './delete-bet'
-export { registerGetBetTool } from './get-bet'
-export { registerListBetsTool } from './list-bets'
+// The bet CRUD, settle and analytics tools live in src/betting/tools.ts
+// (#242); what's left here needs no database.
 export { registerPrepareBetSlipTool } from './prepare-bet-slip'
-export { registerSettleBetTool } from './settle-bet'
-export { registerUpdateBetTool } from './update-bet'

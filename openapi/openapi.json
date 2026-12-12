@@ -212,468 +212,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"BetMarket": {
-				"type": "string",
-				"enum": [
-					"moneyline",
-					"spread",
-					"total",
-					"prop",
-					"parlay"
-				]
-			},
-			"BetStatus": {
-				"type": "string",
-				"enum": [
-					"PENDING",
-					"WON",
-					"LOST",
-					"PUSH",
-					"VOID"
-				]
-			},
-			"BetSource": {
-				"type": "string",
-				"enum": [
-					"INTUITION",
-					"AI_ASSISTED"
-				]
-			},
-			"Bet": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"placedAt": {
-						"type": "string"
-					},
-					"sport": {
-						"type": "string"
-					},
-					"league": {
-						"type": "string",
-						"nullable": true
-					},
-					"event": {
-						"type": "string"
-					},
-					"market": {
-						"$ref": "#/components/schemas/BetMarket"
-					},
-					"selection": {
-						"type": "string"
-					},
-					"line": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"oddsAmerican": {
-						"type": "number",
-						"format": "double"
-					},
-					"stake": {
-						"type": "number",
-						"format": "double"
-					},
-					"book": {
-						"type": "string"
-					},
-					"status": {
-						"$ref": "#/components/schemas/BetStatus"
-					},
-					"settledAt": {
-						"type": "string",
-						"nullable": true
-					},
-					"payout": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"source": {
-						"$ref": "#/components/schemas/BetSource"
-					},
-					"aiModel": {
-						"type": "string",
-						"nullable": true
-					},
-					"aiRationale": {
-						"type": "string",
-						"nullable": true
-					},
-					"aiEstProb": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"aiEV": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"closingLine": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"closingOddsAmerican": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"legs": {},
-					"notes": {
-						"type": "string",
-						"nullable": true
-					},
-					"createdAt": {
-						"type": "string"
-					},
-					"updatedAt": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"id",
-					"placedAt",
-					"sport",
-					"event",
-					"market",
-					"selection",
-					"oddsAmerican",
-					"stake",
-					"book",
-					"status",
-					"source",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ListBetsResponse": {
-				"properties": {
-					"bets": {
-						"items": {
-							"$ref": "#/components/schemas/Bet"
-						},
-						"type": "array"
-					},
-					"total": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"bets",
-					"total"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"BetMetrics": {
-				"properties": {
-					"count": {
-						"type": "number",
-						"format": "double"
-					},
-					"pending": {
-						"type": "number",
-						"format": "double"
-					},
-					"settled": {
-						"type": "number",
-						"format": "double"
-					},
-					"wins": {
-						"type": "number",
-						"format": "double"
-					},
-					"losses": {
-						"type": "number",
-						"format": "double"
-					},
-					"pushes": {
-						"type": "number",
-						"format": "double"
-					},
-					"voids": {
-						"type": "number",
-						"format": "double"
-					},
-					"hitRate": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"staked": {
-						"type": "number",
-						"format": "double"
-					},
-					"profit": {
-						"type": "number",
-						"format": "double"
-					},
-					"roi": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"units": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"clvCount": {
-						"type": "number",
-						"format": "double"
-					},
-					"avgClvPct": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					}
-				},
-				"required": [
-					"count",
-					"pending",
-					"settled",
-					"wins",
-					"losses",
-					"pushes",
-					"voids",
-					"hitRate",
-					"staked",
-					"profit",
-					"roi",
-					"units",
-					"clvCount",
-					"avgClvPct"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"BetAnalyticsResponse": {
-				"properties": {
-					"overall": {
-						"$ref": "#/components/schemas/BetMetrics"
-					},
-					"bySource": {
-						"properties": {
-							"AI_ASSISTED": {
-								"$ref": "#/components/schemas/BetMetrics"
-							},
-							"INTUITION": {
-								"$ref": "#/components/schemas/BetMetrics"
-							}
-						},
-						"required": [
-							"AI_ASSISTED",
-							"INTUITION"
-						],
-						"type": "object"
-					}
-				},
-				"required": [
-					"overall",
-					"bySource"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"BetLeg": {
-				"properties": {
-					"event": {
-						"type": "string"
-					},
-					"selection": {
-						"type": "string"
-					},
-					"oddsAmerican": {
-						"type": "number",
-						"format": "double",
-						"description": "Optional: same-game parlays expose only the combined price, not per-leg odds (#137)."
-					},
-					"line": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"event",
-					"selection"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateBetRequest": {
-				"properties": {
-					"sport": {
-						"type": "string"
-					},
-					"event": {
-						"type": "string"
-					},
-					"market": {
-						"$ref": "#/components/schemas/BetMarket"
-					},
-					"selection": {
-						"type": "string"
-					},
-					"oddsAmerican": {
-						"type": "number",
-						"format": "double"
-					},
-					"stake": {
-						"type": "number",
-						"format": "double"
-					},
-					"source": {
-						"$ref": "#/components/schemas/BetSource"
-					},
-					"league": {
-						"type": "string"
-					},
-					"line": {
-						"type": "number",
-						"format": "double"
-					},
-					"book": {
-						"type": "string"
-					},
-					"placedAt": {
-						"type": "string"
-					},
-					"aiModel": {
-						"type": "string"
-					},
-					"aiRationale": {
-						"type": "string"
-					},
-					"aiEstProb": {
-						"type": "number",
-						"format": "double"
-					},
-					"aiEV": {
-						"type": "number",
-						"format": "double"
-					},
-					"legs": {
-						"items": {
-							"$ref": "#/components/schemas/BetLeg"
-						},
-						"type": "array"
-					},
-					"notes": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"sport",
-					"event",
-					"market",
-					"selection",
-					"oddsAmerican",
-					"stake",
-					"source"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateBetRequest": {
-				"properties": {
-					"sport": {
-						"type": "string"
-					},
-					"league": {
-						"type": "string"
-					},
-					"event": {
-						"type": "string"
-					},
-					"market": {
-						"$ref": "#/components/schemas/BetMarket"
-					},
-					"selection": {
-						"type": "string"
-					},
-					"line": {
-						"type": "number",
-						"format": "double"
-					},
-					"oddsAmerican": {
-						"type": "number",
-						"format": "double"
-					},
-					"stake": {
-						"type": "number",
-						"format": "double"
-					},
-					"book": {
-						"type": "string"
-					},
-					"source": {
-						"$ref": "#/components/schemas/BetSource"
-					},
-					"aiModel": {
-						"type": "string"
-					},
-					"aiRationale": {
-						"type": "string"
-					},
-					"aiEstProb": {
-						"type": "number",
-						"format": "double"
-					},
-					"aiEV": {
-						"type": "number",
-						"format": "double"
-					},
-					"closingLine": {
-						"type": "number",
-						"format": "double"
-					},
-					"closingOddsAmerican": {
-						"type": "number",
-						"format": "double"
-					},
-					"legs": {
-						"items": {
-							"$ref": "#/components/schemas/BetLeg"
-						},
-						"type": "array"
-					},
-					"notes": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"SettleBetRequest": {
-				"properties": {
-					"status": {
-						"type": "string",
-						"enum": [
-							"WON",
-							"LOST",
-							"PUSH",
-							"VOID"
-						]
-					},
-					"payout": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"status"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"ArticleStatus": {
 				"type": "string",
 				"enum": [
@@ -825,6 +363,474 @@
 					}
 				},
 				"type": "object",
+				"additionalProperties": false
+			},
+			"ListBetsResponse": {
+				"type": "object",
+				"properties": {
+					"bets": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Bet"
+						}
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"bets",
+					"total"
+				],
+				"additionalProperties": false
+			},
+			"Bet": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"placedAt": {
+						"type": "string"
+					},
+					"sport": {
+						"type": "string"
+					},
+					"league": {
+						"type": "string",
+						"nullable": true
+					},
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"$ref": "#/components/schemas/BetMarket"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"line": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"stake": {
+						"type": "number",
+						"format": "double"
+					},
+					"book": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/BetStatus"
+					},
+					"settledAt": {
+						"type": "string",
+						"nullable": true
+					},
+					"payout": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"source": {
+						"$ref": "#/components/schemas/BetSource"
+					},
+					"aiModel": {
+						"type": "string",
+						"nullable": true
+					},
+					"aiRationale": {
+						"type": "string",
+						"nullable": true
+					},
+					"aiEstProb": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"aiEV": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"closingLine": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"closingOddsAmerican": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"legs": {
+						"nullable": false
+					},
+					"notes": {
+						"type": "string",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"placedAt",
+					"sport",
+					"event",
+					"market",
+					"selection",
+					"oddsAmerican",
+					"stake",
+					"book",
+					"status",
+					"source",
+					"createdAt",
+					"updatedAt"
+				],
+				"additionalProperties": false
+			},
+			"BetMarket": {
+				"type": "string",
+				"enum": [
+					"moneyline",
+					"spread",
+					"total",
+					"prop",
+					"parlay"
+				]
+			},
+			"BetStatus": {
+				"type": "string",
+				"enum": [
+					"PENDING",
+					"WON",
+					"LOST",
+					"PUSH",
+					"VOID"
+				]
+			},
+			"BetSource": {
+				"type": "string",
+				"enum": [
+					"INTUITION",
+					"AI_ASSISTED"
+				]
+			},
+			"CreateBetRequest": {
+				"type": "object",
+				"properties": {
+					"sport": {
+						"type": "string"
+					},
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"$ref": "#/components/schemas/BetMarket"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"stake": {
+						"type": "number",
+						"format": "double"
+					},
+					"source": {
+						"$ref": "#/components/schemas/BetSource"
+					},
+					"league": {
+						"type": "string"
+					},
+					"line": {
+						"type": "number",
+						"format": "double"
+					},
+					"book": {
+						"type": "string"
+					},
+					"placedAt": {
+						"type": "string"
+					},
+					"aiModel": {
+						"type": "string"
+					},
+					"aiRationale": {
+						"type": "string"
+					},
+					"aiEstProb": {
+						"type": "number",
+						"format": "double"
+					},
+					"aiEV": {
+						"type": "number",
+						"format": "double"
+					},
+					"legs": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BetLeg"
+						}
+					},
+					"notes": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"sport",
+					"event",
+					"market",
+					"selection",
+					"oddsAmerican",
+					"stake",
+					"source"
+				],
+				"additionalProperties": false
+			},
+			"BetLeg": {
+				"type": "object",
+				"properties": {
+					"event": {
+						"type": "string"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"description": "Optional: same-game parlays expose only the combined price, not per-leg odds (#137).",
+						"format": "double"
+					},
+					"line": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"event",
+					"selection"
+				],
+				"additionalProperties": false
+			},
+			"BetAnalyticsResponse": {
+				"type": "object",
+				"properties": {
+					"overall": {
+						"$ref": "#/components/schemas/BetMetrics"
+					},
+					"bySource": {
+						"type": "object",
+						"properties": {
+							"INTUITION": {
+								"$ref": "#/components/schemas/BetMetrics"
+							},
+							"AI_ASSISTED": {
+								"$ref": "#/components/schemas/BetMetrics"
+							}
+						},
+						"required": [
+							"INTUITION",
+							"AI_ASSISTED"
+						]
+					}
+				},
+				"required": [
+					"overall",
+					"bySource"
+				],
+				"additionalProperties": false
+			},
+			"BetMetrics": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"pending": {
+						"type": "number",
+						"format": "double"
+					},
+					"settled": {
+						"type": "number",
+						"format": "double"
+					},
+					"wins": {
+						"type": "number",
+						"format": "double"
+					},
+					"losses": {
+						"type": "number",
+						"format": "double"
+					},
+					"pushes": {
+						"type": "number",
+						"format": "double"
+					},
+					"voids": {
+						"type": "number",
+						"format": "double"
+					},
+					"hitRate": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"staked": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					},
+					"roi": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"units": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"clvCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"avgClvPct": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					}
+				},
+				"required": [
+					"count",
+					"pending",
+					"settled",
+					"wins",
+					"losses",
+					"pushes",
+					"voids",
+					"hitRate",
+					"staked",
+					"profit",
+					"roi",
+					"units",
+					"clvCount",
+					"avgClvPct"
+				],
+				"additionalProperties": false
+			},
+			"UpdateBetRequest": {
+				"type": "object",
+				"properties": {
+					"sport": {
+						"type": "string"
+					},
+					"league": {
+						"type": "string"
+					},
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"$ref": "#/components/schemas/BetMarket"
+					},
+					"selection": {
+						"type": "string"
+					},
+					"line": {
+						"type": "number",
+						"format": "double"
+					},
+					"oddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"stake": {
+						"type": "number",
+						"format": "double"
+					},
+					"book": {
+						"type": "string"
+					},
+					"source": {
+						"$ref": "#/components/schemas/BetSource"
+					},
+					"aiModel": {
+						"type": "string"
+					},
+					"aiRationale": {
+						"type": "string"
+					},
+					"aiEstProb": {
+						"type": "number",
+						"format": "double"
+					},
+					"aiEV": {
+						"type": "number",
+						"format": "double"
+					},
+					"closingLine": {
+						"type": "number",
+						"format": "double"
+					},
+					"closingOddsAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"legs": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BetLeg"
+						}
+					},
+					"notes": {
+						"type": "string"
+					}
+				},
+				"additionalProperties": false
+			},
+			"SettleBetRequest": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string",
+						"enum": [
+							"WON",
+							"LOST",
+							"PUSH",
+							"VOID"
+						]
+					},
+					"payout": {
+						"type": "number",
+						"format": "double"
+					},
+					"correction": {
+						"type": "boolean",
+						"description": "Set true to change the result of a bet that is already settled; without it, settling a settled bet is refused (400)."
+					}
+				},
+				"required": [
+					"status"
+				],
 				"additionalProperties": false
 			},
 			"Review": {
@@ -2442,393 +2448,6 @@
 				"parameters": []
 			}
 		},
-		"/api/bets": {
-			"get": {
-				"operationId": "ListBets",
-				"responses": {
-					"200": {
-						"description": "Bets retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ListBetsResponse"
-								}
-							}
-						}
-					}
-				},
-				"description": "List bets with optional filters.",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"description": "Filter by source (INTUITION | AI_ASSISTED)",
-						"in": "query",
-						"name": "source",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/BetSource"
-						}
-					},
-					{
-						"description": "Filter by status",
-						"in": "query",
-						"name": "status",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/BetStatus"
-						}
-					},
-					{
-						"description": "Filter by sport",
-						"in": "query",
-						"name": "sport",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"description": "Filter by market",
-						"in": "query",
-						"name": "market",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/BetMarket"
-						}
-					},
-					{
-						"in": "query",
-						"name": "limit",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "query",
-						"name": "offset",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"post": {
-				"operationId": "CreateBet",
-				"responses": {
-					"201": {
-						"description": "Bet created successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Bet"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid request"
-					},
-					"401": {
-						"description": "Unauthorized"
-					}
-				},
-				"description": "Log a new bet (admin only).",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateBetRequest"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/api/bets/analytics": {
-			"get": {
-				"operationId": "GetAnalytics",
-				"responses": {
-					"200": {
-						"description": "Analytics computed",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/BetAnalyticsResponse"
-								}
-							}
-						}
-					}
-				},
-				"description": "Performance analytics (ROI, hit-rate, units, CLV) segmented by source —\nthe intuition-vs-AI scoreboard. Declared before `{id}` to avoid a route clash.",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "query",
-						"name": "source",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/BetSource"
-						}
-					},
-					{
-						"in": "query",
-						"name": "sport",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "market",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/BetMarket"
-						}
-					},
-					{
-						"in": "query",
-						"name": "from",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "to",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/api/bets/{id}": {
-			"get": {
-				"operationId": "GetBet",
-				"responses": {
-					"200": {
-						"description": "Bet retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Bet"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Bet not found"
-					}
-				},
-				"description": "Get a bet by ID.",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": [
-					{
-						"description": "Bet ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"put": {
-				"operationId": "UpdateBet",
-				"responses": {
-					"200": {
-						"description": "Bet updated successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Bet"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Bet not found"
-					}
-				},
-				"description": "Update a bet by ID (admin only) — edit details or set closing line for CLV.",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"description": "Bet ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateBetRequest"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteBet",
-				"responses": {
-					"200": {
-						"description": "Bet deleted successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Bet not found"
-					}
-				},
-				"description": "Delete a bet by ID (admin only).",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"description": "Bet ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/api/bets/{id}/settle": {
-			"post": {
-				"operationId": "SettleBet",
-				"responses": {
-					"200": {
-						"description": "Bet settled",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Bet"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Bet not found"
-					}
-				},
-				"description": "Settle a bet outcome (admin only). Payout auto-computed on a win.",
-				"tags": [
-					"Bets"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"description": "Bet ID",
-						"in": "path",
-						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/SettleBetRequest"
-							}
-						}
-					}
-				}
-			}
-		},
 		"/api/articles": {
 			"get": {
 				"operationId": "ListArticles",
@@ -3095,6 +2714,395 @@
 						}
 					}
 				]
+			}
+		},
+		"/api/bets": {
+			"get": {
+				"operationId": "ListBets",
+				"description": "List bets with optional filters.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"$ref": "#/components/schemas/BetSource"
+						},
+						"required": false,
+						"description": "Filter by source (INTUITION | AI_ASSISTED)",
+						"name": "source",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/BetStatus"
+						},
+						"required": false,
+						"description": "Filter by status",
+						"name": "status",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Filter by sport",
+						"name": "sport",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/BetMarket"
+						},
+						"required": false,
+						"description": "Filter by market",
+						"name": "market",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Bets retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListBetsResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "CreateBet",
+				"description": "Log a new bet (admin only).",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateBetRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Bet created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/bets/analytics": {
+			"get": {
+				"operationId": "GetAnalytics",
+				"description": "Performance analytics (ROI, hit-rate, units, CLV) segmented by source —\nthe intuition-vs-AI scoreboard. Declared before `{id}` to avoid a route clash.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"$ref": "#/components/schemas/BetSource"
+						},
+						"required": false,
+						"name": "source",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "sport",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/BetMarket"
+						},
+						"required": false,
+						"name": "market",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "from",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"name": "to",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Analytics computed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BetAnalyticsResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/bets/{id}": {
+			"get": {
+				"operationId": "GetBet",
+				"description": "Get a bet by ID.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Bet ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Bet retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateBet",
+				"description": "Update a bet by ID (admin only) — edit details or set closing line for CLV.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Bet ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateBetRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Bet updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteBet",
+				"description": "Delete a bet by ID (admin only).",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Bet ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Bet deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				}
+			}
+		},
+		"/api/bets/{id}/settle": {
+			"post": {
+				"operationId": "SettleBet",
+				"description": "Settle a bet outcome (admin only). Payout auto-computed on a win.\nA bet is settled once: to change a settled result, send `correction: true`.",
+				"tags": [
+					"Bets"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Bet ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SettleBetRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Bet settled",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Bet"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Already settled (and not a correction), or an invalid payout"
+					},
+					"404": {
+						"description": "Bet not found"
+					}
+				}
 			}
 		},
 		"/api/reviews/{reviewId}": {

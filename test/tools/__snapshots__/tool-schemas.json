@@ -1487,6 +1487,10 @@
         "payout": {
           "description": "Total returned on a win (incl. stake); computed if omitted",
           "type": "number"
+        },
+        "correction": {
+          "description": "Set true to change the result of a bet that is already settled; otherwise a settled bet is refused",
+          "type": "boolean"
         }
       },
       "required": [
