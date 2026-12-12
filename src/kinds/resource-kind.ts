@@ -21,8 +21,8 @@ import type { CatalogRepository, Clock } from '../domain/catalog-repository'
 import { type WorkKind, workKind } from '../domain/work-kind'
 import { servicesOf } from '../http/services'
 import { defineRoute, type ZodRoute } from '../http/zod-route'
-import { createErrorResult } from '../tools/github-issues/results'
 import { registerTool } from '../tools/registration'
+import { createErrorResult } from '../tools/results'
 
 export type AnyRepository = CatalogRepository<any, any, any, any>
 

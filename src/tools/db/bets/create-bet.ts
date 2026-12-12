@@ -1,11 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { prisma } from '../../../db/index'
-import {
-    createErrorResult,
-    createSuccessResult,
-} from '../../github-issues/results'
 import { registerTool } from '../../registration'
+import { createErrorResult, createSuccessResult } from '../../results'
 import { CreateBetInputSchema } from './schemas'
 
 const name = 'create-bet'

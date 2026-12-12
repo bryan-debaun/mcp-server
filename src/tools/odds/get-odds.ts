@@ -5,11 +5,8 @@ import {
     getOdds,
     type OddsApiEventOdds,
 } from '../../adapters/odds/the-odds-api'
-import {
-    createErrorResult,
-    createSuccessResult,
-} from '../github-issues/results'
 import { registerTool } from '../registration'
+import { createErrorResult, createSuccessResult } from '../results'
 import { GetOddsInputSchema } from './schemas'
 
 const name = 'get-odds'

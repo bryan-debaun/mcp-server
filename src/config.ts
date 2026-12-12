@@ -167,9 +167,6 @@ const envSchema = z.object({
     // Comma-separated scopes to advertise.
     OAUTH_SCOPES_SUPPORTED: csvArray,
 
-    // ── GitHub ────────────────────────────────────────────────────────────
-    GITHUB_TOKEN: z.string().optional(),
-
     // ── Sentry ────────────────────────────────────────────────────────────
     SENTRY_DSN: z.string().optional(),
     SENTRY_ENVIRONMENT: z.string().optional(),
@@ -200,11 +197,6 @@ const envSchema = z.object({
     // ── Test / CI flags ───────────────────────────────────────────────────
     RUN_DB_INTEGRATION: boolFlag,
     RUN_LOGTO_INTEGRATION: boolFlag,
-    RUN_GITHUB_PROJECTS_INTEGRATION: boolFlag,
-    GITHUB_TEST_OWNER: z.string().optional(),
-    GITHUB_TEST_REPO: z.string().optional(),
-    GITHUB_TEST_PROJECT_NUMBER: posInt(0),
-    GITHUB_TEST_ISSUE_NUMBER: posInt(0),
 })
 
 // ---------------------------------------------------------------------------
@@ -417,10 +409,6 @@ export const config = {
         ),
     },
 
-    github: {
-        token: env.GITHUB_TOKEN,
-    },
-
     sentry: {
         dsn: env.SENTRY_DSN,
         environment: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV,
@@ -431,10 +419,5 @@ export const config = {
     ci: {
         runDbIntegration: env.RUN_DB_INTEGRATION,
         runLogtoIntegration: env.RUN_LOGTO_INTEGRATION,
-        runGithubProjectsIntegration: env.RUN_GITHUB_PROJECTS_INTEGRATION,
-        githubTestOwner: env.GITHUB_TEST_OWNER,
-        githubTestRepo: env.GITHUB_TEST_REPO,
-        githubTestProjectNumber: env.GITHUB_TEST_PROJECT_NUMBER,
-        githubTestIssueNumber: env.GITHUB_TEST_ISSUE_NUMBER,
     },
 }

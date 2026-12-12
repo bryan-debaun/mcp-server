@@ -9,7 +9,7 @@ describe('config module', () => {
             expect(config).toHaveProperty('database')
             expect(config).toHaveProperty('auth')
             expect(config).toHaveProperty('spotify')
-            expect(config).toHaveProperty('github')
+            expect(config).toHaveProperty('odds')
             expect(config).toHaveProperty('ci')
         })
 

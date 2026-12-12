@@ -45,7 +45,9 @@ describe('MCP tool input schemas', () => {
     })
 
     it('registers every tool with an object input schema', () => {
-        expect(tools.length).toBeGreaterThan(60)
+        // A floor that catches a lost registration: 56 tools since the GitHub
+        // ones went (#210).
+        expect(tools.length).toBeGreaterThan(50)
         const malformed = tools.filter(
             (t) => (t.inputSchema as { type?: string })?.type !== 'object',
         )
