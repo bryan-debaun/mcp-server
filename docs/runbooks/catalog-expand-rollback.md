@@ -30,6 +30,14 @@ Prisma records the attempt as failed, and refuses later deploys until you clear 
 
 4. Redeploy.
 
+Deploying a fix without step 3 doesn't help: `migrate deploy` stops at the failed record (P3009) before it reaches any new migration.
+
+### What happened on 2026-12-12
+
+The first production deploy failed with `42804: UNION types "ItemStatus" and text cannot be matched`. In production, `Movie.status` and `VideoGame.status` were still `text`. `20260218225434_remove_legacy_user_table` should have made them `ItemStatus`, and it is recorded as applied, but those columns never changed. `20261212130000_repair_status_drift` now converts them before the expand migration runs, and does nothing on a database built from the migrations.
+
+Production may have drifted in other places that migration was meant to change. Running `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma` against production would list them.
+
 ## Rolling back after it has applied
 
 You only need this if the new shape has to go. For example, if the backfill turned out wrong and you want to start again.
