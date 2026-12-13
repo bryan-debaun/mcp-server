@@ -15,6 +15,8 @@ export interface Page {
 
 export interface CatalogRepository<View, Draft, Patch, Filter> {
     list(filter: Filter, page: Page): Promise<View[]>
+    /** How many entries match the filter, whatever the page (#275). */
+    count(filter: Filter): Promise<number>
     get(id: number): Promise<View>
     create(draft: Draft): Promise<View>
     update(id: number, patch: Patch): Promise<View>

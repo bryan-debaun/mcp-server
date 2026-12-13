@@ -108,6 +108,10 @@ export function createMemoryBookRepository(
                 .map(view)
         },
 
+        async count(filter: BookFilter) {
+            return [...books.values()].filter((b) => matches(b, filter)).length
+        },
+
         async get(id) {
             return view(find(id))
         },

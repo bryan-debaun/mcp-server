@@ -54,6 +54,7 @@ export function createMemoryAuthorRepository(
     return {
         list: async (filter, page) =>
             (await rows.list(filter, page)).map(withBooks),
+        count: (filter) => rows.count(filter),
         get: async (id) => withBooks(await rows.get(id)),
         create: async (draft) => withBooks(await rows.create(draft)),
         update: async (id, patch) => withBooks(await rows.update(id, patch)),

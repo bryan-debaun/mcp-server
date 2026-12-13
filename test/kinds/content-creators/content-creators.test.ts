@@ -44,6 +44,7 @@ let app: Awaited<ReturnType<typeof createHttpApp>>
 function services() {
     const forwarding: ContentCreatorRepository = {
         list: (...a) => repo.list(...a),
+        count: (...a) => repo.count(...a),
         get: (...a) => repo.get(...a),
         create: (...a) => repo.create(...a),
         update: (...a) => repo.update(...a),

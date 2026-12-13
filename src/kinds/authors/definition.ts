@@ -8,6 +8,7 @@
 
 import { z } from 'zod'
 import '../../openapi/extend'
+import { pageCount, pageTotal } from '../page'
 
 // ---------------------------------------------------------------------------
 // MCP tool inputs
@@ -64,7 +65,8 @@ export const AuthorWithBooksSchema = z
 export const ListAuthorsResponseSchema = z
     .object({
         authors: z.array(AuthorWithBooksSchema),
-        total: z.number(),
+        total: pageTotal,
+        count: pageCount,
     })
     .openapi('ListAuthorsResponse', {
         description: 'List authors response',

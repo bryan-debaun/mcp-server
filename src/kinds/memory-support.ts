@@ -70,6 +70,12 @@ export function createMemoryCatalogRepository<
                 .map((row) => ({ ...row }))
         },
 
+        async count(filter: Filter) {
+            return [...rows.values()].filter((row) =>
+                mapping.matches(row, filter),
+            ).length
+        },
+
         async get(id) {
             return { ...find(id) }
         },

@@ -75,6 +75,11 @@ export function authorReviewTargets(): ReviewTargets {
     }
 }
 
+const authorWhere = (filter: AuthorFilter) => ({
+    ...IS_AUTHOR,
+    ...searchClause(filter.search, ['name', 'bio']),
+})
+
 export function createPrismaAuthorRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): AuthorRepository {
@@ -97,10 +102,7 @@ export function createPrismaAuthorRepository(
         list: (filter: AuthorFilter, page: Page) =>
             run(async (db) => {
                 const rows = await db.creator.findMany({
-                    where: {
-                        ...IS_AUTHOR,
-                        ...searchClause(filter.search, ['name', 'bio']),
-                    },
+                    where: authorWhere(filter),
                     take: page.limit,
                     skip: page.offset,
                     include: INCLUDE,
@@ -112,6 +114,9 @@ export function createPrismaAuthorRepository(
                 })
                 return rows.map(toAuthor)
             }),
+
+        count: (filter: AuthorFilter) =>
+            run((db) => db.creator.count({ where: authorWhere(filter) })),
 
         get: (id: number) => run((db) => read(db, id), id),
 

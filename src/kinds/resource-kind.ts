@@ -25,6 +25,7 @@ import type { ReviewTargets } from '../reviews/prisma-repository'
 import { REVIEWS_SEGMENT, subjectReviewRoutes } from '../reviews/routes'
 import { registerTool } from '../tools/registration'
 import { createErrorResult } from '../tools/results'
+import { pageCount, pageTotal } from './page'
 
 export type AnyRepository = CatalogRepository<any, any, any, any>
 
@@ -34,6 +35,7 @@ export type KindInput = Record<string, unknown>
 /** A page of a kind's resources, under the kind's plural name. */
 export type KindPage = Record<string, unknown> & {
     total: number
+    count: number
     limit: number
     offset: number
 }
@@ -267,16 +269,18 @@ export function defineResourceKind<
                 const limit =
                     (input.limit as number | undefined) ?? DEFAULT_LIMIT
                 const offset = (input.offset as number | undefined) ?? 0
-                const found = await repository.list(def.filter(input), {
-                    limit,
-                    offset,
-                })
+                const filter = def.filter(input)
+                const [found, count] = await Promise.all([
+                    repository.list(filter, { limit, offset }),
+                    repository.count(filter),
+                ])
                 const resources = found.map(publishDetail)
-                // `total` is the page's size, as it has always been; a true
-                // count would be a contract change.
+                // `total` is the page's size, as it has always been; `count`
+                // is every match, for paging (#275).
                 return {
                     [listKey]: resources,
                     total: resources.length,
+                    count,
                     limit,
                     offset,
                 }
@@ -322,7 +326,8 @@ export function defineResourceKind<
         z
             .object({
                 [listKey]: z.array(detailSchema),
-                total: z.number(),
+                total: pageTotal,
+                count: pageCount,
             })
             .openapi(`List${typeNamePlural}Response`, {
                 additionalProperties: false,
@@ -533,7 +538,8 @@ export function defineResourceKind<
                 },
                 outputSchema: z.object({
                     [listKey]: z.array(detailOutput),
-                    total: z.number(),
+                    total: pageTotal,
+                    count: pageCount,
                     limit: z.number(),
                     offset: z.number(),
                 }),

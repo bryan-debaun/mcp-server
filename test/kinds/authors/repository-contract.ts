@@ -111,6 +111,7 @@ export function authorRepositoryContract(
                 { limit: 2, offset: 2 },
             )
             expect(second.map((a) => a.id)).toEqual(byName.slice(2))
+            expect(await f.repo.count({ search: f.tag })).toBe(4)
         })
 
         it("reads an author's books in title order, on get and in lists", async () => {

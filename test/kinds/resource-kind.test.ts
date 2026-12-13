@@ -236,9 +236,12 @@ describe('defineResourceKind: MCP tools', () => {
         const all = await tools.get('list-widgets')!.handler({})
         expect(all.structuredContent).toMatchObject({
             total: 2,
+            count: 2,
             limit: 50,
             offset: 0,
         })
+        const page = await tools.get('list-widgets')!.handler({ limit: 1 })
+        expect(page.structuredContent).toMatchObject({ total: 1, count: 2 })
         const big = await tools.get('list-widgets')!.handler({ minSize: 3 })
         expect(big.structuredContent.widgets.map((w: any) => w.name)).toEqual([
             'b',

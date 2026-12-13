@@ -426,6 +426,20 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
     }
     const toView = (row: any) => mapping.toView(row, workFields(row.work))
 
+    // `minRating` needs the newest ratings, so it's applied here rather
+    // than in the kind's `where` (see `worksRatedAtLeast`).
+    async function whereOf(db: any, filter: Filter): Promise<object> {
+        const { minRating, ...rest } = filter as WorkFilter
+        const where = mapping.where(rest as Filter)
+        if (minRating === undefined) return where
+        return {
+            AND: [
+                where,
+                { workId: { in: await worksRatedAtLeast(db, minRating) } },
+            ],
+        }
+    }
+
     async function read(db: any, id: number): Promise<any> {
         const row = await db[model].findUnique({ where: { id }, include })
         if (!row) throw new NotFoundError(mapping.entity, id)
@@ -435,27 +449,8 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
     return {
         list: (filter: Filter, page: Page): Promise<View[]> =>
             run(async (db) => {
-                // `minRating` needs the newest ratings, so it's applied here
-                // rather than in the kind's `where` (see `worksRatedAtLeast`).
-                const { minRating, ...rest } = filter as WorkFilter
-                const where = mapping.where(rest as Filter)
                 const rows = await db[model].findMany({
-                    where:
-                        minRating === undefined
-                            ? where
-                            : {
-                                  AND: [
-                                      where,
-                                      {
-                                          workId: {
-                                              in: await worksRatedAtLeast(
-                                                  db,
-                                                  minRating,
-                                              ),
-                                          },
-                                      },
-                                  ],
-                              },
+                    where: await whereOf(db, filter),
                     take: page.limit,
                     skip: page.offset,
                     include,
@@ -463,6 +458,11 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                 })
                 return rows.map(toView)
             }),
+
+        count: (filter: Filter): Promise<number> =>
+            run(async (db) =>
+                db[model].count({ where: await whereOf(db, filter) }),
+            ),
 
         get: (id: number): Promise<View> =>
             run(async (db) => toView(await read(db, id)), id),

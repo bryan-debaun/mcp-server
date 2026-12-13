@@ -59,6 +59,7 @@ beforeAll(async () => {
     // One app for the suite; each test gets a fresh repository through it.
     app = await appOver({
         list: (...a) => repo.list(...a),
+        count: (...a) => repo.count(...a),
         get: (...a) => repo.get(...a),
         create: (...a) => repo.create(...a),
         update: (...a) => repo.update(...a),
@@ -211,6 +212,19 @@ describe('Books routes (Zod-first, #218; repository-backed, #228)', () => {
         expect(res.status).toBe(200)
         expect(res.body).toMatchObject({ total: 1, limit: 10, offset: 0 })
         expect(res.body.books.map((b: any) => b.title)).toEqual(['High'])
+    })
+
+    it('counts every match, not just the page, for paging (#275)', async () => {
+        await seedBook({ title: 'One', status: 'COMPLETED' })
+        await seedBook({ title: 'Two', status: 'COMPLETED' })
+        await seedBook({ title: 'Three', status: 'COMPLETED' })
+        await seedBook({ title: 'Unread' })
+
+        const res = await read('/api/books?status=COMPLETED&limit=1&offset=1')
+        expect(res.status).toBe(200)
+        // `total` stays the page's size; `count` is what a client pages with.
+        expect(res.body).toMatchObject({ total: 1, count: 3 })
+        expect(res.body.books).toHaveLength(1)
     })
 
     it('GET /api/books/:id returns the book with authors', async () => {

@@ -71,6 +71,12 @@ export function contentCreatorReviewTargets(): ReviewTargets {
     }
 }
 
+const contentCreatorWhere = (filter: ContentCreatorFilter) => ({
+    legacyContentCreatorId: { not: null },
+    roles: { some: { role: CONTENT_CREATOR } },
+    ...searchClause(filter.search, ['name', 'bio']),
+})
+
 export function createPrismaContentCreatorRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): ContentCreatorRepository {
@@ -92,11 +98,7 @@ export function createPrismaContentCreatorRepository(
         list: (filter: ContentCreatorFilter, page: Page) =>
             run(async (db) => {
                 const rows = await db.creator.findMany({
-                    where: {
-                        legacyContentCreatorId: { not: null },
-                        roles: { some: { role: CONTENT_CREATOR } },
-                        ...searchClause(filter.search, ['name', 'bio']),
-                    },
+                    where: contentCreatorWhere(filter),
                     take: page.limit,
                     skip: page.offset,
                     // Newest first, the old id breaking ties as it always has.
@@ -107,6 +109,11 @@ export function createPrismaContentCreatorRepository(
                 })
                 return rows.map(toContentCreator)
             }),
+
+        count: (filter: ContentCreatorFilter) =>
+            run((db) =>
+                db.creator.count({ where: contentCreatorWhere(filter) }),
+            ),
 
         get: (id: number) => run((db) => read(db, id), id),
 
