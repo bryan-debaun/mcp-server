@@ -212,14 +212,28 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ArticleStatus": {
-				"type": "string",
-				"enum": [
-					"draft",
-					"published"
-				]
+			"ListArticlesResponse": {
+				"type": "object",
+				"properties": {
+					"articles": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Article"
+						}
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"articles",
+					"total"
+				],
+				"additionalProperties": false
 			},
 			"Article": {
+				"type": "object",
 				"properties": {
 					"id": {
 						"type": "number",
@@ -242,10 +256,10 @@
 						"$ref": "#/components/schemas/ArticleStatus"
 					},
 					"tags": {
+						"type": "array",
 						"items": {
 							"type": "string"
-						},
-						"type": "array"
+						}
 					},
 					"publishedAt": {
 						"type": "string",
@@ -268,28 +282,14 @@
 					"createdAt",
 					"updatedAt"
 				],
-				"type": "object",
 				"additionalProperties": false
 			},
-			"ListArticlesResponse": {
-				"properties": {
-					"articles": {
-						"items": {
-							"$ref": "#/components/schemas/Article"
-						},
-						"type": "array"
-					},
-					"total": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"articles",
-					"total"
-				],
-				"type": "object",
-				"additionalProperties": false
+			"ArticleStatus": {
+				"type": "string",
+				"enum": [
+					"draft",
+					"published"
+				]
 			},
 			"ArticleReadStatus": {
 				"type": "string",
@@ -301,6 +301,7 @@
 				"description": "Read visibility filter. `all` returns both; `draft`/`all` require admin."
 			},
 			"CreateArticleRequest": {
+				"type": "object",
 				"properties": {
 					"slug": {
 						"type": "string"
@@ -318,10 +319,10 @@
 						"$ref": "#/components/schemas/ArticleStatus"
 					},
 					"tags": {
+						"type": "array",
 						"items": {
 							"type": "string"
-						},
-						"type": "array"
+						}
 					},
 					"publishedAt": {
 						"type": "string"
@@ -332,10 +333,10 @@
 					"title",
 					"body"
 				],
-				"type": "object",
 				"additionalProperties": false
 			},
 			"UpdateArticleRequest": {
+				"type": "object",
 				"properties": {
 					"title": {
 						"type": "string"
@@ -350,10 +351,10 @@
 						"$ref": "#/components/schemas/ArticleStatus"
 					},
 					"tags": {
+						"type": "array",
 						"items": {
 							"type": "string"
-						},
-						"type": "array"
+						}
 					},
 					"publishedAt": {
 						"type": "string"
@@ -362,7 +363,6 @@
 						"type": "string"
 					}
 				},
-				"type": "object",
 				"additionalProperties": false
 			},
 			"ListBetsResponse": {
@@ -3034,18 +3034,6 @@
 		"/api/articles": {
 			"get": {
 				"operationId": "ListArticles",
-				"responses": {
-					"200": {
-						"description": "Articles retrieved successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ListArticlesResponse"
-								}
-							}
-						}
-					}
-				},
 				"description": "List articles (published-only unless an admin requests drafts).",
 				"tags": [
 					"Articles"
@@ -3057,56 +3045,89 @@
 				],
 				"parameters": [
 					{
-						"description": "Visibility filter; `draft`/`all` require an admin JWT.",
-						"in": "query",
-						"name": "status",
-						"required": false,
 						"schema": {
 							"$ref": "#/components/schemas/ArticleReadStatus"
-						}
+						},
+						"required": false,
+						"description": "Visibility filter; `draft`/`all` require an admin JWT.",
+						"name": "status",
+						"in": "query"
 					},
 					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
 						"description": "Filter by a single tag",
-						"in": "query",
 						"name": "tag",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
+						"in": "query"
 					},
 					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
 						"description": "Search in title and summary",
-						"in": "query",
 						"name": "search",
-						"required": false,
-						"schema": {
-							"type": "string"
-						}
+						"in": "query"
 					},
 					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
 						"description": "Maximum number of results (default 50)",
-						"in": "query",
 						"name": "limit",
-						"required": false,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
+						"in": "query"
 					},
 					{
-						"description": "Number of results to skip (default 0)",
-						"in": "query",
-						"name": "offset",
-						"required": false,
 						"schema": {
-							"format": "double",
-							"type": "number"
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Articles retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListArticlesResponse"
+								}
+							}
 						}
 					}
-				]
+				}
 			},
 			"post": {
 				"operationId": "CreateArticle",
+				"description": "Create a new article (admin only).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateArticleRequest"
+							}
+						}
+					}
+				},
 				"responses": {
 					"201": {
 						"description": "Article created successfully",
@@ -3124,34 +3145,41 @@
 					"401": {
 						"description": "Unauthorized"
 					}
-				},
-				"description": "Create a new article (admin only).",
-				"tags": [
-					"Articles"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateArticleRequest"
-							}
-						}
-					}
 				}
 			}
 		},
 		"/api/articles/{slug}": {
 			"get": {
 				"operationId": "GetArticle",
+				"description": "Get an article by slug (published-only unless an admin requests drafts).",
+				"tags": [
+					"Articles"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "Article slug",
+						"name": "slug",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/ArticleReadStatus"
+						},
+						"required": false,
+						"description": "Visibility filter; `draft`/`all` require an admin JWT.",
+						"name": "status",
+						"in": "query"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "Article retrieved successfully",
@@ -3166,39 +3194,42 @@
 					"404": {
 						"description": "Article not found"
 					}
-				},
-				"description": "Get an article by slug (published-only unless an admin requests drafts).",
+				}
+			},
+			"put": {
+				"operationId": "UpdateArticle",
+				"description": "Update an article by slug (admin only).",
 				"tags": [
 					"Articles"
 				],
 				"security": [
 					{
-						"api_key": []
+						"jwt": [
+							"admin"
+						]
 					}
 				],
 				"parameters": [
 					{
-						"description": "Article slug",
-						"in": "path",
-						"name": "slug",
-						"required": true,
 						"schema": {
 							"type": "string"
-						}
-					},
-					{
-						"description": "Visibility filter; `draft`/`all` require an admin JWT.",
-						"in": "query",
-						"name": "status",
-						"required": false,
-						"schema": {
-							"$ref": "#/components/schemas/ArticleReadStatus"
+						},
+						"required": true,
+						"description": "Article slug",
+						"name": "slug",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateArticleRequest"
+							}
 						}
 					}
-				]
-			},
-			"put": {
-				"operationId": "UpdateArticle",
+				},
 				"responses": {
 					"200": {
 						"description": "Article updated successfully",
@@ -3216,65 +3247,10 @@
 					"404": {
 						"description": "Article not found"
 					}
-				},
-				"description": "Update an article by slug (admin only).",
-				"tags": [
-					"Articles"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [
-					{
-						"description": "Article slug",
-						"in": "path",
-						"name": "slug",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateArticleRequest"
-							}
-						}
-					}
 				}
 			},
 			"delete": {
 				"operationId": "DeleteArticle",
-				"responses": {
-					"200": {
-						"description": "Article deleted successfully",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Article not found"
-					}
-				},
 				"description": "Delete an article by slug (admin only).",
 				"tags": [
 					"Articles"
@@ -3288,15 +3264,38 @@
 				],
 				"parameters": [
 					{
-						"description": "Article slug",
-						"in": "path",
-						"name": "slug",
-						"required": true,
 						"schema": {
 							"type": "string"
-						}
+						},
+						"required": true,
+						"description": "Article slug",
+						"name": "slug",
+						"in": "path"
 					}
-				]
+				],
+				"responses": {
+					"200": {
+						"description": "Article deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Article not found"
+					}
+				}
 			}
 		},
 		"/api/bets": {

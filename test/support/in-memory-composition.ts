@@ -2,11 +2,12 @@
 // `registerDbDependentRoutes`) but must not touch a database: a
 // `vi.mock('../../src/composition', ...)` factory that keeps the real module
 // and makes `createServices()` default to in-memory repositories for every
-// registered kind (#229, #230), and the reviews and bets stores too.
+// registered kind (#229, #230), and the reviews, bets and articles stores too.
 //
 //   vi.mock('../../src/composition', async (original) =>
 //       (await import('../support/in-memory-composition')).withInMemoryRepositories(original),
 //   )
+
 import { createMemoryBetRepository } from '../../src/betting/memory-repository'
 import {
     type BetOperations,
@@ -16,6 +17,11 @@ import type * as Composition from '../../src/composition'
 import type { Clock } from '../../src/domain/catalog-repository'
 import { kinds } from '../../src/kinds/index'
 import type { AnyRepository } from '../../src/kinds/resource-kind'
+import { createMemoryArticleRepository } from '../../src/publishing/articles/memory-repository'
+import {
+    type ArticleOperations,
+    createArticleOperations,
+} from '../../src/publishing/articles/operations'
 import { createMemoryReviewRepository } from '../../src/reviews/memory-repository'
 import {
     createReviewOperations,
@@ -56,6 +62,11 @@ export function memoryReviewOperations(
     )
 }
 
+/** Article use cases over a fresh in-memory store (#243). */
+export function memoryArticleOperations(clock: Clock): ArticleOperations {
+    return createArticleOperations(createMemoryArticleRepository(clock), clock)
+}
+
 /** Bet use cases over a fresh in-memory store (#242). */
 export function memoryBetOperations(clock: Clock): BetOperations {
     return createBetOperations(createMemoryBetRepository(clock), clock)
@@ -76,6 +87,7 @@ export async function withInMemoryRepositories(
                     kinds: repositories,
                     reviews: memoryReviewRepository(repositories, clock),
                     bets: createMemoryBetRepository(clock),
+                    articles: createMemoryArticleRepository(clock),
                 },
             )
         },

@@ -8,6 +8,7 @@ import {
     type MemoryBookRepository,
 } from '../../../src/kinds/books/memory-repository'
 import {
+    memoryArticleOperations,
     memoryBetOperations,
     memoryReviewOperations,
 } from '../../support/in-memory-composition'
@@ -29,6 +30,7 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
         kinds: new Map([['book', books.createOperations(repo, systemClock)]]),
         reviews: memoryReviewOperations(systemClock, { book: repo }),
         bets: memoryBetOperations(systemClock),
+        articles: memoryArticleOperations(systemClock),
     })
     return handlers
 }

@@ -2,15 +2,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { registerBetTools } from '../../betting/tools'
 import { createServices, type Services } from '../../composition'
 import { kinds } from '../../kinds/index'
+import { registerArticleTools } from '../../publishing/articles/tools'
 import { registerReviewTools } from '../../reviews/tools'
-// Article tools
-import {
-    registerCreateArticleTool,
-    registerDeleteArticleTool,
-    registerGetArticleTool,
-    registerListArticlesTool,
-    registerUpdateArticleTool,
-} from './articles/index'
 // Bet tools (sports-betting tracker)
 import { registerPrepareBetSlipTool } from './bets/index'
 import { registerGetUserTool } from './get-user'
@@ -30,7 +23,7 @@ import {
 /**
  * `services` carries the use cases that no longer reach for the database
  * client themselves: every registered kind (#229, #230), reviews (#238)
- * and bets (#242).
+ * bets (#242) and articles (#243).
  * Defaults to production wiring.
  */
 export function registerDbTools(
@@ -51,12 +44,8 @@ export function registerDbTools(
         kinds.map((kind) => kind.name),
     )
 
-    // Article tools
-    registerCreateArticleTool(server)
-    registerUpdateArticleTool(server)
-    registerDeleteArticleTool(server)
-    registerGetArticleTool(server)
-    registerListArticlesTool(server)
+    // Article tools (#243)
+    registerArticleTools(server, services)
 
     // Résumé-download-request tools (#139)
     registerCreateResumeDownloadRequestTool(server)

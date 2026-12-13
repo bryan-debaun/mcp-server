@@ -2,6 +2,7 @@ import type { Application } from 'express'
 import { betRoutes } from '../../betting/routes'
 import { kinds } from '../../kinds/index'
 import { oddsRoutes } from '../../odds/routes'
+import { articleRoutes } from '../../publishing/articles/routes'
 import { reviewRoutes } from '../../reviews/routes'
 import { registerZodRoutes, type ZodRoute } from '../zod-route'
 import { spotifyRoutes } from './spotify'
@@ -16,6 +17,7 @@ export const zodRoutes: ZodRoute[] = [
     ...kinds.flatMap((kind) => kind.routes),
     ...reviewRoutes,
     ...betRoutes,
+    ...articleRoutes,
     ...oddsRoutes,
     ...spotifyRoutes,
     ...spotifyAdminRoutes,
