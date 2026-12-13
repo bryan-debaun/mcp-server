@@ -373,12 +373,14 @@ describe('getRecentlyPlayed', () => {
 
         expect(await getRecentlyPlayed(5)).toEqual([
             {
+                id: 'Newest',
                 title: 'Newest',
                 artists: ['Artist A', 'Artist B'],
                 album: 'LP',
                 playedAt: '2026-12-13T12:00:00.000Z',
             },
             {
+                id: 'Older',
                 title: 'Older',
                 artists: ['Artist A', 'Artist B'],
                 album: null,
@@ -389,6 +391,23 @@ describe('getRecentlyPlayed', () => {
             expect.stringContaining('/me/player/recently-played?limit=50'),
             expect.anything(),
         )
+    })
+
+    it('gives a local file, which has no Spotify id, a null id', async () => {
+        const local = played('Demo', '2026-12-13T12:00:00.000Z')
+        local.track.id = null as unknown as string
+        vi.stubGlobal(
+            'fetch',
+            makeFetch('me/player/recently-played', {
+                ok: true,
+                status: 200,
+                body: { items: [local] },
+            }),
+        )
+        expect((await getRecentlyPlayed(1))[0]).toMatchObject({
+            id: null,
+            title: 'Demo',
+        })
     })
 
     it('asks Spotify once a minute, slicing the cached page per limit', async () => {
@@ -428,7 +447,9 @@ describe('getRecentlyPlayed', () => {
         )
         const err = await getRecentlyPlayed(5).catch((e) => e)
         expect(err).toBeInstanceOf(SpotifyRequestError)
-        expect(err.status).toBe(403)
+        expect(err.spotifyStatus).toBe(403)
+        // Not `status`: the route layer would answer with Spotify's code.
+        expect(err.status).toBeUndefined()
     })
 
     it('throws a SpotifyNotConfiguredError without credentials', async () => {

@@ -2379,6 +2379,11 @@
 			"RecentTrack": {
 				"type": "object",
 				"properties": {
+					"id": {
+						"type": "string",
+						"nullable": true,
+						"description": "Spotify's track id, for an open.spotify.com/track/ link; null for a local file"
+					},
 					"title": {
 						"type": "string"
 					},
@@ -2398,6 +2403,7 @@
 					}
 				},
 				"required": [
+					"id",
 					"title",
 					"artists",
 					"album",
@@ -6185,7 +6191,7 @@
 				],
 				"responses": {
 					"200": {
-						"description": "The tracks played most recently, newest first: title, artists, album and when it played (#258)",
+						"description": "The tracks played most recently, newest first: id, title, artists, album and when it played (#258)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6245,8 +6251,11 @@
 							}
 						}
 					},
-					"500": {
-						"description": "Spotify adapter not configured or failed"
+					"502": {
+						"description": "Spotify failed or could not be reached"
+					},
+					"503": {
+						"description": "Spotify is not configured"
 					}
 				}
 			}
@@ -6293,8 +6302,11 @@
 							}
 						}
 					},
-					"500": {
-						"description": "Spotify adapter not configured or failed"
+					"502": {
+						"description": "Spotify failed or could not be reached"
+					},
+					"503": {
+						"description": "Spotify is not configured"
 					}
 				}
 			}

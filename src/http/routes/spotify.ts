@@ -97,6 +97,10 @@ const PlaylistsResponseSchema = z
 
 const RecentTrackSchema = z
     .object({
+        id: z.string().nullable().openapi({
+            description:
+                "Spotify's track id, for an open.spotify.com/track/ link; null for a local file",
+        }),
         title: z.string(),
         artists: z.array(z.string()),
         album: z.string().nullable(),
@@ -119,32 +123,41 @@ const PageQuery = z.object({
 
 const tags = ['Spotify']
 const security = [{ api_key: [] }]
-const adapterFailed = { 500: 'Spotify adapter not configured or failed' }
+/** What the routes that call Spotify can answer besides 200. */
+const upstream = {
+    502: 'Spotify failed or could not be reached',
+    503: 'Spotify is not configured',
+}
 
 /** The adapter is loaded on use, so a server without Spotify still starts. */
 const adapter = () => import('../../adapters/spotify/spotify-adapter')
 
+type SpotifyAdapter = Awaited<ReturnType<typeof adapter>>
+
 /**
- * Read the recent listens, translating the adapter's failures: not configured
+ * Call Spotify through the adapter, translating its failures: not configured
  * → 503, anything from Spotify (or no answer at all) → 502, logged. Spotify's
  * error body is not passed on.
  */
-async function recentlyPlayed(limit: number) {
+async function fromSpotify<T>(
+    what: string,
+    run: (spotify: SpotifyAdapter) => Promise<T>,
+): Promise<T> {
     const spotify = await adapter()
     try {
-        return { items: await spotify.getRecentlyPlayed(limit) }
+        return await run(spotify)
     } catch (err) {
         if (err instanceof spotify.SpotifyNotConfiguredError) {
             throw httpError(503, 'Spotify not configured')
         }
         if (err instanceof spotify.SpotifyRequestError) {
-            logger.warn('spotify: recently-played failed', err)
-            throw httpError(502, `Spotify failed (${err.status})`)
+            logger.warn(`spotify: ${what} failed`, err)
+            throw httpError(502, `Spotify failed (${err.spotifyStatus})`)
         }
         // fetch throws a TypeError when the network fails; anything else is
         // ours, and stays a 500.
         if (err instanceof TypeError) {
-            logger.warn('spotify: recently-played unreachable', err)
+            logger.warn(`spotify: ${what} unreachable`, err)
             throw httpError(502, 'Spotify could not be reached')
         }
         throw err
@@ -175,14 +188,14 @@ export const spotifyRoutes: ZodRoute[] = [
         success: {
             status: 200,
             description:
-                'The tracks played most recently, newest first: title, artists, album and when it played (#258)',
+                'The tracks played most recently, newest first: id, title, artists, album and when it played (#258)',
             schema: RecentlyPlayedResponseSchema,
         },
-        errors: {
-            502: 'Spotify failed or could not be reached',
-            503: 'Spotify is not configured',
-        },
-        handler: async ({ query }) => recentlyPlayed(query.limit ?? 5),
+        errors: upstream,
+        handler: async ({ query }) =>
+            fromSpotify('recently-played', async (spotify) => ({
+                items: await spotify.getRecentlyPlayed(query.limit ?? 5),
+            })),
     }),
     defineRoute({
         method: 'get',
@@ -196,11 +209,10 @@ export const spotifyRoutes: ZodRoute[] = [
             description: 'Currently liked tracks (Spotify)',
             schema: LikedTracksResponseSchema,
         },
-        errors: adapterFailed,
+        errors: upstream,
         handler: async ({ query }) =>
-            (await adapter()).getLikedTracks(
-                query.limit ?? 20,
-                query.offset ?? 0,
+            fromSpotify('liked tracks', (spotify) =>
+                spotify.getLikedTracks(query.limit ?? 20, query.offset ?? 0),
             ),
     }),
     defineRoute({
@@ -215,11 +227,10 @@ export const spotifyRoutes: ZodRoute[] = [
             description: 'User playlists (Spotify)',
             schema: PlaylistsResponseSchema,
         },
-        errors: adapterFailed,
+        errors: upstream,
         handler: async ({ query }) =>
-            (await adapter()).getPlaylists(
-                query.limit ?? 20,
-                query.offset ?? 0,
+            fromSpotify('playlists', (spotify) =>
+                spotify.getPlaylists(query.limit ?? 20, query.offset ?? 0),
             ),
     }),
 ]

@@ -22,11 +22,15 @@ export class SpotifyNotConfiguredError extends Error {
     }
 }
 
-/** Spotify answered with an error, from its token endpoint or its Web API. */
+/**
+ * Spotify answered with an error, from its token endpoint or its Web API.
+ * The status is Spotify's, so it is deliberately not called `status`: the
+ * route layer would answer with it, and Spotify's 400 is our 502.
+ */
 export class SpotifyRequestError extends Error {
     constructor(
         message: string,
-        readonly status: number,
+        readonly spotifyStatus: number,
     ) {
         super(message)
         this.name = 'SpotifyRequestError'
@@ -169,7 +173,10 @@ export async function getLikedTracks(limit = 20, offset = 0): Promise<any> {
         `/me/tracks?limit=${limit}&offset=${offset}`,
     )
     if (!res.ok) {
-        throw new Error(`spotify liked tracks failed: ${res.status}`)
+        throw new SpotifyRequestError(
+            `spotify liked tracks failed: ${res.status}`,
+            res.status,
+        )
     }
     return res.json()
 }
@@ -179,13 +186,18 @@ export async function getPlaylists(limit = 20, offset = 0): Promise<any> {
         `/me/playlists?limit=${limit}&offset=${offset}`,
     )
     if (!res.ok) {
-        throw new Error(`spotify playlists failed: ${res.status}`)
+        throw new SpotifyRequestError(
+            `spotify playlists failed: ${res.status}`,
+            res.status,
+        )
     }
     return res.json()
 }
 
 /** A track as the site shows it, plus when it was played. */
 export interface RecentlyPlayedTrack {
+    /** Spotify's track id (for an `open.spotify.com/track/` link); `null` for a local file. */
+    id: string | null
     title: string
     artists: string[]
     album: string | null
@@ -202,7 +214,7 @@ let recentlyPlayedCache: { at: number; tracks: RecentlyPlayedTrack[] } | null =
     null
 
 /**
- * The tracks played most recently, newest first (#258). Only the title,
+ * The tracks played most recently, newest first (#258). Only the id, title,
  * artists, album and play time leave this function: no context, no device.
  *
  * One fetch of Spotify's full page is cached for a minute and sliced per
@@ -231,6 +243,7 @@ export async function getRecentlyPlayed(
             .filter((i: any) => i?.track?.name && i?.played_at)
             .map(
                 (i: any): RecentlyPlayedTrack => ({
+                    id: typeof i.track.id === 'string' ? i.track.id : null,
                     title: i.track.name,
                     artists: (i.track.artists ?? []).map((a: any) => a.name),
                     album: i.track.album?.name ?? null,
