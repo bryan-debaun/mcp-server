@@ -3,6 +3,7 @@ import { betRoutes } from '../../betting/routes'
 import { kinds } from '../../kinds/index'
 import { oddsRoutes } from '../../odds/routes'
 import { articleRoutes } from '../../publishing/articles/routes'
+import { downloadRequestRoutes } from '../../publishing/download-requests/routes'
 import { resumeRoutes } from '../../publishing/resume/routes'
 import { reviewRoutes } from '../../reviews/routes'
 import { registerZodRoutes, type ZodRoute } from '../zod-route'
@@ -20,12 +21,13 @@ export const zodRoutes: ZodRoute[] = [
     ...betRoutes,
     ...articleRoutes,
     ...resumeRoutes,
+    ...downloadRequestRoutes,
     ...oddsRoutes,
     ...spotifyRoutes,
     ...spotifyAdminRoutes,
 ]
 
-/** Mount them. Call where TSOA's `RegisterRoutes(app)` is called. */
+/** Mount them on the app, behind the middleware `createHttpApp` installs. */
 export function registerRoutes(app: Application): void {
     registerZodRoutes(app, zodRoutes)
 }

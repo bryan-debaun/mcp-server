@@ -1,20 +1,18 @@
 #!/usr/bin/env tsx
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 /**
- * Merge the Zod-declared routes (src/http/routes) into openapi/openapi.json.
+ * Generate openapi/openapi.json from the Zod-declared routes (ADR 0010).
  *
- * `tsoa spec-and-routes` writes the spec for the controllers that have not been
- * migrated yet (ADR 0010); this adds the paths and component schemas generated
- * from the Zod route declarations, so the committed document stays one file.
+ * Every REST route is declared with the Zod route helper, so the registry holds
+ * the whole contract: this adds the document's header and security schemes and
+ * writes it. Output is deterministic (paths and components in declaration
+ * order), so the CI drift gate stays clean across runs.
  *
- * Output is deterministic (TSOA's content first, in its order, then the Zod
- * entries in declaration order), so the CI drift gate stays clean across runs.
- *
- * Three adjustments keep the published contract identical to what TSOA wrote for
- * the same shapes (the oasdiff gate in CI would otherwise flag them):
- *   - a `number` schema without a `format` becomes `format: double` (TSOA writes
+ * Three adjustments keep the contract as TSOA published it before it was
+ * retired (#219); the oasdiff gate in CI would otherwise flag them:
+ *   - a `number` schema without a `format` becomes `format: double` (TSOA wrote
  *     every TypeScript number that way; `.int()` still yields `integer`);
  *   - a nullable reference, which Zod writes `anyOf: [$ref, { nullable: true }]`,
  *     becomes TSOA's `allOf: [$ref], nullable: true` (the same meaning);
@@ -26,6 +24,7 @@ import {
     type OpenAPIObject,
     type PathsObject,
     type SchemaObject,
+    type SecuritySchemeObject,
 } from 'openapi3-ts/oas30'
 import { zodRoutes } from '../src/http/routes/index'
 import { operations } from '../src/openapi/operations'
@@ -74,52 +73,49 @@ function dedupeParameterDescriptions(paths: PathsObject): void {
     }
 }
 
+/** The document's header, as `tsoa.json` configured it. */
+const INFO = {
+    title: 'MCP Server API',
+    version: '0.1.0',
+    description:
+        'REST API for MCP Server with books, authors, ratings, and admin operations',
+    license: { name: 'MIT' },
+    contact: { name: 'Bryan DeBaun', email: 'bryan@debaun.dev' },
+}
+
+const SECURITY_SCHEMES: Record<string, SecuritySchemeObject> = {
+    jwt: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+    api_key: {
+        type: 'apiKey',
+        name: 'X-Mcp-Api-Key',
+        in: 'header',
+        description:
+            "MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.",
+    },
+}
+
 function main(): void {
     // Importing the routes (above) registered them; make that explicit.
     if (zodRoutes.length === 0) throw new Error('no Zod routes registered')
 
-    const raw = readFileSync(specPath, 'utf8')
-    const spec = JSON.parse(raw) as OpenAPIObject
-
-    const generated = new OpenApiGeneratorV3(
+    const spec: OpenAPIObject = new OpenApiGeneratorV3(
         registry.definitions,
     ).generateDocument({
         openapi: '3.0.0',
-        info: { title: spec.info.title, version: spec.info.version },
+        info: INFO,
+        servers: [{ url: '/' }],
     })
-    normalize(generated)
-    dedupeParameterDescriptions(generated.paths)
-
-    for (const { path, method } of operations(generated.paths)) {
-        if (spec.paths[path]?.[method]) {
-            throw new Error(
-                `${method.toUpperCase()} ${path} is declared by both TSOA and a Zod route`,
-            )
-        }
-    }
-    for (const [path, item] of Object.entries(generated.paths)) {
-        spec.paths[path] = { ...spec.paths[path], ...item }
+    normalize(spec)
+    dedupeParameterDescriptions(spec.paths)
+    spec.components = {
+        ...spec.components,
+        securitySchemes: SECURITY_SCHEMES,
     }
 
-    spec.components ??= {}
-    const schemas = (spec.components.schemas ??= {})
-    for (const [name, schema] of Object.entries(
-        generated.components?.schemas ?? {},
-    )) {
-        const existing = schemas[name]
-        if (existing && JSON.stringify(existing) !== JSON.stringify(schema)) {
-            throw new Error(
-                `component schema ${name} differs between TSOA and the Zod declaration`,
-            )
-        }
-        schemas[name] = schema
-    }
-
-    // TSOA indents with tabs and ends the file without a newline.
-    const indent = raw.startsWith('{\n\t') ? '\t' : 4
-    writeFileSync(specPath, JSON.stringify(spec, null, indent), 'utf8')
+    // Tabs and no final newline, as TSOA wrote it, so the history stays readable.
+    writeFileSync(specPath, JSON.stringify(spec, null, '\t'), 'utf8')
     console.log(
-        `✓ Merged ${zodRoutes.length} Zod route(s) into openapi/openapi.json`,
+        `✓ Generated openapi/openapi.json from ${zodRoutes.length} Zod route(s)`,
     )
 }
 

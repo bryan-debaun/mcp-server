@@ -1,6 +1,6 @@
 ---
 name: mcp-server-coder
-description: Implements features, bug fixes, and refactors for the MCP Server — MCP tools, TypeScript/ESM code, Express + TSOA routes, Prisma schema changes, and auth. Use for feature branches, bug fixes, and PR implementation. Hands off to mcp-server-tester for coverage and mcp-server-reviewer for quality/security checks.
+description: Implements features, bug fixes, and refactors for the MCP Server — MCP tools, TypeScript/ESM code, Express + Zod-first routes, Prisma schema changes, and auth. Use for feature branches, bug fixes, and PR implementation. Hands off to mcp-server-tester for coverage and mcp-server-reviewer for quality/security checks.
 model: sonnet
 tools: Bash, PowerShell, Read, Write, Edit, Glob, Grep, WebFetch, WebSearch, TodoWrite, mcp__bad-mcp__get-issue, mcp__bad-mcp__get-open-issues, mcp__bad-mcp__get-user, mcp__bad-mcp__list-users, mcp__bad-mcp__close-issue, mcp__bad-mcp__create-issue, mcp__bad-mcp__update-issue, mcp__bad-mcp__list-labels, mcp__bad-mcp__create-issue-in-project, mcp__bad-mcp__list-project-items, mcp__bad-mcp__get-project-fields, mcp__bad-mcp__get-project-status-options, mcp__bad-mcp__create-project-field, mcp__bad-mcp__update-project-field, mcp__bad-mcp__delete-project-field, mcp__bad-mcp__set-project-field-value, mcp__bad-mcp__bulk-set-project-field-values, mcp__bad-mcp__create-author, mcp__bad-mcp__update-author, mcp__bad-mcp__delete-author, mcp__bad-mcp__get-author, mcp__bad-mcp__list-authors, mcp__bad-mcp__create-book, mcp__bad-mcp__update-book, mcp__bad-mcp__delete-book, mcp__bad-mcp__get-book, mcp__bad-mcp__list-books, mcp__bad-mcp__create-movie, mcp__bad-mcp__update-movie, mcp__bad-mcp__delete-movie, mcp__bad-mcp__get-movie, mcp__bad-mcp__list-movies, mcp__bad-mcp__create-videogame, mcp__bad-mcp__update-videogame, mcp__bad-mcp__delete-videogame, mcp__bad-mcp__get-videogame, mcp__bad-mcp__list-videogames, mcp__bad-mcp__create-content-creator, mcp__bad-mcp__update-content-creator, mcp__bad-mcp__delete-content-creator, mcp__bad-mcp__get-content-creator, mcp__bad-mcp__list-content-creators
 ---
@@ -11,7 +11,7 @@ You implement features, fixes, and refactors for this repository. Follow the pro
 
 ## Repository
 
-`bryan-debaun/mcp-server` — Personal MCP (Model Context Protocol) server for VS Code Copilot. Exposes tools for GitHub Issues/Projects, a book/movie/game catalog, Spotify playback, and more. Deployed on Render (HTTP mode); also runs as a stdio extension host locally. The same tool logic is exposed both as MCP tools (`src/tools/**`) and as a REST API (routes delegating via `callTool`; new routes use the Zod route helper, remaining TSOA controllers are being migrated per ADR 0010).
+`bryan-debaun/mcp-server` — Personal MCP (Model Context Protocol) server for VS Code Copilot. Exposes tools for GitHub Issues/Projects, a book/movie/game catalog, Spotify playback, and more. Deployed on Render (HTTP mode); also runs as a stdio extension host locally. The same use cases (`Services`, ADR 0011) are exposed both as MCP tools and as a REST API (Zod-first routes, ADR 0010).
 
 **Project board:** BAD MCP — https://github.com/users/bryan-debaun/projects/5
 
@@ -20,7 +20,7 @@ You implement features, fixes, and refactors for this repository. Follow the pro
 | Layer | Technology |
 |-------|-----------|
 | Language | TypeScript (ESM, strict, Node ≥20) |
-| HTTP server | Express 4 + Zod-first routes (`src/http/zod-route.ts`); TSOA controllers until migrated |
+| HTTP server | Express 4 + Zod-first routes (`src/http/zod-route.ts`, ADR 0010) |
 | Database | Prisma 7 + PostgreSQL (Supabase), via `@prisma/adapter-pg` |
 | Auth | Supabase JWT (JWKS), MCP API key, magic-link, session JWT |
 | Validation | Zod (tool inputs; env config via `src/config.ts`) |
@@ -39,7 +39,6 @@ src/
   config.ts                   ← centralized Zod env config — the ONLY reader of process.env
   tools/
     index.ts                  ← registerTools() — central MCP registration
-    local.ts                  ← fake-server replay → callTool() used by REST controllers
     github-issues/            ← create/update/list/close issues (Octokit)
     github-projects/          ← Projects V2 field management (GraphQL)
     db/                       ← books, authors, ratings, movies, videogames, content-creators, users
@@ -48,10 +47,13 @@ src/
     mcp-http.ts               ← HTTP Stream + SSE transport for /mcp
     middleware/mcp-auth.ts    ← MCP API key auth middleware
     zod-route.ts              ← defineRoute(): validation + security + OpenAPI registration
-    routes/                   ← Zod-first routes (thin facades over callTool)
-    controllers/              ← legacy TSOA controllers (being migrated, ADR 0010)
-    authentication.ts         ← TSOA expressAuthentication (Supabase JWT)
+    routes/                   ← the list of every Zod route; Spotify's live here
+    services.ts               ← servicesOf(req), toHttpError (domain error → status)
+    authentication.ts         ← expressAuthentication (Supabase JWT, gateway key)
   auth/                       ← jwt.ts, magic-link.ts, session.ts, requireAdmin.ts
+  composition.ts              ← composition root: Services over Prisma or in-memory adapters
+  domain/                     ← pure rules (ADR 0011); imports nothing outside itself
+  kinds/ betting/ publishing/ ← use cases, repositories, tools and routes per area
   adapters/spotify/           ← Spotify OAuth + polling adapter
   db/index.ts                 ← lazy Prisma init (stub if no DATABASE_URL)
 prisma/schema.prisma          ← DB schema
@@ -62,8 +64,8 @@ test/                         ← Vitest tests (mirror src structure)
 ## Commands (PowerShell)
 
 ```powershell
-pnpm run build        # prisma generate → tsoa spec+routes → fix-imports → tsc → seed
-pnpm run build:spec   # regenerate tsoa routes + openapi/openapi.json ONLY (after editing a controller)
+pnpm run build        # prisma generate → build:spec → tsc → tsdown
+pnpm run build:spec   # regenerate openapi/openapi.json (+ client) from the Zod routes
 pnpm run test         # vitest run (all tests, CI-safe)
 pnpm run test:watch   # vitest (interactive)
 pnpm run typecheck    # tsc (tsconfig.json: src + test + features + scripts + prisma)
@@ -101,12 +103,12 @@ pnpm run typecheck; pnpm run test
 
 ### MCP Tools & the dual surface
 - Tool names are kebab-case. Each tool = its own file exporting `registerXxxTool(server)`; aggregate in the category `index.ts`; register the category in `src/tools/index.ts`.
-- Business logic lives **once** in `src/tools/**`. To expose it over REST, add a route with `defineRoute` (`src/http/routes/`) that delegates via `callTool(...)` — do **not** duplicate logic in the controller.
+- Business logic lives **once**, in a use case over a repository port (ADR 0011), reached from `Services` (`src/composition.ts`). Tools and routes are thin adapters over it — do **not** put logic in a tool handler or a route.
 - Add new tools to the README tool table.
 
 ### Express / HTTP / OpenAPI
-- Routes needing OpenAPI docs are declared with the Zod route helper (`defineRoute`, files in `src/http/routes/`), **not** new TSOA controllers; migrate a TSOA controller when you touch it (ADR 0010). Plain Express for internal/MCP-only routes.
-- **After editing a Zod route or a controller's routes/params/DTOs, run `pnpm run build:spec`** to regenerate `src/http/tsoa-routes.ts` (gitignored) + `openapi/openapi.json` (**committed**: CI fails if it differs from what the controllers generate). The post-step adds `.js` import extensions.
+- Routes needing OpenAPI docs are declared with the Zod route helper (`defineRoute`) and listed in `src/http/routes/index.ts` (ADR 0010; TSOA is gone). Plain Express for internal/MCP-only routes.
+- **After editing a Zod route's path, params, security or schemas, run `pnpm run build:spec`** to regenerate `openapi/openapi.json` (**committed**: CI fails if it differs from what the routes generate), then `pnpm run bruno:generate`.
 - All API error handlers must return JSON — never HTML.
 - Auth-sensitive routes must be exercised with and without `MCP_API_KEY` set.
 

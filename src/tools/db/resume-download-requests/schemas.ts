@@ -1,14 +1,7 @@
 // Input schemas for résumé-download-request MCP tools (#139)
 import { z } from 'zod'
 
-/** Persisted statuses; `all` is a read-filter convenience meaning "no filter". */
-export const ResumeDownloadStatusEnum = z.enum([
-    'pending',
-    'approved',
-    'denied',
-    'fulfilled',
-    'expired',
-])
+/** Read filter: a stored status, or `all` for no filter. */
 export const ResumeDownloadReadStatusEnum = z.enum([
     'pending',
     'approved',

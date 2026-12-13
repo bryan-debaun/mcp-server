@@ -19,7 +19,6 @@ import { installServices } from './services'
 import { autoStartSpotifyAdapter } from './spotify-autostart'
 import { registerSwaggerRoute } from './swagger-route'
 import { applyTrustProxy } from './trust-proxy'
-import { RegisterRoutes } from './tsoa-routes'
 
 export interface HttpAppOptions {
     /**
@@ -85,9 +84,7 @@ export async function createHttpApp(
     autoStartSpotifyAdapter()
     // Audit admin catalog mutations (one place; logs successful writes) — #37
     app.use(auditAdminCatalogMutations)
-    // Register tsoa-generated routes
-    RegisterRoutes(app)
-    // Zod-first routes (ADR 0010) sit right beside them, behind the same middleware
+    // Every REST route is Zod-first (ADR 0010), behind the middleware above
     registerRoutes(app)
 
     // Register Swagger UI documentation
@@ -227,9 +224,7 @@ export async function registerDbDependentRoutes(app: any) {
     // Audit admin catalog mutations (one place; logs successful writes) — #37
     app.use(auditAdminCatalogMutations)
 
-    // Register tsoa-generated routes
-    RegisterRoutes(app)
-    // Zod-first routes (ADR 0010) sit right beside them, behind the same middleware
+    // Every REST route is Zod-first (ADR 0010), behind the middleware above
     registerRoutes(app)
 
     // Register Swagger UI documentation

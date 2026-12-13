@@ -7,7 +7,7 @@ import {
     OddsApiNotConfiguredError,
     OddsApiRequestError,
 } from '../adapters/odds/the-odds-api'
-import { httpError } from '../http/controllers/_http-errors'
+import { httpError } from '../http/http-error'
 import { defineRoute, type ZodRoute } from '../http/zod-route'
 import { buildParlay, devig } from '../tools/odds/odds-math'
 import {

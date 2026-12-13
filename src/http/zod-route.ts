@@ -18,7 +18,7 @@ import { config } from '../config'
 import { logger } from '../logger'
 import { registry } from '../openapi/registry'
 import { expressAuthentication } from './authentication'
-import { httpError } from './controllers/_http-errors'
+import { httpError } from './http-error'
 import { toHttpError } from './services'
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete'
@@ -153,7 +153,7 @@ export function defineRoute<
     }
 }
 
-/** Mount routes on the app. Call where TSOA's `RegisterRoutes(app)` is called. */
+/** Mount routes on the app. */
 export function registerZodRoutes(app: Application, routes: ZodRoute[]): void {
     for (const route of routes) {
         app[route.method](route.expressPath, route.handler)

@@ -1,6 +1,6 @@
 ---
 name: mcp-server-tester
-description: Writes and runs Vitest tests for the MCP Server — MCP tool handlers, Express/TSOA routes, auth, Prisma, and adapters. Use for adding unit/integration tests, diagnosing test failures, improving coverage, and setting up mocks.
+description: Writes and runs Vitest tests for the MCP Server — MCP tool handlers, Express/Zod routes, auth, Prisma, and adapters. Use for adding unit/integration tests, diagnosing test failures, improving coverage, and setting up mocks.
 model: sonnet
 tools: Bash, PowerShell, Read, Write, Edit, Glob, Grep, TodoWrite, mcp__bad-mcp__get-issue, mcp__bad-mcp__get-open-issues, mcp__bad-mcp__get-user, mcp__bad-mcp__list-users, mcp__bad-mcp__close-issue, mcp__bad-mcp__create-issue, mcp__bad-mcp__update-issue, mcp__bad-mcp__list-labels, mcp__bad-mcp__create-issue-in-project, mcp__bad-mcp__list-project-items, mcp__bad-mcp__get-project-fields, mcp__bad-mcp__get-project-status-options, mcp__bad-mcp__create-project-field, mcp__bad-mcp__update-project-field, mcp__bad-mcp__delete-project-field, mcp__bad-mcp__set-project-field-value, mcp__bad-mcp__bulk-set-project-field-values, mcp__bad-mcp__create-author, mcp__bad-mcp__update-author, mcp__bad-mcp__delete-author, mcp__bad-mcp__get-author, mcp__bad-mcp__list-authors, mcp__bad-mcp__create-book, mcp__bad-mcp__update-book, mcp__bad-mcp__delete-book, mcp__bad-mcp__get-book, mcp__bad-mcp__list-books, mcp__bad-mcp__create-movie, mcp__bad-mcp__update-movie, mcp__bad-mcp__delete-movie, mcp__bad-mcp__get-movie, mcp__bad-mcp__list-movies, mcp__bad-mcp__create-videogame, mcp__bad-mcp__update-videogame, mcp__bad-mcp__delete-videogame, mcp__bad-mcp__get-videogame, mcp__bad-mcp__list-videogames, mcp__bad-mcp__create-content-creator, mcp__bad-mcp__update-content-creator, mcp__bad-mcp__delete-content-creator, mcp__bad-mcp__get-content-creator, mcp__bad-mcp__list-content-creators
 ---
@@ -11,7 +11,7 @@ You write and run Vitest tests and diagnose failures for this repository.
 
 ## Repository
 
-`bryan-debaun/mcp-server` — TypeScript ESM, Node ≥20, Express 4 + TSOA, Prisma 7, Vitest + v8 coverage, `@modelcontextprotocol/sdk` v1.0.
+`bryan-debaun/mcp-server` — TypeScript ESM, Node ≥20, Express 4 + Zod-first routes, Prisma 7, Vitest + v8 coverage, `@modelcontextprotocol/sdk` v1.0.
 
 **Project board:** BAD MCP — https://github.com/users/bryan-debaun/projects/5
 
@@ -38,7 +38,7 @@ $env:RUN_GITHUB_PROJECTS_INTEGRATION="true"; pnpm run test
 test/
   auth/           ← JWT validation, magic-link token flow
   db/             ← Prisma init, stub behavior when DATABASE_URL missing
-  http/           ← Express routes, mcp-http transport, middleware, TSOA controllers
+  http/           ← Express routes, mcp-http transport, middleware
   tools/          ← MCP tool handlers (github-issues, github-projects, db/*)
   integration/    ← RLS policies, GitHub Projects V2, SendGrid (gated by env flags)
   rls/            ← DB migration + SQL-policy-lint + snapshot tests

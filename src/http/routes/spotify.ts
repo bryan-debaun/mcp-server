@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import '../../openapi/extend'
 import { logger } from '../../logger'
-import { httpError } from '../controllers/_http-errors'
+import { httpError } from '../http-error'
 import { getPlayback } from '../playback-store'
 import { defineRoute, type ZodRoute } from '../zod-route'
 

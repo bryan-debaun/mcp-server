@@ -33,8 +33,6 @@ export const ResumeDocumentSchema = z
     })
     .passthrough()
 
-export type ResumeDocument = z.infer<typeof ResumeDocumentSchema>
-
 export const GetResumeInputSchema = {
     includePrivate: z
         .boolean()

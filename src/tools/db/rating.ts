@@ -55,11 +55,8 @@ export const UpdateRatingInputFields = {
 }
 
 /**
- * Check a rating in a tool handler. Local callers (`callTool`, which the REST
- * layer uses) reach handlers without the MCP SDK's schema validation, so the
- * handler has to check the bounds itself. Returns an error message, or
- * undefined when the value is acceptable (including undefined and null).
- * The message starts with "Invalid " so `isValidationError` maps it to 400.
+ * Check a rating: an error message, or undefined when the value is acceptable
+ * (including undefined and null). The input schemas refine with it.
  */
 export function ratingError(rating: unknown): string | undefined {
     if (rating === undefined || rating === null) return undefined

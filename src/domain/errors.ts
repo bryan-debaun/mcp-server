@@ -13,8 +13,7 @@ export abstract class DomainError extends Error {
 
 /**
  * The input breaks a rule: a rating outside 1-10, an empty title. Messages
- * start with "Invalid " so string-matching callers (`isValidationError`)
- * classify them the same way.
+ * start with "Invalid ".
  */
 export class ValidationError extends DomainError {}
 
@@ -31,6 +30,18 @@ export class NotFoundError extends DomainError {
 
 /** The change would break a uniqueness rule, e.g. a second book with one ISBN. */
 export class ConflictError extends DomainError {}
+
+/**
+ * The action doesn't fit the thing's current state: approving a request that
+ * was already denied, or downloading past the cap.
+ */
+export class InvalidStateError extends DomainError {}
+
+/** A time window has closed, e.g. an approval's download window. */
+export class ExpiredError extends DomainError {}
+
+/** A rate limit is used up, e.g. a user's résumé requests for the month. */
+export class QuotaExceededError extends DomainError {}
 
 /**
  * The store can't be reached, or isn't configured. Distinct from an empty

@@ -26,11 +26,6 @@ updates:
           - minor
           - patch
     ignore:
-      # tsoa is pinned to a v7 alpha on purpose (see tsoa.json / the ORR).
-      # Route + OpenAPI generation is load-bearing, so bumps here are a
-      # deliberate, tested change rather than an automated one.
-      - dependency-name: '@tsoa/runtime'
-      - dependency-name: tsoa
       # @types/node tracks the Dockerfile's Node major, not npm's latest.
       # Types AHEAD of the runtime are the dangerous direction: tsc accepts an
       # API that does not exist on the deployed Node, every gate passes, and it

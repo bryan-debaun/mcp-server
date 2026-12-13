@@ -8,11 +8,14 @@ import type { Services } from '../composition'
 import {
     ConflictError,
     DomainError,
+    ExpiredError,
+    InvalidStateError,
     NotFoundError,
+    QuotaExceededError,
     UnavailableError,
     ValidationError,
 } from '../domain/errors'
-import { httpError } from './controllers/_http-errors'
+import { httpError } from './http-error'
 
 export function installServices(app: Application, services: Services): void {
     app.locals.services = services
@@ -38,6 +41,9 @@ export function toHttpError(err: unknown): unknown {
     if (err instanceof ValidationError) return httpError(400, err.message)
     if (err instanceof NotFoundError) return httpError(404, err.message)
     if (err instanceof ConflictError) return httpError(400, err.message)
+    if (err instanceof InvalidStateError) return httpError(409, err.message)
+    if (err instanceof ExpiredError) return httpError(410, err.message)
+    if (err instanceof QuotaExceededError) return httpError(429, err.message)
     if (err instanceof UnavailableError) return httpError(503, err.message)
     return err
 }

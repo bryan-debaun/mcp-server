@@ -46,7 +46,7 @@ secrets:
 ```powershell
 doppler run -- pnpm dev
 doppler run -- pnpm run start:http
-doppler run -- pnpm run build          # prisma generate → tsoa → tsc → seed
+doppler run -- pnpm run build          # prisma generate → OpenAPI spec → tsc → seed
 doppler run -- pnpm run prisma:dev      # local DB push + generate
 doppler run -- pnpm test                # vitest also loads .env.local as fallback
 ```

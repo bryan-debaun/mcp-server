@@ -3,21 +3,13 @@ import { registerBetTools } from '../../betting/tools'
 import { createServices, type Services } from '../../composition'
 import { kinds } from '../../kinds/index'
 import { registerArticleTools } from '../../publishing/articles/tools'
+import { registerDownloadRequestTools } from '../../publishing/download-requests/tools'
 import { registerResumeTools } from '../../publishing/resume/tools'
 import { registerReviewTools } from '../../reviews/tools'
 // Bet tools (sports-betting tracker)
 import { registerPrepareBetSlipTool } from './bets/index'
 import { registerGetUserTool } from './get-user'
 import { registerListUsersTool } from './list-users'
-// Résumé-download-request tools (#139)
-import {
-    registerApproveResumeDownloadRequestTool,
-    registerCreateResumeDownloadRequestTool,
-    registerDenyResumeDownloadRequestTool,
-    registerGetResumeDownloadRequestTool,
-    registerListResumeDownloadRequestsTool,
-    registerRecordResumeDownloadTool,
-} from './resume-download-requests/index'
 
 /**
  * `services` carries the use cases that no longer reach for the database
@@ -46,13 +38,8 @@ export function registerDbTools(
     // Article tools (#243)
     registerArticleTools(server, services)
 
-    // Résumé-download-request tools (#139)
-    registerCreateResumeDownloadRequestTool(server)
-    registerListResumeDownloadRequestsTool(server)
-    registerGetResumeDownloadRequestTool(server)
-    registerApproveResumeDownloadRequestTool(server)
-    registerDenyResumeDownloadRequestTool(server)
-    registerRecordResumeDownloadTool(server)
+    // Résumé-download-request tools (#139, #243)
+    registerDownloadRequestTools(server, services)
 
     // Résumé content (singleton) tools (#147)
     registerResumeTools(server, services)

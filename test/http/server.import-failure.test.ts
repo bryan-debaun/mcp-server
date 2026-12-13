@@ -8,7 +8,7 @@ describe('createHttpApp import failure behavior', () => {
     })
 
     // Generous timeout: this dynamically imports the whole server module graph
-    // (express, tsoa-routes, MCP transport), which can exceed Vitest's default
+    // (express, the routes, MCP transport), which can exceed Vitest's default
     // 5s under machine load — a flake unrelated to what's being asserted.
     it('does not throw if mcp-http import fails', async () => {
         vi.doMock('../../src/http/mcp-http', () => {

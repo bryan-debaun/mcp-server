@@ -11,7 +11,7 @@ You review changes for correctness, quality, security, and coverage. Be specific
 
 ## Repository
 
-`bryan-debaun/mcp-server` — Personal MCP server for VS Code Copilot. TypeScript ESM, Node ≥20, Express 4 + TSOA, Prisma 7 + Supabase, Supabase JWT auth, Vitest, prom-client. The same tool logic is served both as MCP tools and (via `callTool`) as REST.
+`bryan-debaun/mcp-server` — Personal MCP server for VS Code Copilot. TypeScript ESM, Node ≥20, Express 4 + Zod-first routes, Prisma 7 + Supabase, Supabase JWT auth, Vitest, prom-client. The same use cases are served both as MCP tools and as Zod-first REST routes.
 
 **Project board:** BAD MCP — https://github.com/users/bryan-debaun/projects/5
 
@@ -40,7 +40,7 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 ## Review Checklist
 
 ### Build & Tests
-- [ ] `pnpm run build` succeeds (no tsc errors; `prisma generate` ran if schema changed; `build:spec` rerun and `openapi/openapi.json` committed if a route or controller changed)
+- [ ] `pnpm run build` succeeds (no tsc errors; `prisma generate` ran if schema changed; `build:spec` rerun and `openapi/openapi.json` committed if a route changed)
 - [ ] `pnpm run typecheck` clean; `pnpm run test` passes with no regressions
 - [ ] New behavior has new tests; edge cases and error paths covered
 - [ ] Integration gates (`RUN_DB_INTEGRATION`, `RUN_GITHUB_PROJECTS_INTEGRATION`) not accidentally removed
@@ -50,8 +50,8 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 - [ ] No orphaned `TODO` comments — each should reference a GitHub issue
 - [ ] Zod schemas present for all new MCP tool inputs, with `description` fields
 - [ ] New MCP tools registered in `src/tools/index.ts` and documented in README
-- [ ] REST is added as a Zod route (`defineRoute`, `src/http/routes/`; not a new TSOA controller) delegating to `callTool` — logic not duplicated in the controller
-- [ ] `openapi/openapi.json` regenerated and committed when a controller changed; review its diff as the REST contract change
+- [ ] REST is added as a Zod route (`defineRoute`, listed in `src/http/routes/index.ts`) over a use case from `Services` — no logic in the route or the tool handler
+- [ ] `openapi/openapi.json` regenerated and committed when a route changed; review its diff as the REST contract change
 - [ ] ESM import paths use `.js` extension (even for `.ts` source); no `require()`
 - [ ] Prisma schema changes: migration file present, `prisma generate` in build, matching stub method added in `src/db/index.ts`
 

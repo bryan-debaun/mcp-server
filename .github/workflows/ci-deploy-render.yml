@@ -61,18 +61,18 @@ jobs:
           echo "Postgres is ready"
       - name: Run Prisma DB push & generate
         run: pnpm exec prisma db push && pnpm exec prisma generate
-      - name: Generate tsoa routes (required for tests)
+      - name: Generate the OpenAPI spec and client
         run: pnpm run build:spec
       # The OpenAPI spec is the REST contract bryandebaun.dev is built against,
       # so it is committed and changes to it show up in review (issue #203).
-      # build:spec just regenerated it from the controllers; if that differs
+      # build:spec just regenerated it from the Zod routes; if that differs
       # from what the PR committed, the PR changed the contract without saying
       # so. `status --porcelain` rather than `diff` so a spec that was never
       # added (untracked) fails too.
       - name: OpenAPI spec is committed and current
         run: |
           if [ -n "$(git status --porcelain -- openapi)" ]; then
-            echo "::error file=openapi/openapi.json::The committed OpenAPI spec does not match the controllers. Run 'pnpm run build:spec' and commit openapi/openapi.json."
+            echo "::error file=openapi/openapi.json::The committed OpenAPI spec does not match the routes. Run 'pnpm run build:spec' and commit openapi/openapi.json."
             git --no-pager status --porcelain -- openapi
             git --no-pager diff --stat -- openapi
             git --no-pager diff -- openapi | head -200
@@ -97,17 +97,15 @@ jobs:
       # Lint + typecheck. `verify` already existed in package.json but nothing
       # ran it, so it rotted unnoticed (see .gitattributes — a missing
       # line-ending policy made it fail on every Windows checkout while passing
-      # here). Runs after build:spec because typecheck covers the generated
-      # tsoa-routes.ts, and before tests so a formatting/type failure reports
-      # faster than the full suite.
+      # here). Runs before tests so a formatting/type failure reports faster
+      # than the full suite.
       - name: Verify (lint + typecheck)
         run: pnpm run verify
       - name: Run tests
         run: pnpm test
       # The BDD contract (#196): the DB-free HTTP surface — health, the
       # MCP_API_KEY gate, RFC 9728 discovery, the MCP handshake — driven
-      # against the real Express app. Needs the generated tsoa routes, so it
-      # runs after build:spec.
+      # against the real Express app.
       - name: BDD contract
         run: pnpm run test:bdd
       - name: Build

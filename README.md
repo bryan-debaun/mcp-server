@@ -389,19 +389,18 @@ mcp-server/
 │   ├── config.ts             # Env vars, validated with Zod
 │   ├── capabilities.ts       # Optional integrations (Spotify, odds, Sentry) and their state
 │   ├── composition.ts        # Composition root: picks Prisma or in-memory adapters
-│   ├── domain/               # Pure rules: item status, ratings, reviews, betting
+│   ├── domain/               # Pure rules: item status, ratings, reviews, betting, publishing
 │   ├── kinds/                # Catalog kinds (books, authors, movies, games, creators),
 │   │                         #   each one defineResourceKind() call: tools + routes + spec
 │   ├── betting/              # Bets: use cases, repositories, tools, routes
+│   ├── publishing/           # Articles, the résumé, résumé download requests: same shape
 │   ├── reviews/              # Reviews of any work or creator
 │   ├── odds/                 # Odds analysis (The Odds API), REST routes
-│   ├── tools/                # MCP tool registration; db/ holds the publishing tools
-│   │                         #   (articles, résumé, download requests, users)
+│   ├── tools/                # MCP tool registration and input schemas; the user tools
 │   ├── http/
 │   │   ├── server.ts         # Express app: health, metrics, MCP over HTTP, REST
 │   │   ├── zod-route.ts      # defineRoute(): Zod-first routes (ADR 0010)
-│   │   ├── routes/           # Spotify routes
-│   │   ├── controllers/      # The last TSOA controllers (#219)
+│   │   ├── routes/           # Every Zod route, listed; Spotify's live here
 │   │   └── middleware/       # Gateway key, audit log, DB request context
 │   ├── adapters/             # Spotify and The Odds API clients
 │   ├── auth/                 # JWT verification, admin checks, user directory
