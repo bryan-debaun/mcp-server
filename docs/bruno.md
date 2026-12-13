@@ -27,7 +27,8 @@ This replaces the previous Postman collection (issue #8). Postman moved free col
 The free Bruno CLI (`@usebruno/cli`, a devDependency) runs collections headlessly:
 
 ```powershell
-# Public ops smoke against production (no secrets needed)
+# Public ops smoke against production (no secrets needed). Exits 1 if any
+# request fails or any assertion does, so it works as a gate (#185).
 pnpm run bruno:smoke
 
 # Any folder, with a chosen env and a JUnit report for CI
