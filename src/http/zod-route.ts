@@ -129,7 +129,10 @@ export function defineRoute<
 
             const params = parse('params', def.params, req.params)
             const query = parse('query', def.query, req.query)
-            const body = parse('body', def.body?.schema, req.body)
+            // Express 5's body parser leaves `req.body` undefined when there
+            // is no JSON body; Express 4's set `{}`. Keep the old meaning, so
+            // an empty request to an all-optional body still validates.
+            const body = parse('body', def.body?.schema, req.body ?? {})
 
             const result = await def.handler({
                 req,
