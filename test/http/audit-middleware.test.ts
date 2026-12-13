@@ -1,13 +1,21 @@
 import express from 'express'
 import request from 'supertest'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    type MockInstance,
+    vi,
+} from 'vitest'
 import { auditAdminCatalogMutations } from '../../src/http/middleware/audit'
 import { logger } from '../../src/logger'
 
 type AuditCtx = Record<string, any>
 
-let infoSpy: ReturnType<typeof vi.spyOn>
-let breadcrumbSpy: ReturnType<typeof vi.spyOn>
+let infoSpy: MockInstance<typeof logger.info>
+let breadcrumbSpy: MockInstance<typeof logger.breadcrumb>
 
 const auditEntries = (): AuditCtx[] =>
     infoSpy.mock.calls
