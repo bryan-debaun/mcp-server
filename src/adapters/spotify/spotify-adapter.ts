@@ -196,6 +196,8 @@ export async function getPlaylists(limit = 20, offset = 0): Promise<any> {
 
 /** A track as the site shows it, plus when it was played. */
 export interface RecentlyPlayedTrack {
+    /** Spotify's track id (for an `open.spotify.com/track/` link); `null` for a local file. */
+    id: string | null
     title: string
     artists: string[]
     album: string | null
@@ -212,7 +214,7 @@ let recentlyPlayedCache: { at: number; tracks: RecentlyPlayedTrack[] } | null =
     null
 
 /**
- * The tracks played most recently, newest first (#258). Only the title,
+ * The tracks played most recently, newest first (#258). Only the id, title,
  * artists, album and play time leave this function: no context, no device.
  *
  * One fetch of Spotify's full page is cached for a minute and sliced per
@@ -241,6 +243,7 @@ export async function getRecentlyPlayed(
             .filter((i: any) => i?.track?.name && i?.played_at)
             .map(
                 (i: any): RecentlyPlayedTrack => ({
+                    id: typeof i.track.id === 'string' ? i.track.id : null,
                     title: i.track.name,
                     artists: (i.track.artists ?? []).map((a: any) => a.name),
                     album: i.track.album?.name ?? null,

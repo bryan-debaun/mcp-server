@@ -34,7 +34,7 @@ settings {
 
 example {
   name: 200 Response
-  description: The tracks played most recently, newest first: title, artists, album and when it played (#258)
+  description: The tracks played most recently, newest first: id, title, artists, album and when it played (#258)
   
   request: {
     url: {{baseUrl}}/api/spotify/recent
@@ -65,6 +65,7 @@ example {
         {
           "items": [
             {
+              "id": "",
               "title": "",
               "artists": [],
               "album": "",

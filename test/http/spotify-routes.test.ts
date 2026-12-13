@@ -178,6 +178,7 @@ describe('Spotify routes (#219)', () => {
     it('GET /api/spotify/recent sends the recent listens, 5 by default', async () => {
         const items = [
             {
+                id: '67Hna13dNDkZvBpTXRIaOJ',
                 title: 'Teardrop',
                 artists: ['Massive Attack'],
                 album: 'Mezzanine',

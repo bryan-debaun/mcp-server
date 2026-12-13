@@ -97,6 +97,10 @@ const PlaylistsResponseSchema = z
 
 const RecentTrackSchema = z
     .object({
+        id: z.string().nullable().openapi({
+            description:
+                "Spotify's track id, for an open.spotify.com/track/ link; null for a local file",
+        }),
         title: z.string(),
         artists: z.array(z.string()),
         album: z.string().nullable(),
@@ -184,7 +188,7 @@ export const spotifyRoutes: ZodRoute[] = [
         success: {
             status: 200,
             description:
-                'The tracks played most recently, newest first: title, artists, album and when it played (#258)',
+                'The tracks played most recently, newest first: id, title, artists, album and when it played (#258)',
             schema: RecentlyPlayedResponseSchema,
         },
         errors: upstream,
