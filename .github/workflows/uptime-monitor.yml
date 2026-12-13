@@ -17,9 +17,9 @@ name: Uptime Monitor
 # That was optimistic by 5-10x. Do not rely on GitHub's scheduler for anything
 # that needs to actually happen on time.
 #
-# Keep-warm therefore lives outside this repo now (an external pinger on a
-# schedule that is honoured). That is the reverse of the original call — which
-# rejected external services to avoid an account to remember — because the
+# Keep-warm therefore runs off GitHub: a Cloudflare Worker cron whose schedule
+# is honoured (tools/keep-warm/). That is the reverse of the original call —
+# which kept everything in GitHub to avoid an account to remember — because the
 # assumption it rested on turned out to be false.
 #
 # Known limits, stated rather than discovered later:

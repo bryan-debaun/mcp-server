@@ -117,23 +117,16 @@ Mitigation — an **external scheduled ping** keeps both layers warm:
 
 - **Endpoint:** `GET /healthz?deep=1` (the deep variant — touches the DB, so the
   same ping covers both Render spin-down and the Supabase 7-day pause).
-- **Scheduler:** a free external monitor — [cron-job.org](https://cron-job.org)
-  or UptimeRobot. (External, on purpose: Supabase's pause detector keys off
-  *external* activity, so an internal `pg_cron` self-ping does not reliably reset
-  the timer.)
-- **Cadence:** every **~10 minutes** (driven by Render's ~15-min idle window;
+- **Scheduler:** a Cloudflare Worker cron, `bad-mcp-keep-warm`, in
+  [`tools/keep-warm/`](../../tools/keep-warm/README.md): how to deploy it and
+  check it's working are there. External on purpose: GitHub's scheduler
+  delivered a `*/10` cron every 50–211 minutes (see the uptime monitor's
+  header), and Supabase's pause detector keys off *external* activity, so an
+  internal `pg_cron` self-ping does not reliably reset its timer either.
+- **Cadence:** every **10 minutes** (driven by Render's ~15-min idle window;
   Supabase's weekly window is comfortably covered by the same schedule).
-- **Alerting:** configure the monitor to alert on non-200 so a `503 { db:
-  "error" }` (a genuine DB outage or a Supabase still restoring) is surfaced.
-
-Setup steps:
-
-1. Create a free account at cron-job.org (or UptimeRobot).
-2. Add a cron job / monitor for `https://<service-url>/healthz?deep=1` at a
-   ~10-minute interval.
-3. Enable failure notifications (email) on non-2xx responses.
-4. Verify warmth: leave the service idle >15 min, then `curl` it — the first
-   request should respond without a cold-start delay.
+- **Alerting:** not the Worker's job. It only logs; the uptime monitor
+  (`.github/workflows/uptime-monitor.yml`) alerts.
 
 Caveats: the self-ping consumes a small slice of Render's free monthly compute
 and a little Supabase egress (negligible at this cadence), and a keep-alive can
