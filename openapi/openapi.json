@@ -1724,6 +1724,539 @@
 				],
 				"additionalProperties": false
 			},
+			"OddsSportsResponse": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"sports": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/OddsSport"
+						}
+					}
+				},
+				"required": [
+					"count",
+					"sports"
+				]
+			},
+			"OddsSport": {
+				"type": "object",
+				"properties": {
+					"key": {
+						"type": "string"
+					},
+					"group": {
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"active": {
+						"type": "boolean"
+					},
+					"has_outcomes": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"key",
+					"group",
+					"title",
+					"description",
+					"active",
+					"has_outcomes"
+				]
+			},
+			"OddsEventsResponse": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"events": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/OddsEvent"
+						}
+					}
+				},
+				"required": [
+					"count",
+					"events"
+				]
+			},
+			"OddsEvent": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"sport_key": {
+						"type": "string"
+					},
+					"sport_title": {
+						"type": "string"
+					},
+					"commence_time": {
+						"type": "string"
+					},
+					"home_team": {
+						"type": "string",
+						"nullable": true
+					},
+					"away_team": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"sport_key",
+					"commence_time",
+					"home_team",
+					"away_team"
+				]
+			},
+			"SportOddsResponse": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"events": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/EventOdds"
+						}
+					}
+				},
+				"required": [
+					"count",
+					"events"
+				]
+			},
+			"EventOdds": {
+				"type": "object",
+				"properties": {
+					"eventId": {
+						"type": "string"
+					},
+					"commenceTime": {
+						"type": "string"
+					},
+					"matchup": {
+						"type": "string"
+					},
+					"books": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"book": {
+									"type": "string"
+								},
+								"markets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"market": {
+												"type": "string"
+											},
+											"outcomes": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"name": {
+															"type": "string"
+														},
+														"price": {
+															"type": "number",
+															"format": "double"
+														},
+														"point": {
+															"type": "number",
+															"format": "double"
+														}
+													},
+													"required": [
+														"name",
+														"price"
+													]
+												}
+											}
+										},
+										"required": [
+											"market",
+											"outcomes"
+										]
+									}
+								}
+							},
+							"required": [
+								"book",
+								"markets"
+							]
+						}
+					}
+				},
+				"required": [
+					"eventId",
+					"commenceTime",
+					"matchup",
+					"books"
+				],
+				"description": "One event's prices across books, in American odds."
+			},
+			"ScoresResponse": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"scores": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/OddsScore"
+						}
+					}
+				},
+				"required": [
+					"count",
+					"scores"
+				]
+			},
+			"OddsScore": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/OddsEvent"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"completed": {
+								"type": "boolean"
+							},
+							"scores": {
+								"type": "array",
+								"nullable": true,
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"score": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"name",
+										"score"
+									]
+								}
+							},
+							"last_update": {
+								"type": "string",
+								"nullable": true
+							}
+						},
+						"required": [
+							"completed",
+							"scores",
+							"last_update"
+						]
+					}
+				]
+			},
+			"PositiveEvResponse": {
+				"type": "object",
+				"properties": {
+					"threshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"opportunities": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PositiveEvOpportunity"
+						}
+					},
+					"note": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"threshold",
+					"count",
+					"opportunities",
+					"note"
+				],
+				"description": "Prices beating the no-vig consensus across books, best first (at most 50)."
+			},
+			"PositiveEvOpportunity": {
+				"type": "object",
+				"properties": {
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"type": "string"
+					},
+					"outcome": {
+						"type": "string"
+					},
+					"book": {
+						"type": "string"
+					},
+					"price": {
+						"type": "number",
+						"format": "double"
+					},
+					"fairProb": {
+						"type": "number",
+						"format": "double"
+					},
+					"ev": {
+						"type": "number",
+						"format": "double"
+					},
+					"edgePct": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"event",
+					"market",
+					"outcome",
+					"book",
+					"price",
+					"fairProb",
+					"ev",
+					"edgePct"
+				]
+			},
+			"ArbitrageResponse": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "number",
+						"format": "double"
+					},
+					"arbitrage": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Arbitrage"
+						}
+					},
+					"note": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"count",
+					"arbitrage",
+					"note"
+				]
+			},
+			"Arbitrage": {
+				"type": "object",
+				"properties": {
+					"event": {
+						"type": "string"
+					},
+					"market": {
+						"type": "string"
+					},
+					"isArb": {
+						"type": "boolean"
+					},
+					"sumImplied": {
+						"type": "number",
+						"format": "double"
+					},
+					"profitPct": {
+						"type": "number",
+						"format": "double"
+					},
+					"stakes": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"stakeFraction": {
+									"type": "number",
+									"format": "double"
+								}
+							},
+							"required": [
+								"label",
+								"stakeFraction"
+							]
+						}
+					}
+				},
+				"required": [
+					"event",
+					"market",
+					"isArb",
+					"sumImplied",
+					"profitPct",
+					"stakes"
+				]
+			},
+			"DevigResult": {
+				"type": "object",
+				"properties": {
+					"impliedProbs": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						}
+					},
+					"fairProbs": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						}
+					},
+					"holdPct": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"impliedProbs",
+					"fairProbs",
+					"holdPct"
+				]
+			},
+			"DevigRequest": {
+				"type": "object",
+				"properties": {
+					"oddsAmerican": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"minItems": 2,
+						"description": "American prices for all outcomes of ONE market (e.g. [-110,-110])"
+					}
+				},
+				"required": [
+					"oddsAmerican"
+				],
+				"additionalProperties": false
+			},
+			"ParlayResult": {
+				"type": "object",
+				"properties": {
+					"legCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"combinedDecimal": {
+						"type": "number",
+						"format": "double"
+					},
+					"combinedAmerican": {
+						"type": "number",
+						"format": "double"
+					},
+					"impliedProb": {
+						"type": "number",
+						"format": "double"
+					},
+					"fairProb": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"ev": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"edgePct": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"caveat": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"legCount",
+					"combinedDecimal",
+					"combinedAmerican",
+					"impliedProb",
+					"fairProb",
+					"ev",
+					"edgePct",
+					"caveat"
+				]
+			},
+			"ParlayRequest": {
+				"type": "object",
+				"properties": {
+					"legs": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string",
+									"description": "Leg label (e.g. \"Celtics ML\")"
+								},
+								"oddsAmerican": {
+									"type": "number",
+									"description": "Leg American odds",
+									"format": "double"
+								},
+								"fairProb": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1,
+									"description": "Fair win prob (0..1) — enables combined EV",
+									"format": "double"
+								}
+							},
+							"required": [
+								"oddsAmerican"
+							]
+						},
+						"minItems": 2,
+						"description": "Two or more parlay legs"
+					}
+				},
+				"required": [
+					"legs"
+				],
+				"additionalProperties": false
+			},
 			"PlaybackState": {
 				"type": "object",
 				"properties": {
@@ -5048,6 +5581,512 @@
 					},
 					"404": {
 						"description": "Video game not found"
+					}
+				}
+			}
+		},
+		"/api/odds/sports": {
+			"get": {
+				"operationId": "ListOddsSports",
+				"description": "In-season sports and their keys.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Sports",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OddsSportsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/sports/{sport}/events": {
+			"get": {
+				"operationId": "ListOddsEvents",
+				"description": "Upcoming events for a sport.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+$"
+						},
+						"required": true,
+						"description": "Sport key (e.g. basketball_nba) — see list-sports",
+						"name": "sport",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Events",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OddsEventsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/sports/{sport}/odds": {
+			"get": {
+				"operationId": "GetSportOdds",
+				"description": "Every upcoming event's prices across books for the given markets.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+$"
+						},
+						"required": true,
+						"description": "Sport key (e.g. basketball_nba) — see list-sports",
+						"name": "sport",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Comma-separated markets (h2h,spreads,totals); default h2h",
+						"name": "markets",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Regions (default us)",
+						"name": "regions",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Odds",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SportOddsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/sports/{sport}/events/{eventId}/odds": {
+			"get": {
+				"operationId": "GetEventOdds",
+				"description": "One event's prices across books (supports richer markets and props).",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+$"
+						},
+						"required": true,
+						"description": "Sport key (e.g. basketball_nba) — see list-sports",
+						"name": "sport",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[A-Za-z0-9]+$"
+						},
+						"required": true,
+						"description": "Event id, from list-events or get-odds",
+						"name": "eventId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Comma-separated markets (h2h,spreads,totals); default h2h",
+						"name": "markets",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Regions (default us)",
+						"name": "regions",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Odds",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/EventOdds"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/sports/{sport}/scores": {
+			"get": {
+				"operationId": "GetOddsScores",
+				"description": "Recent and upcoming scores; `daysFrom` (1-3) adds completed games.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+$"
+						},
+						"required": true,
+						"description": "Sport key (e.g. basketball_nba) — see list-sports",
+						"name": "sport",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 3
+						},
+						"required": false,
+						"description": "Include completed games from the last N days (1-3)",
+						"name": "daysFrom",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Scores",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ScoresResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/sports/{sport}/positive-ev": {
+			"get": {
+				"operationId": "FindPositiveEv",
+				"description": "Prices that beat the no-vig consensus across books (positive expected value).",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+$"
+						},
+						"required": true,
+						"description": "Sport key (e.g. basketball_nba) — see list-sports",
+						"name": "sport",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Markets; default h2h",
+						"name": "markets",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Regions (default us)",
+						"name": "regions",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Minimum EV per unit to report (default 0.02 = +2%)",
+						"name": "threshold",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "+EV opportunities",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PositiveEvResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/sports/{sport}/arbitrage": {
+			"get": {
+				"operationId": "FindArbitrage",
+				"description": "Cross-book arbitrage on moneyline (h2h) markets.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+$"
+						},
+						"required": true,
+						"description": "Sport key (e.g. basketball_nba) — see list-sports",
+						"name": "sport",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Markets; default h2h",
+						"name": "markets",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+						},
+						"required": false,
+						"description": "Regions (default us)",
+						"name": "regions",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Arbitrage opportunities",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ArbitrageResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown sport or event"
+					},
+					"502": {
+						"description": "The Odds API failed"
+					},
+					"503": {
+						"description": "The Odds API is not configured (ODDS_API_KEY)"
+					}
+				}
+			}
+		},
+		"/api/odds/devig": {
+			"post": {
+				"operationId": "Devig",
+				"description": "Strip the vig from one market's prices: fair probabilities and the book's hold. No upstream call.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/DevigRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Fair probabilities",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DevigResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
+					}
+				}
+			}
+		},
+		"/api/odds/parlay": {
+			"post": {
+				"operationId": "BuildParlay",
+				"description": "Combine legs into a parlay: combined odds, implied and fair probability, EV. No upstream call.",
+				"tags": [
+					"Odds"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ParlayRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "The combined parlay",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ParlayResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request"
 					}
 				}
 			}
