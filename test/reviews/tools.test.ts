@@ -45,7 +45,8 @@ describe('review tools (#238)', () => {
     })
 
     it('offers every registered kind as a subject, from the registry', () => {
-        const subject = tools.get('add-review')!.config.inputSchema.subject
+        const subject =
+            tools.get('add-review')!.config.inputSchema.shape.subject
         expect(subject.options).toEqual(names)
     })
 

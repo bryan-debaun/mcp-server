@@ -48,7 +48,8 @@
         "subject",
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -68,7 +69,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -108,7 +110,8 @@
           "type": "string"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -147,7 +150,8 @@
       "required": [
         "legs"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -196,7 +200,8 @@
         "title",
         "body"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -220,7 +225,8 @@
       "required": [
         "name"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -347,7 +353,8 @@
         "stake",
         "source"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -399,7 +406,8 @@
       "required": [
         "title"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -423,7 +431,8 @@
       "required": [
         "name"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -472,7 +481,8 @@
       "required": [
         "title"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -497,7 +507,8 @@
         "userId",
         "userEmail"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -552,7 +563,8 @@
         "title",
         "platform"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -568,7 +580,8 @@
       "required": [
         "slug"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -584,7 +597,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -602,7 +616,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -618,7 +633,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -634,7 +650,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -650,7 +667,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -666,7 +684,8 @@
       "required": [
         "reviewId"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -682,7 +701,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -702,7 +722,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -722,7 +743,8 @@
       "required": [
         "oddsAmerican"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -749,7 +771,8 @@
       "required": [
         "sport"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -780,7 +803,8 @@
       "required": [
         "sport"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -805,7 +829,8 @@
       "required": [
         "slug"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -821,7 +846,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -839,7 +865,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -855,7 +882,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -871,7 +899,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -887,7 +916,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -919,7 +949,8 @@
       "required": [
         "sport"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -932,7 +963,8 @@
           "type": "boolean"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -948,7 +980,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -971,7 +1004,8 @@
       "required": [
         "sport"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -992,7 +1026,8 @@
           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1008,7 +1043,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1042,7 +1078,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1063,7 +1100,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1118,7 +1156,8 @@
           "maximum": 9007199254740991
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1156,7 +1195,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1177,7 +1217,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1194,7 +1235,8 @@
       "required": [
         "sport"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1228,7 +1270,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1261,7 +1304,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1297,7 +1341,8 @@
         "subject",
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1305,7 +1350,8 @@
     "inputSchema": {
       "type": "object",
       "properties": {},
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1313,7 +1359,8 @@
     "inputSchema": {
       "type": "object",
       "properties": {},
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1347,7 +1394,8 @@
           "type": "number"
         }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1458,7 +1506,8 @@
         "event",
         "stake"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1474,7 +1523,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1511,7 +1561,8 @@
         "id",
         "status"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1562,7 +1613,8 @@
       "required": [
         "slug"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1590,7 +1642,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1707,7 +1760,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1769,7 +1823,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1797,7 +1852,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1856,7 +1912,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1932,7 +1989,8 @@
       "required": [
         "document"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -1972,7 +2030,8 @@
       "required": [
         "reviewId"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   },
   {
@@ -2036,7 +2095,8 @@
       "required": [
         "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
     }
   }
 ]

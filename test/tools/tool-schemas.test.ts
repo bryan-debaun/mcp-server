@@ -54,6 +54,17 @@ describe('MCP tool input schemas', () => {
         expect(malformed.map((t) => t.name)).toEqual([])
     })
 
+    it('refuses unknown arguments on every tool', () => {
+        // `registerTool` makes every input strict (#178). A tool registered
+        // some other way would strip unknown keys silently; this finds it.
+        const loose = tools.filter(
+            (t) =>
+                (t.inputSchema as { additionalProperties?: unknown })
+                    ?.additionalProperties !== false,
+        )
+        expect(loose.map((t) => t.name)).toEqual([])
+    })
+
     it('exposes no duplicate tool names', () => {
         const names = tools.map((t) => t.name)
         expect(names).toEqual([...new Set(names)])
