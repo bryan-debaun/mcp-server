@@ -1,0 +1,182 @@
+meta {
+  name: ListOddsEvents
+  type: http
+  seq: 2
+  tags: [
+    Odds
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/odds/sports/:sport/events
+  body: none
+  auth: apikey
+}
+
+params:path {
+  @description('Sport key (e.g. basketball_nba) — see list-sports')
+  sport: 
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  Upcoming events for a sport.
+}
+
+example {
+  name: 200 Response
+  description: Events
+  
+  request: {
+    url: {{baseUrl}}/api/odds/sports/:sport/events
+    method: GET
+    mode: none
+    params:path: {
+      sport: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "count": 0,
+          "events": [
+            {
+              "id": "",
+              "sport_key": "",
+              "sport_title": "",
+              "commence_time": "",
+              "home_team": "",
+              "away_team": ""
+            }
+          ]
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Unknown sport or event
+  
+  request: {
+    url: {{baseUrl}}/api/odds/sports/:sport/events
+    method: GET
+    mode: none
+    params:path: {
+      sport: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 502 Response
+  description: The Odds API failed
+  
+  request: {
+    url: {{baseUrl}}/api/odds/sports/:sport/events
+    method: GET
+    mode: none
+    params:path: {
+      sport: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 502
+      text: Bad Gateway
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: The Odds API is not configured (ODDS_API_KEY)
+  
+  request: {
+    url: {{baseUrl}}/api/odds/sports/:sport/events
+    method: GET
+    mode: none
+    params:path: {
+      sport: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

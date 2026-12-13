@@ -1,0 +1,115 @@
+meta {
+  name: Devig
+  type: http
+  seq: 8
+  tags: [
+    Odds
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/odds/devig
+  body: json
+  auth: apikey
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+body:json {
+  {
+    "oddsAmerican": []
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  Strip the vig from one market's prices: fair probabilities and the book's hold. No upstream call.
+}
+
+example {
+  name: 200 Response
+  description: Fair probabilities
+  
+  request: {
+    url: {{baseUrl}}/api/odds/devig
+    method: POST
+    mode: json
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  
+    body:json: {
+      {
+        "oddsAmerican": []
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "impliedProbs": [],
+          "fairProbs": [],
+          "holdPct": 0
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Invalid request
+  
+  request: {
+    url: {{baseUrl}}/api/odds/devig
+    method: POST
+    mode: json
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  
+    body:json: {
+      {
+        "oddsAmerican": []
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

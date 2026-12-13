@@ -60,6 +60,17 @@ export class OddsApiNotConfiguredError extends Error {
     }
 }
 
+/** The Odds API answered with an error status (an unknown sport is a 404). */
+export class OddsApiRequestError extends Error {
+    constructor(
+        readonly status: number,
+        detail: string,
+    ) {
+        super(`Odds API ${status}: ${detail}`)
+        this.name = 'OddsApiRequestError'
+    }
+}
+
 /** True when an API key is present. */
 export function isOddsConfigured(): boolean {
     return Boolean(config.odds.apiKey)
@@ -84,7 +95,7 @@ async function request<T>(
             path,
             status: res.status,
         })
-        throw new Error(`Odds API ${res.status}: ${body.slice(0, 200)}`)
+        throw new OddsApiRequestError(res.status, body.slice(0, 200))
     }
     return (await res.json()) as T
 }

@@ -1,8 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { getEvents } from '../../adapters/odds/the-odds-api'
-import { registerTool } from '../registration'
-import { createErrorResult, createSuccessResult } from '../results'
+import { listEvents } from '../../odds/analysis'
+import { registerOddsTool } from './register'
 import { ListEventsInputSchema } from './schemas'
 
 const name = 'list-events'
@@ -13,19 +11,7 @@ const config = {
 }
 
 export function registerListEventsTool(server: McpServer): void {
-    registerTool(
-        server,
-        name,
-        config,
-        async (args: any): Promise<CallToolResult> => {
-            try {
-                const events = await getEvents(args.sport)
-                return createSuccessResult({ count: events.length, events })
-            } catch (error) {
-                const message =
-                    error instanceof Error ? error.message : String(error)
-                return createErrorResult(message)
-            }
-        },
+    registerOddsTool(server, name, config, (args: any) =>
+        listEvents(args.sport),
     )
 }
