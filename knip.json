@@ -1,12 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/http/controllers/**/*Controller.ts",
-    "src/http/authentication.ts",
     "scripts/**/*.ts",
     "features/**/*.ts"
   ],
   "project": ["src/**/*.ts", "features/**/*.ts"],
-  "ignoreExportsUsedInFile": true,
-  "ignoreDependencies": ["@tsoa/runtime"]
+  "ignoreExportsUsedInFile": true
 }

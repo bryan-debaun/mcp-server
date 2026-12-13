@@ -4,7 +4,7 @@ Date: 2026-12-10
 
 ## Status
 
-Accepted
+Accepted. **Done (2026-12-13, #243):** the last controllers (articles, the résumé, résumé download requests) moved, and TSOA, `tsoa.json` and the generated routes are gone. `scripts/generate-openapi.ts` now writes the whole spec from the Zod registry.
 
 ## Context
 

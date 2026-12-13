@@ -11,7 +11,7 @@ You clarify requirements, gather context, reproduce bugs, and produce clean hand
 
 ## Repository
 
-`bryan-debaun/mcp-server` — Personal MCP server for VS Code Copilot. TypeScript ESM, Express 4 + TSOA, Prisma 7 + Supabase, Vitest, deployed on Render.
+`bryan-debaun/mcp-server` — Personal MCP server for VS Code Copilot. TypeScript ESM, Express 4 + Zod-first routes, Prisma 7 + Supabase, Vitest, deployed on Render.
 
 **Project board:** BAD MCP — https://github.com/users/bryan-debaun/projects/5
 **Issues:** https://github.com/bryan-debaun/mcp-server/issues
@@ -41,7 +41,7 @@ Use the Grep/Glob tools (not raw Select-String) to locate where an env var, rout
 
 **Key entry points:**
 - `src/index.ts` — startup + transport selection
-- `src/tools/index.ts` — all registered MCP tools; `src/tools/local.ts` — REST→tool bridge (`callTool`)
+- `src/tools/index.ts` — all registered MCP tools; `src/composition.ts` — the use cases both tools and routes call
 - `src/http/server.ts` — HTTP app factory, route registration order, readiness timing
 - `src/auth/` — JWT, magic-link, session, admin guard
 - `src/config.ts` — every env var (the only `process.env` reader)
@@ -90,7 +90,6 @@ Use the Grep/Glob tools (not raw Select-String) to locate where an env var, rout
 | Scenario | What to check |
 |----------|---------------|
 | Auth issue | `src/auth/jwt.ts`, `src/http/middleware/mcp-auth.ts`, `OIDC_JWKS_URL` |
-| Magic-link broken | `src/auth/magic-link.ts`, `src/http/controllers/MagicLinkController.ts`, `MAGIC_LINK_JWT_SECRET` |
 | MCP tool not found | `src/tools/index.ts` (registration), `src/server.ts`, tool schema `description` field |
 | Route returns 404 | `src/http/server.ts` (registration order), `registerDbDependentRoutes()` timing |
 | DB error at startup | `src/db/index.ts` stub contract, `DATABASE_URL` set?, Prisma generated? |

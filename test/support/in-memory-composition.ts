@@ -2,7 +2,7 @@
 // `registerDbDependentRoutes`) but must not touch a database: a
 // `vi.mock('../../src/composition', ...)` factory that keeps the real module
 // and makes `createServices()` default to in-memory repositories for every
-// registered kind (#229, #230), and the reviews, bets, articles and résumé stores too.
+// registered kind (#229, #230), and the reviews, bets, articles, résumé and download-request stores too.
 //
 //   vi.mock('../../src/composition', async (original) =>
 //       (await import('../support/in-memory-composition')).withInMemoryRepositories(original),
@@ -22,6 +22,11 @@ import {
     type ArticleOperations,
     createArticleOperations,
 } from '../../src/publishing/articles/operations'
+import { createMemoryDownloadRequestRepository } from '../../src/publishing/download-requests/memory-repository'
+import {
+    createDownloadRequestOperations,
+    type DownloadRequestOperations,
+} from '../../src/publishing/download-requests/operations'
 import { createMemoryResumeRepository } from '../../src/publishing/resume/memory-repository'
 import {
     createResumeOperations,
@@ -77,6 +82,16 @@ export function memoryResumeOperations(clock: Clock): ResumeOperations {
     return createResumeOperations(createMemoryResumeRepository(clock))
 }
 
+/** Download-request use cases over a fresh in-memory store (#243). */
+export function memoryDownloadRequestOperations(
+    clock: Clock,
+): DownloadRequestOperations {
+    return createDownloadRequestOperations(
+        createMemoryDownloadRequestRepository(clock),
+        clock,
+    )
+}
+
 /** Bet use cases over a fresh in-memory store (#242). */
 export function memoryBetOperations(clock: Clock): BetOperations {
     return createBetOperations(createMemoryBetRepository(clock), clock)
@@ -99,6 +114,8 @@ export async function withInMemoryRepositories(
                     bets: createMemoryBetRepository(clock),
                     articles: createMemoryArticleRepository(clock),
                     resume: createMemoryResumeRepository(clock),
+                    downloadRequests:
+                        createMemoryDownloadRequestRepository(clock),
                 },
             )
         },

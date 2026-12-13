@@ -12,7 +12,7 @@ import { z } from 'zod'
 import '../../openapi/extend'
 import { config } from '../../config'
 import { logger } from '../../logger'
-import { httpError } from '../controllers/_http-errors'
+import { httpError } from '../http-error'
 import { defineRoute, type ZodRoute } from '../zod-route'
 
 const SeedRequestSchema = z

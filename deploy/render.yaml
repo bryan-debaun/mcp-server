@@ -1,7 +1,7 @@
 # Render Blueprint for the MCP server.
 #
 # This is a Docker service: the image is built from ./Dockerfile, which already
-# runs `pnpm run build` (prisma generate -> tsoa routes -> tsc -> seed compile)
+# runs `pnpm run build` (prisma generate -> OpenAPI spec -> tsc -> seed compile)
 # and ships a pruned, production-only node_modules. For Docker services Render
 # IGNORES `buildCommand`/`startCommand` in this file — the Dockerfile drives both.
 # (A stale dashboard command pointing at the removed `scripts/start-production.sh`

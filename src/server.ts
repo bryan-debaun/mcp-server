@@ -31,10 +31,8 @@ export function createServer(): McpServer {
  * refuse every MCP write, so tools would break the moment enforcement lands.
  *
  * Wrapping here rather than in each `registerXxxTool` covers all three
- * transports from one place, and — importantly — does **not** touch the fake
- * server in `src/tools/local.ts`. That one backs the REST facade, where the
- * caller's real identity has already been established by the auth layer and
- * must not be overwritten with service claims.
+ * transports from one place. REST routes don't pass through here: they call
+ * the use cases directly, with the caller's own identity from the auth layer.
  */
 function withToolDbContext(server: McpServer): McpServer {
     const original = server.registerTool.bind(server)

@@ -19,14 +19,14 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 
-# Copy source and build (prisma generate + tsoa routes + type-check + tsdown, which
+# Copy source and build (prisma generate + OpenAPI spec + type-check + tsdown, which
 # also bundles prisma/seed.ts into dist/seed.js)
 COPY . .
 RUN pnpm run build
 
 # Reduce to production dependencies in place. pnpm's content-addressed node_modules
 # stays self-contained: the generated @prisma/client (with its embedded WASM query
-# compiler) is a prod dependency and is preserved; dev tooling (tsc/tsoa/vitest/eslint)
+# compiler) is a prod dependency and is preserved; dev tooling (tsc/vitest/biome)
 # is removed. This replaces the old npm-era manual copy of @prisma/client + .prisma,
 # which does not work with pnpm's symlinked layout.
 RUN pnpm prune --prod
