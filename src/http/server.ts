@@ -129,7 +129,7 @@ export async function createHttpApp(
                 'registered MCP HTTP transport (routes mounted at /mcp)',
             )
             try {
-                const routes = (app as any)._router?.stack
+                const routes = (app as any).router?.stack
                     ?.filter((l: any) => l.route)
                     .map((l: any) => ({
                         path: l.route.path,
