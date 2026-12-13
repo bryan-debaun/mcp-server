@@ -41,6 +41,7 @@ import { registry } from '../../src/openapi/registry'
 import {
     memoryArticleOperations,
     memoryBetOperations,
+    memoryResumeOperations,
     memoryReviewOperations,
 } from '../support/in-memory-composition'
 
@@ -146,6 +147,7 @@ function servicesFor(kind: ResourceKind, repository: WidgetRepo): Services {
         reviews: memoryReviewOperations(clock, { [kind.name]: repository }),
         bets: memoryBetOperations(clock),
         articles: memoryArticleOperations(clock),
+        resume: memoryResumeOperations(clock),
     }
 }
 

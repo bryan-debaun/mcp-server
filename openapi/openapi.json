@@ -130,88 +130,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ResumePrivateContact": {
-				"description": "JSON Resume private contact fields — never returned by the public GET.",
-				"properties": {
-					"email": {
-						"type": "string"
-					},
-					"phone": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": {}
-			},
-			"ResumeBasics": {
-				"properties": {
-					"name": {
-						"type": "string"
-					},
-					"label": {
-						"type": "string"
-					},
-					"url": {
-						"type": "string"
-					},
-					"summary": {
-						"type": "string"
-					},
-					"privateContact": {
-						"$ref": "#/components/schemas/ResumePrivateContact"
-					}
-				},
-				"required": [
-					"name"
-				],
-				"type": "object",
-				"additionalProperties": {}
-			},
-			"ResumeDocument": {
-				"description": "The JSON Resume document. Open-ended (index signatures) — JSON Resume is extensible.",
-				"properties": {
-					"basics": {
-						"$ref": "#/components/schemas/ResumeBasics"
-					},
-					"work": {
-						"items": {},
-						"type": "array"
-					},
-					"education": {
-						"items": {},
-						"type": "array"
-					},
-					"skills": {
-						"items": {},
-						"type": "array"
-					},
-					"projects": {
-						"items": {},
-						"type": "array"
-					}
-				},
-				"required": [
-					"basics"
-				],
-				"type": "object",
-				"additionalProperties": {}
-			},
-			"ResumeResponse": {
-				"properties": {
-					"document": {
-						"$ref": "#/components/schemas/ResumeDocument"
-					},
-					"updatedAt": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"document",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"ListBetsResponse": {
 				"type": "object",
 				"properties": {
@@ -2257,6 +2175,102 @@
 				},
 				"additionalProperties": false
 			},
+			"ResumeResponse": {
+				"type": "object",
+				"properties": {
+					"document": {
+						"$ref": "#/components/schemas/ResumeDocument"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"document",
+					"updatedAt"
+				],
+				"additionalProperties": false
+			},
+			"ResumeDocument": {
+				"type": "object",
+				"properties": {
+					"basics": {
+						"$ref": "#/components/schemas/ResumeBasics"
+					},
+					"work": {
+						"type": "array",
+						"items": {
+							"nullable": false
+						}
+					},
+					"education": {
+						"type": "array",
+						"items": {
+							"nullable": false
+						}
+					},
+					"skills": {
+						"type": "array",
+						"items": {
+							"nullable": false
+						}
+					},
+					"projects": {
+						"type": "array",
+						"items": {
+							"nullable": false
+						}
+					}
+				},
+				"required": [
+					"basics"
+				],
+				"additionalProperties": {
+					"nullable": false
+				},
+				"description": "The JSON Resume document. Open-ended (index signatures) — JSON Resume is extensible."
+			},
+			"ResumeBasics": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					},
+					"summary": {
+						"type": "string"
+					},
+					"privateContact": {
+						"$ref": "#/components/schemas/ResumePrivateContact"
+					}
+				},
+				"required": [
+					"name"
+				],
+				"additionalProperties": {
+					"nullable": false
+				}
+			},
+			"ResumePrivateContact": {
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					}
+				},
+				"additionalProperties": {
+					"nullable": false
+				},
+				"description": "JSON Resume private contact fields — never returned by the public GET."
+			},
 			"PlaybackState": {
 				"type": "object",
 				"properties": {
@@ -2921,114 +2935,6 @@
 						}
 					}
 				]
-			}
-		},
-		"/api/resume": {
-			"get": {
-				"operationId": "GetResume",
-				"responses": {
-					"200": {
-						"description": "Résumé retrieved",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ResumeResponse"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Résumé not found"
-					}
-				},
-				"description": "Public résumé — private contact fields removed.",
-				"tags": [
-					"Resume"
-				],
-				"security": [
-					{
-						"api_key": []
-					}
-				],
-				"parameters": []
-			},
-			"put": {
-				"operationId": "PutResume",
-				"responses": {
-					"200": {
-						"description": "Résumé updated",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ResumeResponse"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid résumé document"
-					},
-					"401": {
-						"description": "Unauthorized"
-					}
-				},
-				"description": "Replace the singleton résumé document (admin only).",
-				"tags": [
-					"Resume"
-				],
-				"security": [
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ResumeDocument"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/api/resume/full": {
-			"get": {
-				"operationId": "GetResumeFull",
-				"responses": {
-					"200": {
-						"description": "Full résumé retrieved",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ResumeResponse"
-								}
-							}
-						}
-					},
-					"404": {
-						"description": "Résumé not found"
-					}
-				},
-				"description": "Full résumé including private contact. Server-to-server (API-key) or admin.",
-				"tags": [
-					"Resume"
-				],
-				"security": [
-					{
-						"api_key": []
-					},
-					{
-						"jwt": [
-							"admin"
-						]
-					}
-				],
-				"parameters": []
 			}
 		},
 		"/api/bets": {
@@ -6136,6 +6042,111 @@
 					},
 					"404": {
 						"description": "Article not found"
+					}
+				}
+			}
+		},
+		"/api/resume": {
+			"get": {
+				"operationId": "GetResume",
+				"description": "Public résumé — private contact fields removed.",
+				"tags": [
+					"Resume"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Résumé retrieved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Résumé not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "PutResume",
+				"description": "Replace the singleton résumé document (admin only).",
+				"tags": [
+					"Resume"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ResumeDocument"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Résumé updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid résumé document"
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/resume/full": {
+			"get": {
+				"operationId": "GetResumeFull",
+				"description": "Full résumé including private contact. Server-to-server (API-key) or admin.",
+				"tags": [
+					"Resume"
+				],
+				"security": [
+					{
+						"api_key": []
+					},
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Full résumé retrieved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ResumeResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Résumé not found"
 					}
 				}
 			}

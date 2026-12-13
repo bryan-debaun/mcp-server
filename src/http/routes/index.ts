@@ -3,6 +3,7 @@ import { betRoutes } from '../../betting/routes'
 import { kinds } from '../../kinds/index'
 import { oddsRoutes } from '../../odds/routes'
 import { articleRoutes } from '../../publishing/articles/routes'
+import { resumeRoutes } from '../../publishing/resume/routes'
 import { reviewRoutes } from '../../reviews/routes'
 import { registerZodRoutes, type ZodRoute } from '../zod-route'
 import { spotifyRoutes } from './spotify'
@@ -18,6 +19,7 @@ export const zodRoutes: ZodRoute[] = [
     ...reviewRoutes,
     ...betRoutes,
     ...articleRoutes,
+    ...resumeRoutes,
     ...oddsRoutes,
     ...spotifyRoutes,
     ...spotifyAdminRoutes,
