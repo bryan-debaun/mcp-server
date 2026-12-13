@@ -8,12 +8,18 @@
  * - getLikedTracks: happy path and API error
  * - getPlaylists: happy path
  * - startSpotifyAdapter: disabled when config.spotify.enabled = false
+ * - getRecentlyPlayed: mapping, newest-first order, the one-minute cache,
+ *   unconfigured and failed calls
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+    clearRecentlyPlayedCache,
     getLikedTracks,
     getPlaylists,
+    getRecentlyPlayed,
+    SpotifyNotConfiguredError,
+    SpotifyRequestError,
     startSpotifyAdapter,
     stopSpotifyAdapter,
 } from '../../src/adapters/spotify/spotify-adapter'
@@ -119,6 +125,7 @@ afterEach(() => {
     vi.unstubAllGlobals()
     vi.useRealTimers()
     stopSpotifyAdapter()
+    clearRecentlyPlayedCache()
 })
 
 // ---------------------------------------------------------------------------
@@ -326,5 +333,113 @@ describe('startSpotifyAdapter', () => {
         await startSpotifyAdapter()
 
         expect(spy).not.toHaveBeenCalled()
+    })
+})
+
+// ---------------------------------------------------------------------------
+// getRecentlyPlayed (#258)
+// ---------------------------------------------------------------------------
+
+const played = (
+    name: string,
+    playedAt: string,
+    album: any = { name: 'LP' },
+) => ({
+    played_at: playedAt,
+    context: { type: 'playlist', uri: 'spotify:playlist:secret' },
+    track: {
+        id: name,
+        name,
+        artists: [{ name: 'Artist A' }, { name: 'Artist B' }],
+        album,
+        duration_ms: 1,
+    },
+})
+
+describe('getRecentlyPlayed', () => {
+    it('keeps only title, artists, album and play time, newest first', async () => {
+        const fetch = makeFetch('me/player/recently-played', {
+            ok: true,
+            status: 200,
+            body: {
+                items: [
+                    played('Older', '2026-12-13T10:00:00.000Z', null),
+                    played('Newest', '2026-12-13T12:00:00.000Z'),
+                    { played_at: '2026-12-13T11:00:00.000Z', track: null },
+                ],
+            },
+        })
+        vi.stubGlobal('fetch', fetch)
+
+        expect(await getRecentlyPlayed(5)).toEqual([
+            {
+                title: 'Newest',
+                artists: ['Artist A', 'Artist B'],
+                album: 'LP',
+                playedAt: '2026-12-13T12:00:00.000Z',
+            },
+            {
+                title: 'Older',
+                artists: ['Artist A', 'Artist B'],
+                album: null,
+                playedAt: '2026-12-13T10:00:00.000Z',
+            },
+        ])
+        expect(fetch).toHaveBeenCalledWith(
+            expect.stringContaining('/me/player/recently-played?limit=50'),
+            expect.anything(),
+        )
+    })
+
+    it('asks Spotify once a minute, slicing the cached page per limit', async () => {
+        vi.useFakeTimers()
+        const fetch = makeFetch('me/player/recently-played', {
+            ok: true,
+            status: 200,
+            body: {
+                items: [
+                    played('C', '2026-12-13T10:00:00.000Z'),
+                    played('B', '2026-12-13T11:00:00.000Z'),
+                    played('A', '2026-12-13T12:00:00.000Z'),
+                ],
+            },
+        })
+        vi.stubGlobal('fetch', fetch)
+        const spotifyCalls = () =>
+            fetch.mock.calls.filter(([u]) => String(u).includes('recently'))
+                .length
+
+        expect((await getRecentlyPlayed(2)).map((t) => t.title)).toEqual([
+            'A',
+            'B',
+        ])
+        expect((await getRecentlyPlayed(1)).map((t) => t.title)).toEqual(['A'])
+        expect(spotifyCalls()).toBe(1)
+
+        vi.advanceTimersByTime(60_000)
+        await getRecentlyPlayed(1)
+        expect(spotifyCalls()).toBe(2)
+    })
+
+    it('throws a SpotifyRequestError with the status when Spotify refuses', async () => {
+        vi.stubGlobal(
+            'fetch',
+            makeFetch('me/player/recently-played', { ok: false, status: 403 }),
+        )
+        const err = await getRecentlyPlayed(5).catch((e) => e)
+        expect(err).toBeInstanceOf(SpotifyRequestError)
+        expect(err.status).toBe(403)
+    })
+
+    it('throws a SpotifyNotConfiguredError without credentials', async () => {
+        // Past any access token an earlier test cached.
+        vi.useFakeTimers()
+        vi.setSystemTime(Date.now() + 2 * 60 * 60 * 1000)
+        config.spotify.refreshToken = undefined
+        vi.stubGlobal('fetch', vi.fn())
+
+        await expect(getRecentlyPlayed(5)).rejects.toBeInstanceOf(
+            SpotifyNotConfiguredError,
+        )
     })
 })

@@ -16,11 +16,16 @@ This runbook explains how to create a Spotify app, configure OAuth redirect URIs
 1) Required Scopes
 
 ------------------
-For read-only Now Playing and playback control intents (control intents will be used by MCP tools only):
+One scope per Spotify call the server makes. Everything is a read; nothing controls playback.
 
-- `user-read-playback-state` (read current playback state)
-- `user-read-currently-playing` (read currently playing)
-- `user-modify-playback-state` (required for playback control; only used by MCP tools)
+| Scope | Spotify call | Route |
+|---|---|---|
+| `user-read-currently-playing` | `GET /me/player/currently-playing` (polled) | `GET /api/spotify/now-playing` |
+| `user-read-recently-played` | `GET /me/player/recently-played` | `GET /api/spotify/recent` (#258) |
+| `user-library-read` | `GET /me/tracks` | `GET /api/spotify/liked` |
+| `playlist-read-private` | `GET /me/playlists` | `GET /api/spotify/playlists` |
+
+A scope missing from the grant doesn't fail the token refresh: the call that needs it answers 403, so only that route fails. Adding a scope means authorizing again (step 3) and replacing the refresh token.
 
 For a read-only website façade, the refresh token and client secret remain server-side.
 
@@ -30,7 +35,7 @@ For a read-only website façade, the refresh token and client secret remain serv
 Visit this URL (replace client_id and redirect URI accordingly):
 
 ```
-https://accounts.spotify.com/authorize?client_id=<CLIENT_ID>&response_type=code&redirect_uri=<REDIRECT_URI>&scope=user-read-playback-state%20user-read-currently-playing%20user-modify-playback-state
+https://accounts.spotify.com/authorize?client_id=<CLIENT_ID>&response_type=code&redirect_uri=<REDIRECT_URI>&scope=user-read-currently-playing%20user-read-recently-played%20user-library-read%20playlist-read-private
 ```
 
 - Log in to Spotify, authorize the app, and the browser will redirect to `REDIRECT_URI` with a `code` query parameter.
@@ -86,7 +91,10 @@ The response contains `access_token`, `expires_in`, and `refresh_token`. Store t
 ------------------------------------------------
 
 - Repeat step 3 to obtain a new `code` and exchange it for tokens.
-- Update `SPOTIFY_REFRESH_TOKEN` in Render (or the server's credential store).
+- Set the new `SPOTIFY_REFRESH_TOKEN` in the Doppler `prd` config, then make sure Render restarts with it (see `docs/secrets-doppler.md`: a synced value still needs a deploy or restart).
+- Check it took, with the gateway key:
+  - `GET /api/spotify/now-playing`: `timestamp` should be within the last 15 seconds. A timestamp stuck at the time the server booted means every poll is failing, which is what an invalid refresh token looks like.
+  - `GET /api/spotify/recent?limit=1`: should answer 200. A 502 with `Spotify failed (403)` means the grant is missing `user-read-recently-played`.
 
 1) Troubleshooting
 

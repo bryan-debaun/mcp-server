@@ -2361,6 +2361,50 @@
 					}
 				}
 			},
+			"RecentlyPlayedResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/RecentTrack"
+						}
+					}
+				},
+				"required": [
+					"items"
+				],
+				"additionalProperties": false
+			},
+			"RecentTrack": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"album": {
+						"type": "string",
+						"nullable": true
+					},
+					"playedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"title",
+					"artists",
+					"album",
+					"playedAt"
+				],
+				"additionalProperties": false
+			},
 			"LikedTracksResponse": {
 				"type": "object",
 				"properties": {
@@ -6112,6 +6156,49 @@
 								}
 							}
 						}
+					}
+				}
+			}
+		},
+		"/api/spotify/recent": {
+			"get": {
+				"operationId": "Recent",
+				"tags": [
+					"Spotify"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 50
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The tracks played most recently, newest first: title, artists, album and when it played (#258)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RecentlyPlayedResponse"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "Spotify failed or could not be reached"
+					},
+					"503": {
+						"description": "Spotify is not configured"
 					}
 				}
 			}

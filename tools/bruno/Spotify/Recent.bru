@@ -1,0 +1,142 @@
+meta {
+  name: Recent
+  type: http
+  seq: 2
+  tags: [
+    Spotify
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/spotify/recent
+  body: none
+  auth: apikey
+}
+
+params:query {
+  ~limit: 1
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: The tracks played most recently, newest first: title, artists, album and when it played (#258)
+  
+  request: {
+    url: {{baseUrl}}/api/spotify/recent
+    method: GET
+    mode: none
+    params:query: {
+      ~limit: 1
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "items": [
+            {
+              "title": "",
+              "artists": [],
+              "album": "",
+              "playedAt": ""
+            }
+          ]
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 502 Response
+  description: Spotify failed or could not be reached
+  
+  request: {
+    url: {{baseUrl}}/api/spotify/recent
+    method: GET
+    mode: none
+    params:query: {
+      ~limit: 1
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 502
+      text: Bad Gateway
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: Spotify is not configured
+  
+  request: {
+    url: {{baseUrl}}/api/spotify/recent
+    method: GET
+    mode: none
+    params:query: {
+      ~limit: 1
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
