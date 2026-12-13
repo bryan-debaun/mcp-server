@@ -13,6 +13,12 @@ import {
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
 import {
+    CreatePlacementFields,
+    PlacementFilterFields,
+    PlacementResourceFields,
+    UpdatePlacementFields,
+} from '../series-placement'
+import {
     TsoaCreateRatingFields,
     TsoaUpdateRatingFields,
 } from '../tsoa-contract'
@@ -33,6 +39,7 @@ export const CreateVideoGameInput = {
     igdbId: z.string().optional().describe('IGDB ID (optional, unique)'),
     releasedAt: z.string().optional().describe('Release date (ISO 8601)'),
     ...CreateRatingInputFields,
+    ...CreatePlacementFields,
 }
 
 export const UpdateVideoGameInput = {
@@ -45,12 +52,14 @@ export const UpdateVideoGameInput = {
     igdbId: z.string().optional().describe('IGDB ID (optional, unique)'),
     releasedAt: z.string().optional().describe('Release date (ISO 8601)'),
     ...UpdateRatingInputFields,
+    ...UpdatePlacementFields,
 }
 
 export const VideoGameFilterInput = {
     platform: PlatformEnum.optional().describe('Filter by platform'),
     minRating: z.number().optional().describe('Minimum average rating (1-10)'),
     search: z.string().optional().describe('Search in title and description'),
+    ...PlacementFilterFields,
 }
 
 // ---------------------------------------------------------------------------
@@ -77,6 +86,7 @@ export const VideoGameSchema = z
         rating: z.number().nullable().optional(),
         review: z.string().nullable().optional(),
         ratedAt: z.string().nullable().optional(),
+        ...PlacementResourceFields,
     })
     .openapi('VideoGame', { additionalProperties: false })
 
@@ -94,6 +104,7 @@ export const CreateVideoGameRequestSchema = z
         releasedAt: z.string().optional(),
         status: z.string().optional(),
         ...TsoaCreateRatingFields,
+        ...CreatePlacementFields,
     })
     .strict()
     .openapi('CreateVideoGameRequest')
@@ -112,6 +123,7 @@ export const UpdateVideoGameRequestSchema = z
         releasedAt: z.string().optional(),
         status: z.string().optional(),
         ...TsoaUpdateRatingFields,
+        ...UpdatePlacementFields,
     })
     .strict()
     .openapi('UpdateVideoGameRequest')
@@ -121,6 +133,7 @@ export const ListVideoGamesQuerySchema = z.object({
     platform: z.string().optional(),
     minRating: z.number().optional(),
     search: z.string().optional(),
+    ...PlacementFilterFields,
     limit: z.number().optional(),
     offset: z.number().optional(),
 })

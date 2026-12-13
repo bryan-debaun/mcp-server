@@ -11,6 +11,11 @@ import {
 } from '../../domain/item-status'
 import { parseDate } from '../input'
 import { defineResourceKind, type KindInput } from '../resource-kind'
+import {
+    placementChanges,
+    placementFilter,
+    placementResource,
+} from '../series-placement'
 import { tsoaControllerDocs } from '../tsoa-contract'
 import {
     BookFilterInput,
@@ -73,6 +78,7 @@ function toBookResource(book: Book): BookResource {
         rating: book.rating,
         review: book.review,
         ratedAt: book.ratedAt?.toISOString() ?? null,
+        ...placementResource(book),
         createdAt: book.createdAt.toISOString(),
         updatedAt: book.updatedAt.toISOString(),
         authors: book.authors.map((a) => ({ id: a.id, name: a.name })),
@@ -81,7 +87,7 @@ function toBookResource(book: Book): BookResource {
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */
 function changesFrom(input: KindInput): BookChanges {
-    const changes: BookChanges = {}
+    const changes: BookChanges = placementChanges(input)
     for (const field of ['title', 'description', 'isbn', 'review'] as const) {
         if (input[field] !== undefined) {
             changes[field] = input[field] as string
@@ -149,6 +155,7 @@ export const books = defineResourceKind({
         minRating: input.minRating as number | undefined,
         search: (input.search as string | undefined) || undefined,
         status: parseItemStatus(input.status as string | undefined),
+        ...placementFilter(input),
     }),
     // Writes have always sent the authors too, beyond the published `Book`.
     toResource: toBookResource,

@@ -235,9 +235,37 @@ model Work {
   reviews       Review[]
   contributions Contribution[]
 
+  // Its place in a series (#274), all three null when it's in none.
+  // `seriesKind` repeats `kind` (a CHECK in the migration says so), so the
+  // composite key means the series is of the work's own kind.
+  seriesId       Int?
+  seriesKind     WorkKind?
+  seriesPosition Int?
+  series         Series?   @relation(fields: [seriesId, seriesKind], references: [id, kind], onDelete: Restrict)
+
   // The target of each detail table's (workId, kind) key.
   @@unique([id, kind])
+  // A position is unique within a series; Postgres lets NULLs repeat.
+  @@unique([seriesId, seriesPosition])
   @@index([title])
+}
+
+// A kind's entries grouped and ordered, reviewable as a whole (#274). One
+// kind per series: the Witcher books and the Witcher games are two.
+model Series {
+  id          Int      @id @default(autoincrement())
+  kind        WorkKind
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  works   Work[]
+  reviews Review[]
+
+  // The target of `Work`'s (seriesId, seriesKind) key.
+  @@unique([id, kind])
+  @@unique([kind, title])
 }
 
 // A game can be on several platforms. Replaces VideoGame.platform, which the
@@ -268,6 +296,7 @@ model Review {
   id         Int      @id @default(autoincrement())
   workId     Int?
   creatorId  Int?
+  seriesId   Int?
   rating     Int?
   body       String?
   reviewedAt DateTime @default(now())
@@ -275,9 +304,11 @@ model Review {
   updatedAt  DateTime @updatedAt
   work       Work?    @relation(fields: [workId], references: [id], onDelete: Cascade)
   creator    Creator? @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  series     Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
 
   @@index([workId, reviewedAt(sort: Desc)])
   @@index([creatorId, reviewedAt(sort: Desc)])
+  @@index([seriesId, reviewedAt(sort: Desc)])
 }
 
 // Someone who makes works: an author, a content creator. Each Author is the

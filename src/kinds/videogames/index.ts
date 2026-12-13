@@ -5,6 +5,11 @@ import { itemStatusLabel, parseItemStatus } from '../../domain/item-status'
 import { parseDate } from '../input'
 import { defineResourceKind, type KindInput } from '../resource-kind'
 import {
+    placementChanges,
+    placementFilter,
+    placementResource,
+} from '../series-placement'
+import {
     CreateVideoGameInput,
     CreateVideoGameRequestSchema,
     ListVideoGamesQuerySchema,
@@ -31,7 +36,7 @@ import {
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */
 function changesFrom(input: KindInput): VideoGameChanges {
-    const changes: VideoGameChanges = {}
+    const changes: VideoGameChanges = placementChanges(input)
     for (const field of [
         'title',
         'description',
@@ -76,6 +81,7 @@ function toVideoGameResource(game: VideoGame) {
         rating: game.rating,
         review: game.review,
         ratedAt: game.ratedAt?.toISOString() ?? null,
+        ...placementResource(game),
     }
 }
 
@@ -106,6 +112,7 @@ export const videoGames = defineResourceKind({
             : undefined,
         minRating: input.minRating as number | undefined,
         search: (input.search as string | undefined) || undefined,
+        ...placementFilter(input),
     }),
     toResource: toVideoGameResource,
     repositories: {

@@ -1,0 +1,99 @@
+meta {
+  name: ListSeries
+  type: http
+  seq: 1
+  tags: [
+    Series
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/series
+  body: none
+  auth: apikey
+}
+
+params:query {
+  @description('Only series of this kind')
+  ~kind: book
+  @description('Only series of this kind')
+  ~kind: movie
+  @description('Only series of this kind')
+  ~kind: videogame
+  @description('Search in title and description')
+  ~search: 
+  ~limit: 
+  ~offset: 
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: Series retrieved successfully
+  
+  request: {
+    url: {{baseUrl}}/api/series
+    method: GET
+    mode: none
+    params:query: {
+      ~kind: book
+      ~kind: movie
+      ~kind: videogame
+      ~search: 
+      ~limit: 
+      ~offset: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "series": [
+            {
+              "id": 0,
+              "kind": "book",
+              "title": "",
+              "description": "",
+              "rating": 0,
+              "review": "",
+              "ratedAt": "",
+              "createdAt": "",
+              "updatedAt": ""
+            }
+          ],
+          "total": 0,
+          "count": 0
+        }
+      '''
+    }
+  }
+}

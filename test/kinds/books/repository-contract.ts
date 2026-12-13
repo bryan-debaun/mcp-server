@@ -6,6 +6,11 @@ import {
 } from '../../../src/domain/errors'
 import type { Rating } from '../../../src/domain/rating'
 import type { BookDraft, BookRepository } from '../../../src/kinds/books/domain'
+import {
+    memorySeriesSource,
+    type SeriesSource,
+    seriesPlacementContract,
+} from '../series-placement-contract'
 
 /**
  * What every BookRepository must do (#228). Run against the in-memory adapter
@@ -24,7 +29,24 @@ export interface ContractFixture {
     tag: string
     /** An id that no book has. */
     missingId: number
+    /** Series to place books in (#274). Defaults to the in-memory source. */
+    series?: SeriesSource
 }
+
+/** A valid book with every optional field empty. */
+const blankBook = (tag: string): BookDraft => ({
+    title: `${tag} Dune`,
+    description: null,
+    isbn: null,
+    publishedAt: null,
+    status: 'NOT_STARTED',
+    rating: null,
+    ratedAt: null,
+    review: null,
+    authorIds: [],
+    seriesId: null,
+    seriesPosition: null,
+})
 
 export function bookRepositoryContract(
     name: string,
@@ -48,6 +70,8 @@ export function bookRepositoryContract(
             ratedAt: null,
             review: null,
             authorIds: [],
+            seriesId: null,
+            seriesPosition: null,
             ...over,
         })
         const uniqueIsbn = () => `${f.tag}-${++isbnSeq}`
@@ -230,5 +254,10 @@ export function bookRepositoryContract(
                 ),
             ).resolves.toEqual([])
         })
+    })
+
+    seriesPlacementContract('Book', name, blankBook, async () => {
+        const f = await setup()
+        return { ...f, series: f.series ?? memorySeriesSource() }
     })
 }

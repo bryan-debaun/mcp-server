@@ -23,6 +23,8 @@ params:query {
   ~status: NOT_STARTED
   ~status: IN_PROGRESS
   ~status: COMPLETED
+  @description("Only this series' entries, in series order")
+  ~seriesId: 
   @description('Maximum number of results (default 50)')
   ~limit: 
   @description('Number of results to skip (default 0)')
@@ -63,6 +65,7 @@ example {
       ~status: NOT_STARTED
       ~status: IN_PROGRESS
       ~status: COMPLETED
+      ~seriesId: 
       ~limit: 
       ~offset: 
     }
@@ -99,6 +102,8 @@ example {
               "rating": 0,
               "review": "",
               "ratedAt": "",
+              "seriesId": 0,
+              "seriesPosition": 0,
               "authors": [
                 {
                   "id": 0,
@@ -130,6 +135,7 @@ example {
       ~status: NOT_STARTED
       ~status: IN_PROGRESS
       ~status: COMPLETED
+      ~seriesId: 
       ~limit: 
       ~offset: 
     }

@@ -11,7 +11,8 @@
             "author",
             "movie",
             "videogame",
-            "content-creator"
+            "content-creator",
+            "series"
           ],
           "description": "What kind of thing is reviewed"
         },
@@ -395,6 +396,14 @@
           "description": "Your review text (optional)",
           "type": "string"
         },
+        "seriesId": {
+          "description": "The series this entry belongs to (a series of the same kind)",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1, in release order. Leave it out for a spin-off",
+          "type": "number"
+        },
         "authorIds": {
           "description": "Array of author IDs to associate with this book",
           "type": "array",
@@ -476,6 +485,14 @@
         "review": {
           "description": "Your review text (optional)",
           "type": "string"
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to (a series of the same kind)",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1, in release order. Leave it out for a spin-off",
+          "type": "number"
         }
       },
       "required": [
@@ -506,6 +523,37 @@
       "required": [
         "userId",
         "userEmail"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create-series",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame"
+          ],
+          "description": "What the series is of. Its entries must be of this kind, and it never changes"
+        },
+        "title": {
+          "type": "string",
+          "description": "Series title, unique within its kind"
+        },
+        "description": {
+          "description": "Series description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "title"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -557,6 +605,14 @@
         "review": {
           "description": "Your review text (optional)",
           "type": "string"
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to (a series of the same kind)",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1, in release order. Leave it out for a spin-off",
+          "type": "number"
         }
       },
       "required": [
@@ -683,6 +739,23 @@
       },
       "required": [
         "reviewId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-series",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Series ID to delete"
+        }
+      },
+      "required": [
+        "id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -1009,6 +1082,23 @@
     }
   },
   {
+    "name": "get-series",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Series ID to retrieve"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "get-user",
     "inputSchema": {
       "type": "object",
@@ -1186,6 +1276,10 @@
             "COMPLETED"
           ]
         },
+        "seriesId": {
+          "description": "Only this series' entries, in series order",
+          "type": "number"
+        },
         "limit": {
           "description": "Maximum number of results (default 50)",
           "type": "number"
@@ -1261,6 +1355,10 @@
             "COMPLETED"
           ]
         },
+        "seriesId": {
+          "description": "Only this series' entries, in series order",
+          "type": "number"
+        },
         "limit": {
           "description": "Maximum number of results (default 50)",
           "type": "number"
@@ -1320,7 +1418,8 @@
             "author",
             "movie",
             "videogame",
-            "content-creator"
+            "content-creator",
+            "series"
           ],
           "description": "What kind of thing is reviewed"
         },
@@ -1341,6 +1440,37 @@
         "subject",
         "id"
       ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-series",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Only series of this kind",
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame"
+          ]
+        },
+        "search": {
+          "description": "Search in title and description",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Maximum number of results (default 50)",
+          "type": "number"
+        },
+        "offset": {
+          "description": "Number of results to skip (default 0)",
+          "type": "number"
+        }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
     }
@@ -1384,6 +1514,10 @@
         "search": {
           "description": "Search in title and description",
           "type": "string"
+        },
+        "seriesId": {
+          "description": "Only this series' entries, in series order",
+          "type": "number"
         },
         "limit": {
           "description": "Maximum number of results (default 50)",
@@ -1804,6 +1938,20 @@
             "null"
           ]
         },
+        "seriesId": {
+          "description": "The series this entry belongs to (a series of the same kind). Null takes it out of its series",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1, in release order. Leave it out for a spin-off. Null clears it",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "isbn": {
           "description": "ISBN (must be unique)",
           "type": "string"
@@ -1905,6 +2053,20 @@
           "description": "Your review text; null clears it",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to (a series of the same kind). Null takes it out of its series",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1, in release order. Leave it out for a spin-off. Null clears it",
+          "type": [
+            "number",
             "null"
           ]
         }
@@ -2035,6 +2197,34 @@
     }
   },
   {
+    "name": "update-series",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Series ID"
+        },
+        "title": {
+          "description": "Series title, unique within its kind",
+          "type": "string"
+        },
+        "description": {
+          "description": "Series description. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "update-videogame",
     "inputSchema": {
       "type": "object",
@@ -2088,6 +2278,20 @@
           "description": "Your review text; null clears it",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to (a series of the same kind). Null takes it out of its series",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1, in release order. Leave it out for a spin-off. Null clears it",
+          "type": [
+            "number",
             "null"
           ]
         }

@@ -17,6 +17,8 @@ params:query {
   ~platform: 
   ~minRating: 
   ~search: 
+  @description("Only this series' entries, in series order")
+  ~seriesId: 
   ~limit: 
   ~offset: 
 }
@@ -48,6 +50,7 @@ example {
       ~platform: 
       ~minRating: 
       ~search: 
+      ~seriesId: 
       ~limit: 
       ~offset: 
     }
@@ -84,7 +87,9 @@ example {
               "updatedAt": "",
               "rating": 0,
               "review": "",
-              "ratedAt": ""
+              "ratedAt": "",
+              "seriesId": 0,
+              "seriesPosition": 0
             }
           ],
           "total": 0,
