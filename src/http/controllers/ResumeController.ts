@@ -44,7 +44,7 @@ export interface ResumeResponse {
 }
 
 /**
- * DB-backed singleton résumé (ADR-0007 Phase 3, #147).
+ * DB-backed singleton résumé (bryandebaun.dev ADR-0007 Phase 3, #147).
  *
  * - `GET /api/resume` (API-key) returns the document with `basics.privateContact`
  *   **stripped** — safe to render on the public page.
