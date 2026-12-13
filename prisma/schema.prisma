@@ -365,7 +365,7 @@ model ResumeDownloadRequest {
 // DB-backed résumé, bryandebaun.dev ADR-0007 Phase 3 (#147). A SINGLETON: exactly one row (id = 1,
 // enforced by a CHECK constraint in the migration). `document` holds the JSON Resume
 // structure as jsonb. `basics.privateContact` (email/phone) is stripped from public
-// reads at the application layer — see the resume tools / ResumeController.
+// reads at the application layer — see `publicDocument` in src/domain/publishing/resume.ts.
 model Resume {
   id        Int      @id @default(1)
   document  Json

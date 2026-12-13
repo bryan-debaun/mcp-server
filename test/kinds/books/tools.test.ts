@@ -10,6 +10,7 @@ import {
 import {
     memoryArticleOperations,
     memoryBetOperations,
+    memoryResumeOperations,
     memoryReviewOperations,
 } from '../../support/in-memory-composition'
 
@@ -31,6 +32,7 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
         reviews: memoryReviewOperations(systemClock, { book: repo }),
         bets: memoryBetOperations(systemClock),
         articles: memoryArticleOperations(systemClock),
+        resume: memoryResumeOperations(systemClock),
     })
     return handlers
 }

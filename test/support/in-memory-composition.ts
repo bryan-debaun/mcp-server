@@ -2,7 +2,7 @@
 // `registerDbDependentRoutes`) but must not touch a database: a
 // `vi.mock('../../src/composition', ...)` factory that keeps the real module
 // and makes `createServices()` default to in-memory repositories for every
-// registered kind (#229, #230), and the reviews, bets and articles stores too.
+// registered kind (#229, #230), and the reviews, bets, articles and résumé stores too.
 //
 //   vi.mock('../../src/composition', async (original) =>
 //       (await import('../support/in-memory-composition')).withInMemoryRepositories(original),
@@ -22,6 +22,11 @@ import {
     type ArticleOperations,
     createArticleOperations,
 } from '../../src/publishing/articles/operations'
+import { createMemoryResumeRepository } from '../../src/publishing/resume/memory-repository'
+import {
+    createResumeOperations,
+    type ResumeOperations,
+} from '../../src/publishing/resume/operations'
 import { createMemoryReviewRepository } from '../../src/reviews/memory-repository'
 import {
     createReviewOperations,
@@ -67,6 +72,11 @@ export function memoryArticleOperations(clock: Clock): ArticleOperations {
     return createArticleOperations(createMemoryArticleRepository(clock), clock)
 }
 
+/** Résumé use cases over a fresh in-memory store (#243). */
+export function memoryResumeOperations(clock: Clock): ResumeOperations {
+    return createResumeOperations(createMemoryResumeRepository(clock))
+}
+
 /** Bet use cases over a fresh in-memory store (#242). */
 export function memoryBetOperations(clock: Clock): BetOperations {
     return createBetOperations(createMemoryBetRepository(clock), clock)
@@ -88,6 +98,7 @@ export async function withInMemoryRepositories(
                     reviews: memoryReviewRepository(repositories, clock),
                     bets: createMemoryBetRepository(clock),
                     articles: createMemoryArticleRepository(clock),
+                    resume: createMemoryResumeRepository(clock),
                 },
             )
         },

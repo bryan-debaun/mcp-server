@@ -3,13 +3,12 @@ import { registerBetTools } from '../../betting/tools'
 import { createServices, type Services } from '../../composition'
 import { kinds } from '../../kinds/index'
 import { registerArticleTools } from '../../publishing/articles/tools'
+import { registerResumeTools } from '../../publishing/resume/tools'
 import { registerReviewTools } from '../../reviews/tools'
 // Bet tools (sports-betting tracker)
 import { registerPrepareBetSlipTool } from './bets/index'
 import { registerGetUserTool } from './get-user'
 import { registerListUsersTool } from './list-users'
-// Résumé content (singleton) tools (#147)
-import { registerGetResumeTool, registerUpdateResumeTool } from './resume/index'
 // Résumé-download-request tools (#139)
 import {
     registerApproveResumeDownloadRequestTool,
@@ -56,8 +55,7 @@ export function registerDbTools(
     registerRecordResumeDownloadTool(server)
 
     // Résumé content (singleton) tools (#147)
-    registerGetResumeTool(server)
-    registerUpdateResumeTool(server)
+    registerResumeTools(server, services)
 
     // Bet tools (sports-betting tracker; use cases from #242)
     registerBetTools(server, services)
