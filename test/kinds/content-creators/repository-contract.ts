@@ -110,6 +110,7 @@ export function contentCreatorRepositoryContract(
                 { limit: 2, offset: 2 },
             )
             expect(second.map((c) => c.id)).toEqual(newestFirst.slice(2))
+            expect(await f.repo.count({ search: f.tag })).toBe(4)
         })
 
         it('deletes a creator and returns it', async () => {

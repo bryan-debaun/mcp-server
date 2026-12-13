@@ -177,6 +177,10 @@ export function catalogRepositoryContract<Draft extends WorkDraft>(
             expect(await ids({ search: `${f.tag}palindrome` })).toEqual([
                 described.id,
             ])
+
+            // `count` applies the same filters (#275).
+            expect(await f.repo.count({ search: f.tag })).toBe(3)
+            expect(await f.repo.count({ search: f.tag, minRating: 7 })).toBe(1)
         })
 
         it('lists newest first and pages stably', async () => {
@@ -200,6 +204,9 @@ export function catalogRepositoryContract<Draft extends WorkDraft>(
                 { limit: 2, offset: 2 },
             )
             expect(second.map((row) => row.id)).toEqual(newestFirst.slice(2))
+
+            // The count is of every match, not of a page (#275).
+            expect(await f.repo.count({ search: f.tag })).toBe(4)
         })
 
         it('deletes a row and returns it', async () => {

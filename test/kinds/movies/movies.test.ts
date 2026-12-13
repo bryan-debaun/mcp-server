@@ -48,6 +48,7 @@ let app: Awaited<ReturnType<typeof createHttpApp>>
 function services(movies: () => MovieRepository = () => repo) {
     const forwarding: MovieRepository = {
         list: (...a) => movies().list(...a),
+        count: (...a) => movies().count(...a),
         get: (...a) => movies().get(...a),
         create: (...a) => movies().create(...a),
         update: (...a) => movies().update(...a),

@@ -51,6 +51,7 @@ beforeAll(async () => {
     // One app; each test swaps in fresh stores behind these forwarders.
     const forward = (name: string): AnyRepository => ({
         list: (...a) => repos[name].list(...a),
+        count: (...a) => repos[name].count(...a),
         get: (...a) => repos[name].get(...a),
         create: (...a) => repos[name].create(...a),
         update: (...a) => repos[name].update(...a),

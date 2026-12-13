@@ -569,12 +569,19 @@
 					},
 					"total": {
 						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
 						"format": "double"
 					}
 				},
 				"required": [
 					"authors",
-					"total"
+					"total",
+					"count"
 				],
 				"description": "List authors response",
 				"additionalProperties": false
@@ -749,12 +756,19 @@
 					},
 					"total": {
 						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
 						"format": "double"
 					}
 				},
 				"required": [
 					"books",
-					"total"
+					"total",
+					"count"
 				],
 				"description": "List books response",
 				"additionalProperties": false
@@ -992,12 +1006,19 @@
 					},
 					"total": {
 						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
 						"format": "double"
 					}
 				},
 				"required": [
 					"creators",
-					"total"
+					"total",
+					"count"
 				],
 				"additionalProperties": false
 			},
@@ -1083,12 +1104,19 @@
 					},
 					"total": {
 						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
 						"format": "double"
 					}
 				},
 				"required": [
 					"movies",
-					"total"
+					"total",
+					"count"
 				],
 				"additionalProperties": false
 			},
@@ -1235,12 +1263,19 @@
 					},
 					"total": {
 						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
 						"format": "double"
 					}
 				},
 				"required": [
 					"videoGames",
-					"total"
+					"total",
+					"count"
 				],
 				"additionalProperties": false
 			},

@@ -6,6 +6,7 @@ import {
     CreateRatingInputFields,
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
+import { pageCount, pageTotal } from '../page'
 
 /** Reading/watching/playing status; published as the `ItemStatus` component. */
 export const ItemStatusSchema = z
@@ -109,7 +110,8 @@ export const BookWithAuthorsSchema = z
 export const ListBooksResponseSchema = z
     .object({
         books: z.array(BookWithAuthorsSchema),
-        total: z.number(),
+        total: pageTotal,
+        count: pageCount,
     })
     .openapi('ListBooksResponse', {
         description: 'List books response',
