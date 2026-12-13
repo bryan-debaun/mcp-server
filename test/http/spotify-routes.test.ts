@@ -27,7 +27,7 @@ const adapter = vi.hoisted(() => ({
     SpotifyRequestError: class extends Error {
         constructor(
             message: string,
-            readonly status: number,
+            readonly spotifyStatus: number,
         ) {
             super(message)
         }
@@ -148,11 +148,31 @@ describe('Spotify routes (#219)', () => {
         expect(adapter.getPlaylists).toHaveBeenCalledWith(2, 0)
     })
 
-    it('answers 500 with an error when the adapter fails', async () => {
-        adapter.getLikedTracks.mockRejectedValue(new Error('not configured'))
-        const res = await read('/api/spotify/liked')
-        expect(res.status).toBe(500)
-        expect(res.body).toEqual({ error: 'not configured' })
+    it("answers 502 when Spotify fails, without passing on Spotify's body", async () => {
+        const failure = new adapter.SpotifyRequestError(
+            'Spotify token refresh failed: 400 {"error":"invalid_grant"}',
+            400,
+        )
+        adapter.getLikedTracks.mockRejectedValue(failure)
+        adapter.getPlaylists.mockRejectedValue(failure)
+
+        for (const path of ['/api/spotify/liked', '/api/spotify/playlists']) {
+            const res = await read(path)
+            expect(res.status).toBe(502)
+            expect(res.body).toEqual({ error: 'Spotify failed (400)' })
+        }
+    })
+
+    it('answers 503 for liked tracks when Spotify is not configured', async () => {
+        adapter.getLikedTracks.mockRejectedValue(
+            new adapter.SpotifyNotConfiguredError('no creds'),
+        )
+        expect((await read('/api/spotify/liked')).status).toBe(503)
+    })
+
+    it('keeps an error of its own a 500', async () => {
+        adapter.getLikedTracks.mockRejectedValue(new Error('bug'))
+        expect((await read('/api/spotify/liked')).status).toBe(500)
     })
 
     it('GET /api/spotify/recent sends the recent listens, 5 by default', async () => {

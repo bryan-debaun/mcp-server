@@ -22,11 +22,15 @@ export class SpotifyNotConfiguredError extends Error {
     }
 }
 
-/** Spotify answered with an error, from its token endpoint or its Web API. */
+/**
+ * Spotify answered with an error, from its token endpoint or its Web API.
+ * The status is Spotify's, so it is deliberately not called `status`: the
+ * route layer would answer with it, and Spotify's 400 is our 502.
+ */
 export class SpotifyRequestError extends Error {
     constructor(
         message: string,
-        readonly status: number,
+        readonly spotifyStatus: number,
     ) {
         super(message)
         this.name = 'SpotifyRequestError'
@@ -169,7 +173,10 @@ export async function getLikedTracks(limit = 20, offset = 0): Promise<any> {
         `/me/tracks?limit=${limit}&offset=${offset}`,
     )
     if (!res.ok) {
-        throw new Error(`spotify liked tracks failed: ${res.status}`)
+        throw new SpotifyRequestError(
+            `spotify liked tracks failed: ${res.status}`,
+            res.status,
+        )
     }
     return res.json()
 }
@@ -179,7 +186,10 @@ export async function getPlaylists(limit = 20, offset = 0): Promise<any> {
         `/me/playlists?limit=${limit}&offset=${offset}`,
     )
     if (!res.ok) {
-        throw new Error(`spotify playlists failed: ${res.status}`)
+        throw new SpotifyRequestError(
+            `spotify playlists failed: ${res.status}`,
+            res.status,
+        )
     }
     return res.json()
 }

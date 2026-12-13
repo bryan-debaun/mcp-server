@@ -6245,8 +6245,11 @@
 							}
 						}
 					},
-					"500": {
-						"description": "Spotify adapter not configured or failed"
+					"502": {
+						"description": "Spotify failed or could not be reached"
+					},
+					"503": {
+						"description": "Spotify is not configured"
 					}
 				}
 			}
@@ -6293,8 +6296,11 @@
 							}
 						}
 					},
-					"500": {
-						"description": "Spotify adapter not configured or failed"
+					"502": {
+						"description": "Spotify failed or could not be reached"
+					},
+					"503": {
+						"description": "Spotify is not configured"
 					}
 				}
 			}

@@ -428,7 +428,9 @@ describe('getRecentlyPlayed', () => {
         )
         const err = await getRecentlyPlayed(5).catch((e) => e)
         expect(err).toBeInstanceOf(SpotifyRequestError)
-        expect(err.status).toBe(403)
+        expect(err.spotifyStatus).toBe(403)
+        // Not `status`: the route layer would answer with Spotify's code.
+        expect(err.status).toBeUndefined()
     })
 
     it('throws a SpotifyNotConfiguredError without credentials', async () => {
