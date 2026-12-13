@@ -6,6 +6,8 @@
 
 import { z } from 'zod'
 import '../../openapi/extend'
+import { logger } from '../../logger'
+import { httpError } from '../controllers/_http-errors'
 import { getPlayback } from '../playback-store'
 import { defineRoute, type ZodRoute } from '../zod-route'
 
@@ -93,6 +95,23 @@ const PlaylistsResponseSchema = z
     .object(page(PlaylistItemSchema))
     .openapi('PlaylistsResponse', { additionalProperties: false })
 
+const RecentTrackSchema = z
+    .object({
+        title: z.string(),
+        artists: z.array(z.string()),
+        album: z.string().nullable(),
+        playedAt: z.string().openapi({ format: 'date-time' }),
+    })
+    .openapi('RecentTrack', { additionalProperties: false })
+
+const RecentlyPlayedResponseSchema = z
+    .object({ items: z.array(RecentTrackSchema) })
+    .openapi('RecentlyPlayedResponse', { additionalProperties: false })
+
+const RecentQuery = z.object({
+    limit: z.number().int().min(1).max(50).optional(),
+})
+
 const PageQuery = z.object({
     limit: z.number().optional(),
     offset: z.number().optional(),
@@ -104,6 +123,33 @@ const adapterFailed = { 500: 'Spotify adapter not configured or failed' }
 
 /** The adapter is loaded on use, so a server without Spotify still starts. */
 const adapter = () => import('../../adapters/spotify/spotify-adapter')
+
+/**
+ * Read the recent listens, translating the adapter's failures: not configured
+ * → 503, anything from Spotify (or no answer at all) → 502, logged. Spotify's
+ * error body is not passed on.
+ */
+async function recentlyPlayed(limit: number) {
+    const spotify = await adapter()
+    try {
+        return { items: await spotify.getRecentlyPlayed(limit) }
+    } catch (err) {
+        if (err instanceof spotify.SpotifyNotConfiguredError) {
+            throw httpError(503, 'Spotify not configured')
+        }
+        if (err instanceof spotify.SpotifyRequestError) {
+            logger.warn('spotify: recently-played failed', err)
+            throw httpError(502, `Spotify failed (${err.status})`)
+        }
+        // fetch throws a TypeError when the network fails; anything else is
+        // ours, and stays a 500.
+        if (err instanceof TypeError) {
+            logger.warn('spotify: recently-played unreachable', err)
+            throw httpError(502, 'Spotify could not be reached')
+        }
+        throw err
+    }
+}
 
 export const spotifyRoutes: ZodRoute[] = [
     defineRoute({
@@ -118,6 +164,25 @@ export const spotifyRoutes: ZodRoute[] = [
             schema: PlaybackStateSchema,
         },
         handler: async () => getPlayback(),
+    }),
+    defineRoute({
+        method: 'get',
+        path: '/api/spotify/recent',
+        operationId: 'Recent',
+        tags,
+        security,
+        query: RecentQuery,
+        success: {
+            status: 200,
+            description:
+                'The tracks played most recently, newest first: title, artists, album and when it played (#258)',
+            schema: RecentlyPlayedResponseSchema,
+        },
+        errors: {
+            502: 'Spotify failed or could not be reached',
+            503: 'Spotify is not configured',
+        },
+        handler: async ({ query }) => recentlyPlayed(query.limit ?? 5),
     }),
     defineRoute({
         method: 'get',

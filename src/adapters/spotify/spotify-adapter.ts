@@ -14,6 +14,25 @@ let pollHandle: NodeJS.Timeout | null = null
 // config value, so a freshly-seeded token is used without a restart.
 let refreshTokenOverride: string | null = null
 
+/** Spotify is missing a client id, client secret or refresh token. */
+export class SpotifyNotConfiguredError extends Error {
+    constructor() {
+        super('Spotify credentials not configured')
+        this.name = 'SpotifyNotConfiguredError'
+    }
+}
+
+/** Spotify answered with an error, from its token endpoint or its Web API. */
+export class SpotifyRequestError extends Error {
+    constructor(
+        message: string,
+        readonly status: number,
+    ) {
+        super(message)
+        this.name = 'SpotifyRequestError'
+    }
+}
+
 function nowMs() {
     return Date.now()
 }
@@ -42,6 +61,7 @@ export function setSpotifyRefreshToken(token: string): void {
     refreshTokenOverride = token
     cachedAccessToken = null
     tokenExpiresAt = 0
+    clearRecentlyPlayedCache()
 }
 
 async function refreshAccessToken(): Promise<string> {
@@ -50,7 +70,7 @@ async function refreshAccessToken(): Promise<string> {
     const refreshToken = currentRefreshToken()
 
     if (!clientId || !clientSecret || !refreshToken)
-        throw new Error('Spotify credentials not configured')
+        throw new SpotifyNotConfiguredError()
 
     const auth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64')
     const body = new URLSearchParams({
@@ -69,7 +89,10 @@ async function refreshAccessToken(): Promise<string> {
 
     if (!res.ok) {
         const txt = await res.text()
-        throw new Error(`Spotify token refresh failed: ${res.status} ${txt}`)
+        throw new SpotifyRequestError(
+            `Spotify token refresh failed: ${res.status} ${txt}`,
+            res.status,
+        )
     }
 
     const json: any = await res.json()
@@ -159,6 +182,73 @@ export async function getPlaylists(limit = 20, offset = 0): Promise<any> {
         throw new Error(`spotify playlists failed: ${res.status}`)
     }
     return res.json()
+}
+
+/** A track as the site shows it, plus when it was played. */
+export interface RecentlyPlayedTrack {
+    title: string
+    artists: string[]
+    album: string | null
+    playedAt: string
+}
+
+/** Spotify's maximum page size for recently played tracks. */
+export const RECENTLY_PLAYED_MAX = 50
+
+/** History changes slowly, and the website polls it through one edge cache. */
+const RECENTLY_PLAYED_TTL_MS = 60_000
+
+let recentlyPlayedCache: { at: number; tracks: RecentlyPlayedTrack[] } | null =
+    null
+
+/**
+ * The tracks played most recently, newest first (#258). Only the title,
+ * artists, album and play time leave this function: no context, no device.
+ *
+ * One fetch of Spotify's full page is cached for a minute and sliced per
+ * request, so every `limit` shares it. Throws {@link SpotifyNotConfiguredError}
+ * or {@link SpotifyRequestError}; a network failure surfaces as fetch's
+ * `TypeError`.
+ */
+export async function getRecentlyPlayed(
+    limit: number,
+): Promise<RecentlyPlayedTrack[]> {
+    if (
+        !recentlyPlayedCache ||
+        nowMs() - recentlyPlayedCache.at >= RECENTLY_PLAYED_TTL_MS
+    ) {
+        const res = await fetchSpotifyApi(
+            `/me/player/recently-played?limit=${RECENTLY_PLAYED_MAX}`,
+        )
+        if (!res.ok) {
+            throw new SpotifyRequestError(
+                `spotify recently-played failed: ${res.status}`,
+                res.status,
+            )
+        }
+        const json: any = await res.json()
+        const tracks = (Array.isArray(json?.items) ? json.items : [])
+            .filter((i: any) => i?.track?.name && i?.played_at)
+            .map(
+                (i: any): RecentlyPlayedTrack => ({
+                    title: i.track.name,
+                    artists: (i.track.artists ?? []).map((a: any) => a.name),
+                    album: i.track.album?.name ?? null,
+                    playedAt: i.played_at,
+                }),
+            )
+            .sort(
+                (a: RecentlyPlayedTrack, b: RecentlyPlayedTrack) =>
+                    Date.parse(b.playedAt) - Date.parse(a.playedAt),
+            )
+        recentlyPlayedCache = { at: nowMs(), tracks }
+    }
+    return recentlyPlayedCache.tracks.slice(0, limit)
+}
+
+/** Forget the cached history (tests, and a newly seeded token). */
+export function clearRecentlyPlayedCache(): void {
+    recentlyPlayedCache = null
 }
 
 export async function startSpotifyAdapter() {

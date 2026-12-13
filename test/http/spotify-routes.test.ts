@@ -22,6 +22,17 @@ afterAll(() => {
 })
 
 const adapter = vi.hoisted(() => ({
+    // The real classes' shapes: the route tells failures apart by class.
+    SpotifyNotConfiguredError: class extends Error {},
+    SpotifyRequestError: class extends Error {
+        constructor(
+            message: string,
+            readonly status: number,
+        ) {
+            super(message)
+        }
+    },
+    getRecentlyPlayed: vi.fn(),
     getLikedTracks: vi.fn(),
     getPlaylists: vi.fn(),
     setSpotifyRefreshToken: vi.fn(),
@@ -142,6 +153,57 @@ describe('Spotify routes (#219)', () => {
         const res = await read('/api/spotify/liked')
         expect(res.status).toBe(500)
         expect(res.body).toEqual({ error: 'not configured' })
+    })
+
+    it('GET /api/spotify/recent sends the recent listens, 5 by default', async () => {
+        const items = [
+            {
+                title: 'Teardrop',
+                artists: ['Massive Attack'],
+                album: 'Mezzanine',
+                playedAt: '2026-12-13T11:42:00.000Z',
+            },
+        ]
+        adapter.getRecentlyPlayed.mockResolvedValue(items)
+
+        const res = await read('/api/spotify/recent')
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual({ items })
+        expect(adapter.getRecentlyPlayed).toHaveBeenCalledWith(5)
+
+        await read('/api/spotify/recent?limit=50')
+        expect(adapter.getRecentlyPlayed).toHaveBeenLastCalledWith(50)
+    })
+
+    it.each(['0', '51', '2.5', 'many'])('refuses limit=%s', async (limit) => {
+        const res = await read(`/api/spotify/recent?limit=${limit}`)
+        expect(res.status).toBe(400)
+        expect(adapter.getRecentlyPlayed).not.toHaveBeenCalled()
+    })
+
+    it('answers 503 when Spotify is not configured', async () => {
+        adapter.getRecentlyPlayed.mockRejectedValue(
+            new adapter.SpotifyNotConfiguredError('no creds'),
+        )
+        const res = await read('/api/spotify/recent')
+        expect(res.status).toBe(503)
+        expect(res.body).toEqual({ error: 'Spotify not configured' })
+    })
+
+    it("answers 502 when Spotify fails, without passing on Spotify's body", async () => {
+        adapter.getRecentlyPlayed.mockRejectedValue(
+            new adapter.SpotifyRequestError('refresh failed: 400 secret', 400),
+        )
+        const res = await read('/api/spotify/recent')
+        expect(res.status).toBe(502)
+        expect(res.body).toEqual({ error: 'Spotify failed (400)' })
+    })
+
+    it('answers 502 when Spotify cannot be reached', async () => {
+        adapter.getRecentlyPlayed.mockRejectedValue(
+            new TypeError('fetch failed'),
+        )
+        expect((await read('/api/spotify/recent')).status).toBe(502)
     })
 
     it('needs the gateway key', async () => {
