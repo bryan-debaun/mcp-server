@@ -1,4 +1,6 @@
-# ADR 0004: Add HTTP Stream and SSE transport for MCP server
+# ADR 0005: Add HTTP Stream and SSE transport for MCP server
+
+_Numbered 0004 until #211: it shared that number with the ItemStatus ADR, which keeps it because ADR 0011 and the code cite it._
 
 Status: Accepted
 

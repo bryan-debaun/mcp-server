@@ -378,20 +378,43 @@ pnpm run typecheck
 
 ## Project Structure
 
+One set of use cases behind two surfaces: MCP tools and a REST API. The
+layering is ADR 0011's; [CLAUDE.md](CLAUDE.md) has the detail.
+
 ```
 mcp-server/
 ├── src/
-│   ├── index.ts              # Entry point, stdio transport setup
+│   ├── index.ts              # Entry point: picks stdio or HTTP (transport-selection.ts)
 │   ├── server.ts             # McpServer factory
-│   └── tools/
-│       ├── index.ts          # Tool registration aggregator
-│       ├── results.ts        # MCP tool result helpers
-│       ├── db/               # Articles, bets, résumé, users
-│       └── odds/             # Betting-odds tools (The Odds API)
-├── test/                     # Tests mirror src structure
-├── dist/                     # Compiled output
-└── .vscode/
-    └── mcp.json              # VS Code MCP configuration
+│   ├── config.ts             # Env vars, validated with Zod
+│   ├── capabilities.ts       # Optional integrations (Spotify, odds, Sentry) and their state
+│   ├── composition.ts        # Composition root: picks Prisma or in-memory adapters
+│   ├── domain/               # Pure rules: item status, ratings, reviews, betting
+│   ├── kinds/                # Catalog kinds (books, authors, movies, games, creators),
+│   │                         #   each one defineResourceKind() call: tools + routes + spec
+│   ├── betting/              # Bets: use cases, repositories, tools, routes
+│   ├── reviews/              # Reviews of any work or creator
+│   ├── odds/                 # Odds analysis (The Odds API), REST routes
+│   ├── tools/                # MCP tool registration; db/ holds the publishing tools
+│   │                         #   (articles, résumé, download requests, users)
+│   ├── http/
+│   │   ├── server.ts         # Express app: health, metrics, MCP over HTTP, REST
+│   │   ├── zod-route.ts      # defineRoute(): Zod-first routes (ADR 0010)
+│   │   ├── routes/           # Spotify routes
+│   │   ├── controllers/      # The last TSOA controllers (#219)
+│   │   └── middleware/       # Gateway key, audit log, DB request context
+│   ├── adapters/             # Spotify and The Odds API clients
+│   ├── auth/                 # JWT verification, admin checks, user directory
+│   ├── db/                   # Prisma client, migration status, RLS request context
+│   └── openapi/              # Zod → OpenAPI registry
+├── prisma/                   # Schema, migrations, seed
+├── openapi/openapi.json      # The committed REST contract (generated; checked by oasdiff)
+├── packages/mcp-client/      # @bryandebaun/mcp-client, published to npm
+├── test/                     # Vitest, mirroring src/
+├── features/                 # BDD scenarios (Cucumber), against the real app
+├── tools/bruno/              # Bruno API collection, generated from the spec
+├── scripts/                  # Spec generation, client versioning, DB and auth helpers
+└── docs/                     # ADRs, runbooks, operational readiness review
 ```
 
 ## Adding New Tools

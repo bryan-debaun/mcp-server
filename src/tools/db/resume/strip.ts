@@ -1,5 +1,5 @@
 // Remove basics.privateContact (email/phone) from a résumé document for public
-// reads. This app-layer stripping is the guarantee ADR-0007 relies on: a public
+// reads. This app-layer stripping is the guarantee bryandebaun.dev ADR-0007 relies on: a public
 // response must never carry the private contact fields (#147).
 
 /** Return a deep copy of the document with `basics.privateContact` removed. */
