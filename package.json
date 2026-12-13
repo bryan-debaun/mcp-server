@@ -19,7 +19,7 @@
         "sql:exec": "tsx scripts/exec-sql-pg.ts",
         "bruno:sync": "pnpm run build:spec && pnpm run bruno:generate",
         "bruno:generate": "tsx scripts/sync-bruno.ts",
-        "bruno:smoke": "bru run tools/bruno/Ops --env prod",
+        "bruno:smoke": "cd tools/bruno && bru run Ops --env prod",
         "test": "vitest run",
         "test:watch": "vitest",
         "test:bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js",

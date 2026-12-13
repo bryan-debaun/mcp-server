@@ -110,3 +110,18 @@ describe('Bruno API collection (#8)', () => {
         },
     )
 })
+
+// #185: `bru run` only works from the collection root, so a script that runs
+// it from anywhere else fails before contacting anything. Nothing else here
+// invokes the CLI, so pin where the scripts run it from.
+describe('Bruno scripts (#185)', () => {
+    const scripts: Record<string, string> = JSON.parse(
+        readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
+    ).scripts
+
+    it.each(
+        Object.entries(scripts).filter(([, cmd]) => /\bbru run\b/.test(cmd)),
+    )('%s runs bru from the collection root', (_name, cmd) => {
+        expect(cmd).toMatch(/^cd tools\/bruno && bru run /)
+    })
+})
