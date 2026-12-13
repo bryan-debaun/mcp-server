@@ -7,9 +7,15 @@ import { type BetOperations, createBetOperations } from './betting/operations'
 import { createPrismaBetRepository } from './betting/prisma-repository'
 import type { BetRepository } from './domain/betting/repository'
 import { type Clock, systemClock } from './domain/catalog-repository'
+import type { ArticleRepository } from './domain/publishing/article-repository'
 import type { ReviewRepository } from './domain/review'
 import { kinds } from './kinds/index'
 import type { AnyRepository, KindOperations } from './kinds/resource-kind'
+import {
+    type ArticleOperations,
+    createArticleOperations,
+} from './publishing/articles/operations'
+import { createPrismaArticleRepository } from './publishing/articles/prisma-repository'
 import {
     createReviewOperations,
     type ReviewOperations,
@@ -28,6 +34,8 @@ export interface Dependencies {
     reviews?: ReviewRepository
     /** The bet tracker's store (#242). Defaults to the Prisma adapter. */
     bets?: BetRepository
+    /** The articles (#243). Defaults to the Prisma adapter. */
+    articles?: ArticleRepository
 }
 
 /** The use cases built on them, shared by tools and routes. */
@@ -38,6 +46,8 @@ export interface Services {
     reviews: ReviewOperations
     /** The bet tracker: log, edit, settle, analyse (#242). */
     bets: BetOperations
+    /** Articles: drafts, publishing, visibility (#243). */
+    articles: ArticleOperations
 }
 
 /** Production wiring: Prisma-backed repositories and the system clock. */
@@ -70,6 +80,10 @@ export function createServices(
         ),
         bets: createBetOperations(
             deps.bets ?? createPrismaBetRepository(),
+            deps.clock,
+        ),
+        articles: createArticleOperations(
+            deps.articles ?? createPrismaArticleRepository(),
             deps.clock,
         ),
     }

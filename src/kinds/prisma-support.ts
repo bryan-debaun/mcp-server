@@ -52,7 +52,7 @@ export interface PrismaErrorMessages {
 export function translatePrismaError(
     err: any,
     messages: PrismaErrorMessages,
-    id?: number,
+    id?: number | string,
 ): unknown {
     if (err instanceof UnavailableError) return err
     const code: string | undefined = err?.code
@@ -79,7 +79,8 @@ export function translatePrismaError(
 
 /**
  * Run one repository operation against the client, translating failures.
- * `id` is the row the operation targets, so a P2025 becomes "not found".
+ * `id` is the row the operation targets (an id, or a unique key such as a
+ * slug), so a P2025 becomes "not found".
  */
 export function prismaRunner(
     client: PrismaClientSource,
@@ -87,7 +88,7 @@ export function prismaRunner(
 ) {
     return async function run<T>(
         fn: (db: any) => Promise<T>,
-        id?: number,
+        id?: number | string,
     ): Promise<T> {
         try {
             return await fn(await client())
