@@ -10,6 +10,13 @@ import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import { type Rating, ratingChange } from '../../domain/rating'
 import { toReleaseDate } from '../../domain/release-date'
+import {
+    draftPlacement,
+    patchPlacement,
+    type SeriesFilter,
+    type SeriesPlacement,
+    type SeriesPlacementChanges,
+} from '../../domain/series'
 
 /** Where I play a game. The database enum lists the same three. */
 export const PLATFORMS = ['PlayStation', 'Xbox', 'PC'] as const
@@ -30,7 +37,7 @@ export function toPlatform(input: string): Platform {
 }
 
 /** A video game as read. */
-export interface VideoGame {
+export interface VideoGame extends SeriesPlacement {
     id: number
     title: string
     description: string | null
@@ -46,7 +53,7 @@ export interface VideoGame {
 }
 
 /** Everything needed to store a new game, already validated. */
-export interface VideoGameDraft {
+export interface VideoGameDraft extends SeriesPlacement {
     title: string
     description: string | null
     platform: Platform
@@ -61,7 +68,7 @@ export interface VideoGameDraft {
 /** A validated change. Absent fields are left alone. */
 export type VideoGamePatch = Partial<VideoGameDraft>
 
-export interface VideoGameFilter {
+export interface VideoGameFilter extends SeriesFilter {
     platform?: Platform
     minRating?: number
     /** Case-insensitive match on title or description. */
@@ -76,7 +83,7 @@ export type VideoGameRepository = CatalogRepository<
 >
 
 /** What a caller may supply when changing a game (before validation). */
-export interface VideoGameChanges {
+export interface VideoGameChanges extends SeriesPlacementChanges {
     title?: string
     description?: string | null
     platform?: string
@@ -116,6 +123,7 @@ export function draftVideoGame(
         rating: rated.rating ?? null,
         ratedAt: rated.ratedAt ?? null,
         review: input.review ?? null,
+        ...draftPlacement(input),
     }
 }
 
@@ -124,7 +132,10 @@ export function patchVideoGame(
     input: VideoGameChanges,
     now: Date,
 ): VideoGamePatch {
-    const patch: VideoGamePatch = { ...ratingChange(input.rating, now) }
+    const patch: VideoGamePatch = {
+        ...ratingChange(input.rating, now),
+        ...patchPlacement(input),
+    }
     if (input.title !== undefined) patch.title = checkTitle(input.title)
     if (input.description !== undefined) patch.description = input.description
     if (input.platform !== undefined) {

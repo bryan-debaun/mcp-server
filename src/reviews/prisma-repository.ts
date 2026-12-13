@@ -1,7 +1,7 @@
 // The `ReviewRepository` over Postgres (ADR 0011, #238).
 //
-// A review row names a work or a creator (the exclusive arc: exactly one of
-// `workId`, `creatorId`). The API names a subject by kind and public id
+// A review row names a work, a creator or a series (the exclusive arc:
+// exactly one of `workId`, `creatorId`, `seriesId`). The API names a subject by kind and public id
 // instead, so each kind says how its ids map onto those (`ReviewTargets`);
 // the registry hands them over, and nothing here knows a kind by name.
 
@@ -30,8 +30,9 @@ import {
 
 /** What a review row is filed under: one side of the exclusive arc. */
 export type ReviewTarget =
-    | { workId: number; creatorId?: undefined }
-    | { creatorId: number; workId?: undefined }
+    | { workId: number; creatorId?: undefined; seriesId?: undefined }
+    | { creatorId: number; workId?: undefined; seriesId?: undefined }
+    | { seriesId: number; workId?: undefined; creatorId?: undefined }
 
 /** How one kind's public ids map onto review targets. */
 export interface ReviewTargets {
@@ -44,9 +45,9 @@ export interface ReviewTargets {
 }
 
 function targetOf(row: any): ReviewTarget {
-    return row.workId != null
-        ? { workId: row.workId }
-        : { creatorId: row.creatorId }
+    if (row.workId != null) return { workId: row.workId }
+    if (row.creatorId != null) return { creatorId: row.creatorId }
+    return { seriesId: row.seriesId }
 }
 
 function contentOf(row: any): ReviewContent {

@@ -4,6 +4,7 @@ import { initPrisma } from '../../src/db'
 import { createPrismaVideoGameRepository } from '../../src/kinds/videogames/prisma-repository'
 import { videoGameRepositoryContract } from '../kinds/videogames/repository-contract'
 import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
+import { prismaSeriesSource } from './helpers/series-source'
 
 // The VideoGameRepository contract (#230) against real Postgres, in the
 // db-integration job. The database is shared with the seed data, so every row
@@ -27,6 +28,7 @@ if (!RUN_DB_TESTS) {
             repo: createPrismaVideoGameRepository(),
             tag: `${runTag}-t${++testSeq}-`,
             missingId: 2_000_000_000,
+            series: prismaSeriesSource('videogame'),
         }
     })
 }

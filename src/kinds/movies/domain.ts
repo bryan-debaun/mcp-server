@@ -9,9 +9,16 @@ import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import { type Rating, ratingChange } from '../../domain/rating'
 import { toReleaseDate } from '../../domain/release-date'
+import {
+    draftPlacement,
+    patchPlacement,
+    type SeriesFilter,
+    type SeriesPlacement,
+    type SeriesPlacementChanges,
+} from '../../domain/series'
 
 /** A movie as read. */
-export interface Movie {
+export interface Movie extends SeriesPlacement {
     id: number
     title: string
     description: string | null
@@ -27,7 +34,7 @@ export interface Movie {
 }
 
 /** Everything needed to store a new movie, already validated. */
-export interface MovieDraft {
+export interface MovieDraft extends SeriesPlacement {
     title: string
     description: string | null
     iasn: string | null
@@ -42,7 +49,7 @@ export interface MovieDraft {
 /** A validated change. Absent fields are left alone. */
 export type MoviePatch = Partial<MovieDraft>
 
-export interface MovieFilter {
+export interface MovieFilter extends SeriesFilter {
     minRating?: number
     /** Case-insensitive match on title or description. */
     search?: string
@@ -57,7 +64,7 @@ export type MovieRepository = CatalogRepository<
 >
 
 /** What a caller may supply when changing a movie (before validation). */
-export interface MovieChanges {
+export interface MovieChanges extends SeriesPlacementChanges {
     title?: string
     description?: string | null
     iasn?: string | null
@@ -88,12 +95,16 @@ export function draftMovie(input: MovieChanges, now: Date): MovieDraft {
         rating: rated.rating ?? null,
         ratedAt: rated.ratedAt ?? null,
         review: input.review ?? null,
+        ...draftPlacement(input),
     }
 }
 
 /** Validate a change. Only the fields present in `input` are touched. */
 export function patchMovie(input: MovieChanges, now: Date): MoviePatch {
-    const patch: MoviePatch = { ...ratingChange(input.rating, now) }
+    const patch: MoviePatch = {
+        ...ratingChange(input.rating, now),
+        ...patchPlacement(input),
+    }
     if (input.title !== undefined) patch.title = checkTitle(input.title)
     if (input.description !== undefined) patch.description = input.description
     if (input.iasn !== undefined) patch.iasn = input.iasn

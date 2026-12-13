@@ -6,6 +6,11 @@ import { itemStatusLabel, parseItemStatus } from '../../domain/item-status'
 import { parseDate } from '../input'
 import { defineResourceKind, type KindInput } from '../resource-kind'
 import {
+    placementChanges,
+    placementFilter,
+    placementResource,
+} from '../series-placement'
+import {
     CreateMovieInput,
     CreateMovieRequestSchema,
     ListMoviesQuerySchema,
@@ -30,7 +35,7 @@ import {
 
 /** Turn loose input into the domain's terms. Only present fields are copied. */
 function changesFrom(input: KindInput): MovieChanges {
-    const changes: MovieChanges = {}
+    const changes: MovieChanges = placementChanges(input)
     for (const field of [
         'title',
         'description',
@@ -75,6 +80,7 @@ function toMovieResource(movie: Movie) {
         rating: movie.rating,
         review: movie.review,
         ratedAt: movie.ratedAt?.toISOString() ?? null,
+        ...placementResource(movie),
     }
 }
 
@@ -100,6 +106,7 @@ export const movies = defineResourceKind({
         minRating: input.minRating as number | undefined,
         search: (input.search as string | undefined) || undefined,
         status: parseItemStatus(input.status as string | undefined),
+        ...placementFilter(input),
     }),
     toResource: toMovieResource,
     repositories: {

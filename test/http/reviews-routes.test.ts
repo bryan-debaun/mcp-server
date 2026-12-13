@@ -107,6 +107,7 @@ describe('Review routes (#238)', () => {
             ['videogame', 'videogames', { title: 'Hades', platform: 'PC' }],
             ['author', 'authors', { name: 'Ursula K. Le Guin' }],
             ['content-creator', 'content-creators', { name: 'A channel' }],
+            ['series', 'series', { kind: 'book', title: 'Earthsea' }],
         ]
         for (const [name, segment, body] of subjects) {
             const id = await create(segment, body)

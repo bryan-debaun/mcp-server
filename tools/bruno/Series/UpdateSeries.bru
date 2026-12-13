@@ -1,0 +1,118 @@
+meta {
+  name: UpdateSeries
+  type: http
+  seq: 4
+  tags: [
+    Series
+  ]
+}
+
+put {
+  url: {{baseUrl}}/api/series/:id
+  body: json
+  auth: bearer
+}
+
+params:path {
+  @description('Series ID')
+  id: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "",
+    "description": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: Series updated successfully
+  
+  request: {
+    url: {{baseUrl}}/api/series/:id
+    method: PUT
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "title": "",
+        "description": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "kind": "book",
+          "title": "",
+          "description": "",
+          "rating": 0,
+          "review": "",
+          "ratedAt": "",
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Series not found
+  
+  request: {
+    url: {{baseUrl}}/api/series/:id
+    method: PUT
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "title": "",
+        "description": ""
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

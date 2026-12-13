@@ -14,10 +14,15 @@
 
 import { registerPrismaModel } from '../db/index'
 import type { Page } from '../domain/catalog-repository'
-import { NotFoundError } from '../domain/errors'
+import { ConflictError, NotFoundError, ValidationError } from '../domain/errors'
 import type { ItemStatus } from '../domain/item-status'
 import type { Rating } from '../domain/rating'
 import { shownReview } from '../domain/review'
+import {
+    placementAfter,
+    SERIES_POSITION_TAKEN,
+    type SeriesPlacement,
+} from '../domain/series'
 import type { ReviewTargets } from '../reviews/prisma-repository'
 import {
     type PrismaClientSource,
@@ -38,6 +43,7 @@ export const CATALOG_MODELS = [
     'creator',
     'creatorRole',
     'contribution',
+    'series',
 ] as const
 
 /** `client`, with the catalog's models and `models` registered on first use. */
@@ -70,6 +76,13 @@ export function inTransaction<T>(
 /** The `WorkKind` database enum's values. */
 export type WorkKindValue = 'BOOK' | 'MOVIE' | 'VIDEO_GAME'
 
+/** The registered kind names of the work kinds, by database enum value. */
+export const WORK_KIND_NAMES: Record<WorkKindValue, string> = {
+    BOOK: 'book',
+    MOVIE: 'movie',
+    VIDEO_GAME: 'videogame',
+}
+
 /** Newest review first; `id` breaks ties between reviews dated alike. */
 export const LATEST_REVIEW_FIRST = [{ reviewedAt: 'desc' }, { id: 'desc' }]
 
@@ -87,7 +100,7 @@ export const WORK_INCLUDE = {
 } as const
 
 /** The fields every work kind shows, as read from the new shape. */
-export interface WorkFields {
+export interface WorkFields extends SeriesPlacement {
     title: string
     description: string | null
     released: Date | null
@@ -110,6 +123,8 @@ export function workFields(work: any): WorkFields {
         released: work.releasedOn ?? null,
         status: (work.libraryEntry?.status ?? 'NOT_STARTED') as ItemStatus,
         ...shownReview(work.reviews ?? []),
+        seriesId: work.seriesId ?? null,
+        seriesPosition: work.seriesPosition ?? null,
         createdAt: work.createdAt,
         updatedAt: work.updatedAt,
     }
@@ -120,6 +135,7 @@ export interface WorkFilter {
     status?: ItemStatus
     minRating?: number
     search?: string
+    seriesId?: number
 }
 
 /** A `where` on `Work` for the shared filters. */
@@ -131,11 +147,12 @@ export function workWhere(filter: WorkFilter): Record<string, unknown> {
         // `minRating` compares the latest review only, which Prisma's
         // relation filters can't say; the repository's `list` applies it.
         ...searchClause(filter.search),
+        ...(filter.seriesId !== undefined && { seriesId: filter.seriesId }),
     }
 }
 
 /** A change to the fields a work shares. Undefined means "leave it". */
-export interface WorkChange {
+export interface WorkChange extends Partial<SeriesPlacement> {
     title?: string
     description?: string | null
     released?: Date | null
@@ -146,6 +163,8 @@ export interface WorkChange {
 }
 
 const SHARED_KEYS = [
+    'seriesId',
+    'seriesPosition',
     'title',
     'description',
     'status',
@@ -166,6 +185,59 @@ export function workChange(change: any, releasedField: string): WorkChange {
     return picked
 }
 
+/** The placement's columns. `seriesKind` repeats the work's kind (see the migration). */
+function placementData(kind: WorkKindValue, placement: SeriesPlacement) {
+    return {
+        seriesId: placement.seriesId,
+        seriesKind: placement.seriesId === null ? null : kind,
+        seriesPosition: placement.seriesPosition,
+    }
+}
+
+/**
+ * Refuse a placement the constraints would, with a message that says why:
+ * a series that doesn't exist or is of another kind, or a position taken.
+ * The database enforces all three regardless.
+ */
+async function checkPlacement(
+    tx: any,
+    kind: WorkKindValue,
+    placement: SeriesPlacement,
+    selfWorkId?: number,
+): Promise<void> {
+    if (placement.seriesId === null) return
+    const series = await tx.series.findUnique({
+        where: { id: placement.seriesId },
+        select: { kind: true },
+    })
+    if (!series) {
+        throw new ValidationError(
+            `Invalid seriesId: series ${placement.seriesId} does not exist`,
+        )
+    }
+    if (series.kind !== kind) {
+        throw new ValidationError(
+            `Invalid seriesId: series ${placement.seriesId} is a ${WORK_KIND_NAMES[series.kind as WorkKindValue]} series, not a ${WORK_KIND_NAMES[kind]} series`,
+        )
+    }
+    if (placement.seriesPosition === null) return
+    const taken = await tx.work.findFirst({
+        where: {
+            seriesId: placement.seriesId,
+            seriesPosition: placement.seriesPosition,
+            ...(selfWorkId !== undefined && { id: { not: selfWorkId } }),
+        },
+        select: { id: true },
+    })
+    if (taken) throw new ConflictError(SERIES_POSITION_TAKEN)
+}
+
+/** A draft or patch without the placement, which only the new shape stores. */
+function withoutPlacement(change: any): any {
+    const { seriesId: _id, seriesPosition: _position, ...rest } = change
+    return rest
+}
+
 /** Create the work, its library entry and, if there is one, its review. */
 export async function createWork(
     tx: any,
@@ -174,9 +246,15 @@ export async function createWork(
 ): Promise<number> {
     const rating = change.rating ?? null
     const body = change.review ?? null
+    const placement = {
+        seriesId: change.seriesId ?? null,
+        seriesPosition: change.seriesPosition ?? null,
+    }
+    await checkPlacement(tx, kind, placement)
     const work = await tx.work.create({
         data: {
             kind,
+            ...placementData(kind, placement),
             title: change.title,
             description: change.description ?? null,
             releasedOn: change.released ?? null,
@@ -209,9 +287,25 @@ export async function updateWork(
     workId: number,
     change: WorkChange,
 ): Promise<void> {
+    let placement = {}
+    if (change.seriesId !== undefined || change.seriesPosition !== undefined) {
+        const current = await tx.work.findUnique({
+            where: { id: workId },
+            select: { kind: true, seriesId: true, seriesPosition: true },
+        })
+        const next = placementAfter(current, {
+            ...(change.seriesId !== undefined && { seriesId: change.seriesId }),
+            ...(change.seriesPosition !== undefined && {
+                seriesPosition: change.seriesPosition,
+            }),
+        })
+        await checkPlacement(tx, current.kind, next, workId)
+        placement = placementData(current.kind, next)
+    }
     await tx.work.update({
         where: { id: workId },
         data: {
+            ...placement,
             ...(change.title !== undefined && { title: change.title }),
             ...(change.description !== undefined && {
                 description: change.description,
@@ -454,7 +548,22 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                     take: page.limit,
                     skip: page.offset,
                     include,
-                    orderBy: [{ work: { createdAt: 'desc' } }, { id: 'desc' }],
+                    orderBy:
+                        (filter as WorkFilter).seriesId === undefined
+                            ? [{ work: { createdAt: 'desc' } }, { id: 'desc' }]
+                            : // A series' entries in series order (`seriesOrder`).
+                              [
+                                  {
+                                      work: {
+                                          seriesPosition: {
+                                              sort: 'asc',
+                                              nulls: 'last',
+                                          },
+                                      },
+                                  },
+                                  { work: { createdAt: 'asc' } },
+                                  { id: 'asc' },
+                              ],
                 })
                 return rows.map(toView)
             }),
@@ -476,7 +585,13 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                         workChange(draft, mapping.releasedField),
                     )
                     const row = await tx[model].create({
-                        data: { ...mapping.detailData(draft, true), workId },
+                        data: {
+                            ...mapping.detailData(
+                                withoutPlacement(draft),
+                                true,
+                            ),
+                            workId,
+                        },
                         select: { id: true },
                     })
                     await mapping.writeRelations?.(tx, workId, draft, true)
@@ -491,7 +606,10 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                         // The old shape first: a missing id fails here (P2025).
                         const { workId } = await tx[model].update({
                             where: { id },
-                            data: mapping.detailData(patch, false),
+                            data: mapping.detailData(
+                                withoutPlacement(patch),
+                                false,
+                            ),
                             select: { workId: true },
                         })
                         const change = workChange(patch, mapping.releasedField)

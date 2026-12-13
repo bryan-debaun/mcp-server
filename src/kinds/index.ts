@@ -10,6 +10,7 @@ import { books } from './books/index'
 import { contentCreators } from './content-creators/index'
 import { movies } from './movies/index'
 import { checkRegistry, type ResourceKind } from './resource-kind'
+import { series } from './series/index'
 import { videoGames } from './videogames/index'
 
 export const kinds: readonly ResourceKind[] = [
@@ -18,6 +19,7 @@ export const kinds: readonly ResourceKind[] = [
     movies,
     videoGames,
     contentCreators,
+    series,
 ]
 
 checkRegistry(kinds)

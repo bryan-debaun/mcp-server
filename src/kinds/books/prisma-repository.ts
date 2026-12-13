@@ -58,6 +58,8 @@ export function createPrismaBookRepository(
                 rating: work.rating,
                 review: work.review,
                 ratedAt: work.ratedAt,
+                seriesId: work.seriesId,
+                seriesPosition: work.seriesPosition,
                 createdAt: work.createdAt,
                 updatedAt: work.updatedAt,
                 authors: row.work.contributions.map((c: any) => ({

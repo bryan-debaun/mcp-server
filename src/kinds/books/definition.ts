@@ -7,6 +7,12 @@ import {
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
 import { pageCount, pageTotal } from '../page'
+import {
+    CreatePlacementFields,
+    PlacementFilterFields,
+    PlacementResourceFields,
+    UpdatePlacementFields,
+} from '../series-placement'
 
 /** Reading/watching/playing status; published as the `ItemStatus` component. */
 export const ItemStatusSchema = z
@@ -30,6 +36,7 @@ export const CreateBookInput = {
         .optional()
         .describe('Publication date (ISO 8601 format)'),
     ...CreateRatingInputFields,
+    ...CreatePlacementFields,
     authorIds: z
         .array(z.number())
         .optional()
@@ -44,6 +51,7 @@ export const UpdateBookInput = {
     ),
     description: z.string().optional().describe('Book description'),
     ...UpdateRatingInputFields,
+    ...UpdatePlacementFields,
     isbn: z.string().optional().describe('ISBN (must be unique)'),
     publishedAt: z
         .string()
@@ -63,6 +71,7 @@ export const BookFilterInput = {
     status: StatusEnum.optional().describe(
         'Filter by status (Not started, In progress, Completed)',
     ),
+    ...PlacementFilterFields,
 }
 
 // ---------------------------------------------------------------------------
@@ -85,6 +94,7 @@ const BookFields = {
     rating: z.number().nullable().optional(),
     review: z.string().nullable().optional(),
     ratedAt: z.string().nullable().optional(),
+    ...PlacementResourceFields,
 }
 
 /** Book representation. */

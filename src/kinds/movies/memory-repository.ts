@@ -3,6 +3,7 @@
 
 import type { Clock } from '../../domain/catalog-repository'
 import { createMemoryCatalogRepository, matchesSearch } from '../memory-support'
+import { inSeries, placementMemoryRules } from '../series-placement'
 import {
     MOVIE_CONFLICT_MESSAGE,
     type Movie,
@@ -31,7 +32,9 @@ export function createMemoryMovieRepository(
                 (filter.minRating === undefined ||
                     (movie.rating !== null &&
                         movie.rating >= filter.minRating)) &&
-                matchesSearch(filter.search, movie.title, movie.description),
+                matchesSearch(filter.search, movie.title, movie.description) &&
+                inSeries(movie, filter),
+            ...placementMemoryRules,
         },
         clock,
     )

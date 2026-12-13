@@ -814,6 +814,16 @@
 						"type": "string",
 						"nullable": true
 					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1",
+						"format": "double"
+					},
 					"authors": {
 						"type": "array",
 						"items": {
@@ -892,6 +902,16 @@
 					"ratedAt": {
 						"type": "string",
 						"nullable": true
+					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -935,6 +955,16 @@
 						"type": "string",
 						"description": "Your review text (optional)"
 					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to (a series of the same kind)",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1, in release order. Leave it out for a spin-off",
+						"format": "double"
+					},
 					"authorIds": {
 						"type": "array",
 						"items": {
@@ -974,6 +1004,18 @@
 						"type": "string",
 						"nullable": true,
 						"description": "Your review text; null clears it"
+					},
+					"seriesId": {
+						"type": "number",
+						"nullable": true,
+						"description": "The series this entry belongs to (a series of the same kind). Null takes it out of its series",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"nullable": true,
+						"description": "Its place in the series, from 1, in release order. Leave it out for a spin-off. Null clears it",
+						"format": "double"
 					},
 					"isbn": {
 						"type": "string",
@@ -1163,6 +1205,16 @@
 					"ratedAt": {
 						"type": "string",
 						"nullable": true
+					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -1203,6 +1255,16 @@
 					"review": {
 						"type": "string",
 						"description": "Your review text."
+					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to (a series of the same kind)",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1, in release order. Leave it out for a spin-off",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -1245,11 +1307,149 @@
 						"type": "string",
 						"nullable": true,
 						"description": "Your review text. `null` clears it."
+					},
+					"seriesId": {
+						"type": "number",
+						"nullable": true,
+						"description": "The series this entry belongs to (a series of the same kind). Null takes it out of its series",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"nullable": true,
+						"description": "Its place in the series, from 1, in release order. Leave it out for a spin-off. Null clears it",
+						"format": "double"
 					}
 				},
 				"required": [
 					"id"
 				],
+				"additionalProperties": false
+			},
+			"ListSeriesResponse": {
+				"type": "object",
+				"properties": {
+					"series": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Series"
+						}
+					},
+					"total": {
+						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
+						"format": "double"
+					}
+				},
+				"required": [
+					"series",
+					"total",
+					"count"
+				],
+				"additionalProperties": false
+			},
+			"Series": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"book",
+							"movie",
+							"videogame"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"description": "The newest rating given in its reviews",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "The newest text written in its reviews"
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "When that rating was given"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"kind",
+					"title",
+					"rating",
+					"review",
+					"ratedAt",
+					"createdAt",
+					"updatedAt"
+				],
+				"description": "A kind's entries grouped and ordered, reviewable as a whole. Its entries name it (`seriesId`).",
+				"additionalProperties": false
+			},
+			"CreateSeriesRequest": {
+				"type": "object",
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"book",
+							"movie",
+							"videogame"
+						],
+						"description": "What the series is of. Its entries must be of this kind, and it never changes"
+					},
+					"title": {
+						"type": "string",
+						"description": "Series title, unique within its kind"
+					},
+					"description": {
+						"type": "string",
+						"description": "Series description"
+					}
+				},
+				"required": [
+					"kind",
+					"title"
+				],
+				"additionalProperties": false
+			},
+			"UpdateSeriesRequest": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string",
+						"description": "Series title, unique within its kind"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true,
+						"description": "Series description. Null clears it"
+					}
+				},
 				"additionalProperties": false
 			},
 			"ListVideoGamesResponse": {
@@ -1322,6 +1522,16 @@
 					"ratedAt": {
 						"type": "string",
 						"nullable": true
+					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -1363,6 +1573,16 @@
 					"review": {
 						"type": "string",
 						"description": "Your review text."
+					},
+					"seriesId": {
+						"type": "number",
+						"description": "The series this entry belongs to (a series of the same kind)",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"description": "Its place in the series, from 1, in release order. Leave it out for a spin-off",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -1406,6 +1626,18 @@
 						"type": "string",
 						"nullable": true,
 						"description": "Your review text. `null` clears it."
+					},
+					"seriesId": {
+						"type": "number",
+						"nullable": true,
+						"description": "The series this entry belongs to (a series of the same kind). Null takes it out of its series",
+						"format": "double"
+					},
+					"seriesPosition": {
+						"type": "number",
+						"nullable": true,
+						"description": "Its place in the series, from 1, in release order. Leave it out for a spin-off. Null clears it",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -3602,6 +3834,16 @@
 							"format": "double"
 						},
 						"required": false,
+						"description": "Only this series' entries, in series order",
+						"name": "seriesId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
 						"description": "Maximum number of results (default 50)",
 						"name": "limit",
 						"in": "query"
@@ -4339,6 +4581,16 @@
 							"format": "double"
 						},
 						"required": false,
+						"description": "Only this series' entries, in series order",
+						"name": "seriesId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
 						"name": "limit",
 						"in": "query"
 					},
@@ -4649,6 +4901,360 @@
 				}
 			}
 		},
+		"/api/series": {
+			"get": {
+				"operationId": "ListSeries",
+				"tags": [
+					"Series"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"book",
+								"movie",
+								"videogame"
+							]
+						},
+						"required": false,
+						"description": "Only series of this kind",
+						"name": "kind",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Search in title and description",
+						"name": "search",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Series retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListSeriesResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "CreateSeries",
+				"tags": [
+					"Series"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateSeriesRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Series created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Series"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/series/{id}": {
+			"get": {
+				"operationId": "GetSeries",
+				"tags": [
+					"Series"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Series ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Series retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Series"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Series not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateSeries",
+				"tags": [
+					"Series"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Series ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateSeriesRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Series updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Series"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Series not found"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteSeries",
+				"tags": [
+					"Series"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Series ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Series deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Series not found"
+					}
+				}
+			}
+		},
+		"/api/series/{id}/reviews": {
+			"get": {
+				"operationId": "ListSeriesReviews",
+				"summary": "Series reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Series ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Series not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddSeriesReview",
+				"summary": "Add a review of this series",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Series ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Series not found"
+					}
+				}
+			}
+		},
 		"/api/videogames": {
 			"get": {
 				"operationId": "ListVideoGames",
@@ -4684,6 +5290,16 @@
 						},
 						"required": false,
 						"name": "search",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Only this series' entries, in series order",
+						"name": "seriesId",
 						"in": "query"
 					},
 					{

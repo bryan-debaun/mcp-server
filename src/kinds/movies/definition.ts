@@ -14,6 +14,12 @@ import {
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
 import {
+    CreatePlacementFields,
+    PlacementFilterFields,
+    PlacementResourceFields,
+    UpdatePlacementFields,
+} from '../series-placement'
+import {
     TsoaCreateRatingFields,
     TsoaUpdateRatingFields,
 } from '../tsoa-contract'
@@ -40,6 +46,7 @@ export const CreateMovieInput = {
         .optional()
         .describe('Release date (ISO 8601 format)'),
     ...CreateRatingInputFields,
+    ...CreatePlacementFields,
 }
 
 export const UpdateMovieInput = {
@@ -55,12 +62,14 @@ export const UpdateMovieInput = {
         .optional()
         .describe('Release date (ISO 8601 format)'),
     ...UpdateRatingInputFields,
+    ...UpdatePlacementFields,
 }
 
 export const MovieFilterInput = {
     minRating: z.number().optional().describe('Minimum average rating (1-10)'),
     search: z.string().optional().describe('Search in title and description'),
     status: StatusEnum.optional().describe('Filter by status'),
+    ...PlacementFilterFields,
 }
 
 // ---------------------------------------------------------------------------
@@ -87,6 +96,7 @@ export const MovieSchema = z
         rating: z.number().nullable().optional(),
         review: z.string().nullable().optional(),
         ratedAt: z.string().nullable().optional(),
+        ...PlacementResourceFields,
     })
     .openapi('Movie', { additionalProperties: false })
 
@@ -104,6 +114,7 @@ export const CreateMovieRequestSchema = z
         releasedAt: z.string().optional(),
         status: z.string().optional(),
         ...TsoaCreateRatingFields,
+        ...CreatePlacementFields,
     })
     .strict()
     .openapi('CreateMovieRequest')
@@ -122,6 +133,7 @@ export const UpdateMovieRequestSchema = z
         releasedAt: z.string().optional(),
         status: z.string().optional(),
         ...TsoaUpdateRatingFields,
+        ...UpdatePlacementFields,
     })
     .strict()
     .openapi('UpdateMovieRequest')
@@ -131,6 +143,7 @@ export const ListMoviesQuerySchema = z.object({
     status: z.string().optional(),
     minRating: z.number().optional(),
     search: z.string().optional(),
+    ...PlacementFilterFields,
     limit: z.number().optional(),
     offset: z.number().optional(),
 })

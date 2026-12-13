@@ -7,6 +7,11 @@ import {
     type CatalogContractFixture,
     catalogRepositoryContract,
 } from '../catalog-repository-contract'
+import {
+    memorySeriesSource,
+    type SeriesSource,
+    seriesPlacementContract,
+} from '../series-placement-contract'
 
 /**
  * What every VideoGameRepository must do (#230): the catalog contract, plus
@@ -16,6 +21,8 @@ import {
 export type VideoGameContractFixture =
     CatalogContractFixture<VideoGameDraft> & {
         repo: VideoGameRepository
+        /** Series to place entries in (#274). Defaults to the in-memory source. */
+        series?: SeriesSource
     }
 
 const blank = (tag: string): VideoGameDraft => ({
@@ -28,6 +35,8 @@ const blank = (tag: string): VideoGameDraft => ({
     rating: null,
     ratedAt: null,
     review: null,
+    seriesId: null,
+    seriesPosition: null,
 })
 
 export function videoGameRepositoryContract(
@@ -43,6 +52,11 @@ export function videoGameRepositoryContract(
         adapter,
         setup,
     )
+
+    seriesPlacementContract('VideoGame', adapter, blank, async () => {
+        const f = await setup()
+        return { ...f, series: f.series ?? memorySeriesSource() }
+    })
 
     describe(`VideoGameRepository platform filter: ${adapter}`, () => {
         let f: VideoGameContractFixture

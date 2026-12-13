@@ -8,6 +8,11 @@ import {
     type CatalogContractFixture,
     catalogRepositoryContract,
 } from '../catalog-repository-contract'
+import {
+    memorySeriesSource,
+    type SeriesSource,
+    seriesPlacementContract,
+} from '../series-placement-contract'
 
 /**
  * What every MovieRepository must do (#229): the catalog contract, plus the
@@ -16,6 +21,8 @@ import {
  */
 export type MovieContractFixture = CatalogContractFixture<MovieDraft> & {
     repo: MovieRepository
+    /** Series to place entries in (#274). Defaults to the in-memory source. */
+    series?: SeriesSource
 }
 
 const blank = (tag: string): MovieDraft => ({
@@ -28,6 +35,8 @@ const blank = (tag: string): MovieDraft => ({
     rating: null,
     ratedAt: null,
     review: null,
+    seriesId: null,
+    seriesPosition: null,
 })
 
 export function movieRepositoryContract(
@@ -46,6 +55,11 @@ export function movieRepositoryContract(
         adapter,
         setup,
     )
+
+    seriesPlacementContract('Movie', adapter, blank, async () => {
+        const f = await setup()
+        return { ...f, series: f.series ?? memorySeriesSource() }
+    })
 
     describe(`MovieRepository status filter: ${adapter}`, () => {
         let f: MovieContractFixture

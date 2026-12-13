@@ -10,6 +10,13 @@ import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
 import { type Rating, ratingChange } from '../../domain/rating'
 import { toReleaseDate } from '../../domain/release-date'
+import {
+    draftPlacement,
+    patchPlacement,
+    type SeriesFilter,
+    type SeriesPlacement,
+    type SeriesPlacementChanges,
+} from '../../domain/series'
 
 /** A creator credited on a book, by id and display name only. */
 export interface AuthorSummary {
@@ -18,7 +25,7 @@ export interface AuthorSummary {
 }
 
 /** A book as read: the row plus its authors. */
-export interface Book {
+export interface Book extends SeriesPlacement {
     id: number
     title: string
     description: string | null
@@ -34,7 +41,7 @@ export interface Book {
 }
 
 /** Everything needed to store a new book, already validated. */
-export interface BookDraft {
+export interface BookDraft extends SeriesPlacement {
     title: string
     description: string | null
     isbn: string | null
@@ -47,7 +54,7 @@ export interface BookDraft {
 }
 
 /** A validated change. Absent fields are left alone; `authorIds` replaces the set. */
-export interface BookPatch {
+export interface BookPatch extends Partial<SeriesPlacement> {
     title?: string
     description?: string | null
     isbn?: string | null
@@ -59,7 +66,7 @@ export interface BookPatch {
     authorIds?: number[]
 }
 
-export interface BookFilter {
+export interface BookFilter extends SeriesFilter {
     authorId?: number
     minRating?: number
     /** Case-insensitive match on title or description. */
@@ -75,7 +82,7 @@ export type BookRepository = CatalogRepository<
 >
 
 /** What a caller may supply when creating a book (before validation). */
-export interface NewBook {
+export interface NewBook extends SeriesPlacementChanges {
     title: string
     description?: string | null
     isbn?: string | null
@@ -109,12 +116,16 @@ export function draftBook(input: NewBook, now: Date): BookDraft {
         ratedAt: rated.ratedAt ?? null,
         review: input.review ?? null,
         authorIds: input.authorIds ?? [],
+        ...draftPlacement(input),
     }
 }
 
 /** Validate a change. Only the fields present in `input` are touched. */
 export function patchBook(input: BookChanges, now: Date): BookPatch {
-    const patch: BookPatch = { ...ratingChange(input.rating, now) }
+    const patch: BookPatch = {
+        ...ratingChange(input.rating, now),
+        ...patchPlacement(input),
+    }
     if (input.title !== undefined) patch.title = checkTitle(input.title)
     if (input.description !== undefined) patch.description = input.description
     if (input.isbn !== undefined) patch.isbn = input.isbn

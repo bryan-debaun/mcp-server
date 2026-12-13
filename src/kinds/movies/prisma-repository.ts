@@ -51,6 +51,8 @@ export function createPrismaMovieRepository(
                 rating: work.rating,
                 review: work.review,
                 ratedAt: work.ratedAt,
+                seriesId: work.seriesId,
+                seriesPosition: work.seriesPosition,
                 createdAt: work.createdAt,
                 updatedAt: work.updatedAt,
             }),

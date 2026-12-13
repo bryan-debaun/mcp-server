@@ -6,6 +6,7 @@ import { createPrismaAuthorRepository } from '../../src/kinds/authors/prisma-rep
 import { createPrismaBookRepository } from '../../src/kinds/books/prisma-repository'
 import { bookRepositoryContract } from '../kinds/books/repository-contract'
 import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
+import { prismaSeriesSource } from './helpers/series-source'
 
 // The BookRepository contract (#228) against real Postgres, in the
 // db-integration job. The database is shared with the seed data, so every row
@@ -39,6 +40,7 @@ if (!RUN_DB_TESTS) {
                 ).id,
             tag: `${runTag}-t${++testSeq}-`,
             missingId: 2_000_000_000,
+            series: prismaSeriesSource('book'),
         }
     })
 }

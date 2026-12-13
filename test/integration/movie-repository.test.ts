@@ -4,6 +4,7 @@ import { initPrisma } from '../../src/db'
 import { createPrismaMovieRepository } from '../../src/kinds/movies/prisma-repository'
 import { movieRepositoryContract } from '../kinds/movies/repository-contract'
 import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
+import { prismaSeriesSource } from './helpers/series-source'
 
 // The MovieRepository contract (#229) against real Postgres, in the
 // db-integration job. The database is shared with the seed data, so every row
@@ -27,6 +28,7 @@ if (!RUN_DB_TESTS) {
             repo: createPrismaMovieRepository(),
             tag: `${runTag}-t${++testSeq}-`,
             missingId: 2_000_000_000,
+            series: prismaSeriesSource('movie'),
         }
     })
 }

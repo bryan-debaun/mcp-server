@@ -28,6 +28,15 @@ export interface MemoryCatalogMapping<Draft, Filter, View> {
     matches(view: View, filter: Filter): boolean
     /** List order, as the Prisma adapter's. Defaults to newest first, then id. */
     compare?(a: View, b: View): number
+    /** A list order that depends on the filter, where it has one: e.g. a series' order. */
+    orderFor?(filter: Filter): ((a: View, b: View) => number) | undefined
+    /**
+     * Fields that must be unique together when none is null, each with its
+     * own message: a composite unique constraint.
+     */
+    uniqueTogether?: { fields: (keyof Draft & string)[]; conflict: string }[]
+    /** Rules on the row as it would be stored, after a create or update. Throws. */
+    validate?(row: View): void
 }
 
 export function createMemoryCatalogRepository<
@@ -49,6 +58,28 @@ export function createMemoryCatalogRepository<
     }
 
     const checkUnique = (fields: Partial<Draft>, selfId?: number) => {
+        // The row as it would be stored, for the composite rules.
+        const self = selfId === undefined ? undefined : rows.get(selfId)
+        const merged = { ...self, ...fields } as Record<string, unknown>
+        for (const rule of mapping.uniqueTogether ?? []) {
+            // Only a change to one of the fields can break the rule.
+            if (!rule.fields.some((field) => fields[field] !== undefined)) {
+                continue
+            }
+            const values = rule.fields.map((field) => merged[field])
+            if (values.some((value) => value === null || value === undefined)) {
+                continue
+            }
+            for (const other of rows.values()) {
+                if (other.id === selfId) continue
+                const theirs = other as unknown as Record<string, unknown>
+                if (
+                    rule.fields.every((field, i) => theirs[field] === values[i])
+                ) {
+                    throw new ConflictError(rule.conflict)
+                }
+            }
+        }
         for (const key of mapping.unique) {
             const value = fields[key]
             if (value === null || value === undefined) continue
@@ -65,7 +96,11 @@ export function createMemoryCatalogRepository<
         async list(filter: Filter, page: Page) {
             return [...rows.values()]
                 .filter((row) => mapping.matches(row, filter))
-                .sort(mapping.compare ?? newestFirst)
+                .sort(
+                    mapping.orderFor?.(filter) ??
+                        mapping.compare ??
+                        newestFirst,
+                )
                 .slice(page.offset, page.offset + page.limit)
                 .map((row) => ({ ...row }))
         },
@@ -95,8 +130,9 @@ export function createMemoryCatalogRepository<
 
         async update(id, patch: Patch) {
             const current = find(id)
-            checkUnique(patch as Partial<Draft>, id)
             const next = { ...current, ...patch, updatedAt: clock() }
+            mapping.validate?.(next)
+            checkUnique(patch as Partial<Draft>, id)
             rows.set(id, next)
             return { ...next }
         },
