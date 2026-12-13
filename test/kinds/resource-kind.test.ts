@@ -184,10 +184,10 @@ describe('defineResourceKind: MCP tools', () => {
         expect(create.title).toBe('Create Widget')
         expect(create.description).toBe('Create a new widget (admin only)')
         expect(
-            Object.keys(tools.get('update-widget')!.config.inputSchema),
+            Object.keys(tools.get('update-widget')!.config.inputSchema.shape),
         ).toEqual(['id', 'name', 'size'])
         expect(
-            Object.keys(tools.get('list-widgets')!.config.inputSchema),
+            Object.keys(tools.get('list-widgets')!.config.inputSchema.shape),
         ).toEqual(['minSize', 'limit', 'offset'])
         for (const { config } of tools.values()) {
             expect(config.outputSchema).toBeDefined()

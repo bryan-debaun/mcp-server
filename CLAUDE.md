@@ -53,7 +53,7 @@ pnpm run sql:validate             # apply-validate a migration SQL file
 
 ### 1. One implementation, two surfaces (the central pattern)
 Business logic lives **once**, in use cases over a repository port ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md)). Both surfaces are thin adapters over them:
-- **MCP tools:** `src/tools/index.ts` → `registerTools()` registers every category onto the real `McpServer`. A tool calls `server.registerTool(name, config, handler)` (via `registerTool` in `src/tools/registration.ts`) and returns a `CallToolResult` (`{ content: [{ type, text }], isError? }`); its inputs are **Zod** schemas.
+- **MCP tools:** `src/tools/index.ts` → `registerTools()` registers every category onto the real `McpServer`. A tool calls `server.registerTool(name, config, handler)` (via `registerTool` in `src/tools/registration.ts`) and returns a `CallToolResult` (`{ content: [{ type, text }], isError? }`); its inputs are **Zod** schemas. Inputs are **strict** (#178): `registerTool` wraps the raw shape in `z.strictObject`, so an unknown argument fails with "Unrecognized key" instead of being dropped, and the listed schema says `additionalProperties: false`. Always register through the helper; `test/tools/tool-schemas.test.ts` fails on any tool that isn't strict.
 - **REST routes:** every route is Zod-first (section 2) and reaches the use cases through `servicesOf(req)`. There is no REST facade over the tools any more: the TSOA controllers that called tools through `callTool` were retired (#219, #243).
 
 The composition root (`src/composition.ts`) builds the use cases (`Services`) and picks the adapters, so a test hands in in-memory repositories rather than mocking modules.
