@@ -15,34 +15,34 @@ The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog 
 
 ### Database - Books
 
-| Tool          | Description                               | Parameters                                                                   |
-| ------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| `list-books`  | List books with optional filters          | `limit?`, `offset?`, `search?`, `authorId?`, `minRating?`                    |
-| `get-book`    | Get book details with authors and ratings | `id`                                                                         |
-| `create-book` | Create a new book (admin)                 | `title`, `description?`, `isbn?`, `publishedAt?`, `authorIds?`, `createdBy?` |
-| `update-book` | Update book details (admin)               | `id`, `title?`, `description?`, `isbn?`, `publishedAt?`, `authorIds?`        |
-| `delete-book` | Delete a book (admin)                     | `id`                                                                         |
+| Tool | Description | Parameters |
+|------|-------------|------------|
+| `list-books` | List books with optional filters | `limit?`, `offset?`, `search?`, `authorId?`, `minRating?` |
+| `get-book` | Get book details with authors and ratings | `id` |
+| `create-book` | Create a new book (admin) | `title`, `description?`, `isbn?`, `publishedAt?`, `authorIds?`, `createdBy?` |
+| `update-book` | Update book details (admin) | `id`, `title?`, `description?`, `isbn?`, `publishedAt?`, `authorIds?` |
+| `delete-book` | Delete a book (admin) | `id` |
 
 ### Database - Authors
 
-| Tool            | Description                       | Parameters                               |
-| --------------- | --------------------------------- | ---------------------------------------- |
-| `list-authors`  | List authors with optional search | `limit?`, `offset?`, `search?`           |
-| `get-author`    | Get author details with books     | `id`                                     |
-| `create-author` | Create a new author (admin)       | `name`, `bio?`, `website?`, `createdBy?` |
-| `update-author` | Update author details (admin)     | `id`, `name?`, `bio?`, `website?`        |
-| `delete-author` | Delete an author (admin)          | `id`                                     |
+| Tool | Description | Parameters |
+|------|-------------|------------|
+| `list-authors` | List authors with optional search | `limit?`, `offset?`, `search?` |
+| `get-author` | Get author details with books | `id` |
+| `create-author` | Create a new author (admin) | `name`, `bio?`, `website?`, `createdBy?` |
+| `update-author` | Update author details (admin) | `id`, `name?`, `bio?`, `website?` |
+| `delete-author` | Delete an author (admin) | `id` |
 
 ### Database - Reviews
 
 Any work or creator can be reviewed, and reviews accumulate. A work's `rating` and `ratedAt` show the newest rating given, and its `review` the newest text, so a later note with no rating doesn't hide the last rating. `subject` is a kind's name: `book`, `author`, `movie`, `videogame`, `content-creator`, `series`, `album` or `artist`.
 
-| Tool            | Description                                         | Parameters                                                                                  |
-| --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `add-review`    | Review a work or a creator (admin)                  | `subject`, `id`, `rating?` (1-10), `body?`, `reviewedAt?` (one of `rating`/`body` required) |
-| `list-reviews`  | A subject's reviews, newest first                   | `subject`, `id`, `limit?`, `offset?`                                                        |
-| `update-review` | Edit a review; only the fields given change (admin) | `reviewId`, `rating?`, `body?`, `reviewedAt?`                                               |
-| `delete-review` | Delete a review (admin)                             | `reviewId`                                                                                  |
+| Tool | Description | Parameters |
+|------|-------------|------------|
+| `add-review` | Review a work or a creator (admin) | `subject`, `id`, `rating?` (1-10), `body?`, `reviewedAt?` (one of `rating`/`body` required) |
+| `list-reviews` | A subject's reviews, newest first | `subject`, `id`, `limit?`, `offset?` |
+| `update-review` | Edit a review; only the fields given change (admin) | `reviewId`, `rating?`, `body?`, `reviewedAt?` |
+| `delete-review` | Delete a review (admin) | `reviewId` |
 
 ## REST API & OpenAPI Documentation
 
@@ -131,55 +131,55 @@ TWITCH_CLIENT_SECRET=
 
 2. **Database Setup** (if using book catalog features):
 
-    ```bash
-    # Run migrations
-    pnpm exec prisma migrate deploy
-    ```
+   ```bash
+   # Run migrations
+   pnpm exec prisma migrate deploy
+   ```
 
-    **Deploy-time seeding (recommended)**
+   **Deploy-time seeding (recommended)**
 
-    ```bash
-    # Seed initial data (creates admin user and sample books)
-    # NOTE: Run this as a deploy step (CI or Render deploy hook) to avoid re-seeding on cold-starts
-    pnpm run prisma:seed
-    ```
+   ```bash
+   # Seed initial data (creates admin user and sample books)
+   # NOTE: Run this as a deploy step (CI or Render deploy hook) to avoid re-seeding on cold-starts
+   pnpm run prisma:seed
+   ```
 
-    Example GitHub Actions snippet (run seed after migrations):
+   Example GitHub Actions snippet (run seed after migrations):
 
-    ```yaml
-    jobs:
-      deploy:
-        runs-on: ubuntu-latest
-        steps:
-          - uses: actions/checkout@v4
-          - uses: pnpm/action-setup@v4
-          - uses: actions/setup-node@v4
-            with:
-              node-version: 24
-              cache: 'pnpm'
-          - run: pnpm install --frozen-lockfile
-          - run: pnpm exec prisma migrate deploy
-          - run: pnpm run prisma:seed
-    ```
+   ```yaml
+   jobs:
+     deploy:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: pnpm/action-setup@v4
+         - uses: actions/setup-node@v4
+           with:
+             node-version: 24
+             cache: 'pnpm'
+         - run: pnpm install --frozen-lockfile
+         - run: pnpm exec prisma migrate deploy
+         - run: pnpm run prisma:seed
+   ```
 
-    Render: you can add a post-deploy command in your service settings (Render UI) to run `pnpm run prisma:seed`, or use a Deploy Hook to trigger seeding after deploy.
+   Render: you can add a post-deploy command in your service settings (Render UI) to run `pnpm run prisma:seed`, or use a Deploy Hook to trigger seeding after deploy.
 
-    ```bash
-    git clone https://github.com/bryan-debaun/mcp-server.git
-    cd mcp-server
-    ```
+   ```bash
+   git clone https://github.com/bryan-debaun/mcp-server.git
+   cd mcp-server
+   ```
 
 3. **Install dependencies**:
 
-    ```bash
-    pnpm install
-    ```
+   ```bash
+   pnpm install
+   ```
 
 4. **Build**:
 
-    ```bash
-    pnpm run build
-    ```
+   ```bash
+   pnpm run build
+   ```
 
 ## VS Code Configuration
 
@@ -189,23 +189,23 @@ Connect any VS Code installation to the deployed Render instance over HTTP Strea
 
 ```json
 {
-    "servers": {
-        "bryan-debaun-mcp": {
-            "type": "http",
-            "url": "https://mcp-server.onrender.com/mcp",
-            "headers": {
-                "Authorization": "Bearer ${input:mcpApiKey}"
-            }
-        }
-    },
-    "inputs": [
-        {
-            "id": "mcpApiKey",
-            "type": "promptString",
-            "description": "MCP API Key",
-            "password": true
-        }
-    ]
+  "servers": {
+    "bryan-debaun-mcp": {
+      "type": "http",
+      "url": "https://mcp-server.onrender.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:mcpApiKey}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "mcpApiKey",
+      "type": "promptString",
+      "description": "MCP API Key",
+      "password": true
+    }
+  ]
 }
 ```
 
@@ -223,16 +223,16 @@ Create or update `.vscode/mcp.json` in your workspace, or add to your VS Code us
 
 ```json
 {
-    "servers": {
-        "bryan-debaun-mcp-local": {
-            "type": "stdio",
-            "command": "node",
-            "args": ["C:/path/to/mcp-server/dist/index.js"],
-            "env": {
-                "MCP_TRANSPORT": "stdio"
-            }
-        }
+  "servers": {
+    "bryan-debaun-mcp-local": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["C:/path/to/mcp-server/dist/index.js"],
+      "env": {
+        "MCP_TRANSPORT": "stdio"
+      }
     }
+  }
 }
 ```
 
@@ -240,7 +240,7 @@ Create or update `.vscode/mcp.json` in your workspace, or add to your VS Code us
 
 Add to your VS Code user settings (use Command Palette → "MCP: Open User Configuration"):
 
-````json
+```json
 {
   "servers": {
     "bryan-debaun-mcp": {
@@ -306,7 +306,7 @@ curl -X POST http://localhost:8080/api/books \
 curl -X DELETE http://localhost:8080/api/books/1 \
   -H "Authorization: Bearer YOUR_JWT" \
   -H "X-INTERNAL-KEY: YOUR_ADMIN_KEY"
-````
+```
 
 #### Authors
 
@@ -359,10 +359,10 @@ Once configured, the MCP tools are available in VS Code Copilot chat:
 1. Open Copilot Chat (`Ctrl+Alt+I`)
 2. Enable the MCP server from the Tools picker
 3. Ask questions like:
-    - "List open issues in bryan-debaun/mcp-server"
-    - "Show me issue #2 in bryan-debaun/mcp-server"
-    - "Create an issue titled 'Bug fix' in owner/repo"
-    - "Close issue #5 in owner/repo with comment 'Fixed in PR #10'"
+   - "List open issues in bryan-debaun/mcp-server"
+   - "Show me issue #2 in bryan-debaun/mcp-server"
+   - "Create an issue titled 'Bug fix' in owner/repo"
+   - "Close issue #5 in owner/repo with comment 'Fixed in PR #10'"
 
 ## Development
 

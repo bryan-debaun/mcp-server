@@ -1,5 +1,4 @@
 ---
-
 description: "Support agent for MCP Server - clarify requirements, gather context, reproduce bugs, and prepare well-formed handoffs. Use when: requirements are ambiguous, a bug needs reproduction steps, an issue needs refinement before implementation, or you need a second opinion on approach."
 name: MCP Server Support
 model: "claude-sonnet-4-5"
@@ -47,7 +46,6 @@ gh pr list --repo bryan-debaun/mcp-server --state closed --limit 10
 ```
 
 **Key entry points:**
-
 - `src/index.ts` — startup + transport selection
 - `src/tools/index.ts` — all registered MCP tools
 - `src/http/server.ts` — HTTP app factory, route registration order
@@ -101,12 +99,12 @@ Before handing off, ensure you have:
 
 ## Common Context to Gather
 
-| Scenario            | What to check                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| Auth issue          | `src/auth/jwt.ts`, `src/http/middleware/mcp-auth.ts`, `SUPABASE_JWKS_URL` env                    |
-| Magic-link broken   | `src/auth/magic-link.ts`, `src/http/controllers/MagicLinkController.ts`, `MAGIC_LINK_JWT_SECRET` |
-| MCP tool not found  | `src/tools/index.ts` (registration), `src/server.ts`, tool schema `description` field            |
-| Route returns 404   | `src/http/server.ts` (registration order), `registerDbDependentRoutes()` timing                  |
-| DB error at startup | `src/db/index.ts` stub contract, `DATABASE_URL` set?, Prisma generated?                          |
-| Spotify not polling | `src/adapters/spotify/spotify-adapter.ts`, `SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN` set?         |
-| Admin route 403     | `INTERNAL_ADMIN_KEY`, `ADMIN_IP_ALLOWLIST`, `ADMIN_DEBUG_ENABLED=1` all required                 |
+| Scenario | What to check |
+|----------|---------------|
+| Auth issue | `src/auth/jwt.ts`, `src/http/middleware/mcp-auth.ts`, `SUPABASE_JWKS_URL` env |
+| Magic-link broken | `src/auth/magic-link.ts`, `src/http/controllers/MagicLinkController.ts`, `MAGIC_LINK_JWT_SECRET` |
+| MCP tool not found | `src/tools/index.ts` (registration), `src/server.ts`, tool schema `description` field |
+| Route returns 404 | `src/http/server.ts` (registration order), `registerDbDependentRoutes()` timing |
+| DB error at startup | `src/db/index.ts` stub contract, `DATABASE_URL` set?, Prisma generated? |
+| Spotify not polling | `src/adapters/spotify/spotify-adapter.ts`, `SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN` set? |
+| Admin route 403 | `INTERNAL_ADMIN_KEY`, `ADMIN_IP_ALLOWLIST`, `ADMIN_DEBUG_ENABLED=1` all required |

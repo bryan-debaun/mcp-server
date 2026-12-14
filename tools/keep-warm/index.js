@@ -34,10 +34,7 @@ export default {
             )
         } catch (err) {
             console.log(
-                JSON.stringify({
-                    error: String(err),
-                    ms: Date.now() - started,
-                }),
+                JSON.stringify({ error: String(err), ms: Date.now() - started }),
             )
         }
     },

@@ -12,13 +12,13 @@ The REST API is a facade over the MCP tools: each TSOA controller method calls a
 
 They have already drifted. Comparing each `Create*Request` / `Update*Request` in the committed spec with the matching tool input schema (spike, December 2026):
 
-| HTTP request type   | Tool accepts, HTTP drops                                                   |
-| ------------------- | -------------------------------------------------------------------------- |
-| `CreateBookRequest` | `rating`, `review`                                                         |
-| `UpdateBookRequest` | `rating`, `review`                                                         |
-| the other 12        | in sync (`UpdateArticleRequest`'s `slug` is the path parameter, not drift) |
+| HTTP request type | Tool accepts, HTTP drops |
+| --- | --- |
+| `CreateBookRequest` | `rating`, `review` |
+| `UpdateBookRequest` | `rating`, `review` |
+| the other 12 | in sync (`UpdateArticleRequest`'s `slug` is the path parameter, not drift) |
 
-So no HTTP caller can set a book's rating, while the same field works on movies, games and the rest, and nothing flagged it (corrected below: it doesn't). That check only compared field _names_; types and optionality can drift the same way without even that much visibility.
+So no HTTP caller can set a book's rating, while the same field works on movies, games and the rest, and nothing flagged it (corrected below: it doesn't). That check only compared field *names*; types and optionality can drift the same way without even that much visibility.
 
 TSOA itself carries further costs:
 
@@ -67,7 +67,7 @@ How the migration goes:
 
 ## Alternatives considered
 
-See _Options considered_. Option 1 was rejected because it keeps the duplicate declarations and only detects drift after the fact. Option 3 was rejected because it is a framework migration whose cost is mostly in the parts of the server that have nothing to do with the REST spec.
+See *Options considered*. Option 1 was rejected because it keeps the duplicate declarations and only detects drift after the fact. Option 3 was rejected because it is a framework migration whose cost is mostly in the parts of the server that have nothing to do with the REST spec.
 
 ## Correction (2026-12-12)
 

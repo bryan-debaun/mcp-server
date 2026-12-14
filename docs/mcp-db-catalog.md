@@ -14,7 +14,7 @@ This document describes the MCP tools for managing a book catalog database with 
 ### Relationships
 
 - Books can have multiple authors
-- Authors can have multiple books
+- Authors can have multiple books  
 - Users can rate books (one rating per user per book)
 - Ratings, books, and authors track who created them
 
@@ -36,26 +36,26 @@ List books with optional filtering and pagination.
 
 ```json
 {
-    "books": [
+  "books": [
+    {
+      "id": 1,
+      "title": "The Way of Kings",
+      "description": "Epic fantasy novel...",
+      "isbn": "978-0765326355",
+      "publishedAt": "2010-08-31",
+      "averageRating": 9.5,
+      "ratingCount": 2,
+      "authors": [
         {
-            "id": 1,
-            "title": "The Way of Kings",
-            "description": "Epic fantasy novel...",
-            "isbn": "978-0765326355",
-            "publishedAt": "2010-08-31",
-            "averageRating": 9.5,
-            "ratingCount": 2,
-            "authors": [
-                {
-                    "id": 1,
-                    "name": "Brandon Sanderson"
-                }
-            ],
-            "createdAt": "2026-02-01T...",
-            "createdBy": 1
+          "id": 1,
+          "name": "Brandon Sanderson"
         }
-    ],
-    "total": 3
+      ],
+      "createdAt": "2026-02-01T...",
+      "createdBy": 1
+    }
+  ],
+  "total": 3
 }
 ```
 
@@ -78,32 +78,32 @@ Get detailed information about a specific book including authors and ratings.
 
 ```json
 {
-    "id": 1,
-    "title": "The Way of Kings",
-    "description": "Epic fantasy novel...",
-    "isbn": "978-0765326355",
-    "publishedAt": "2010-08-31",
-    "authors": [
-        {
-            "id": 1,
-            "name": "Brandon Sanderson",
-            "bio": "American fantasy writer...",
-            "website": "https://brandonsanderson.com"
-        }
-    ],
-    "ratings": [
-        {
-            "id": 1,
-            "rating": 10,
-            "review": "Amazing book!",
-            "userId": 1,
-            "createdAt": "2026-02-01T..."
-        }
-    ],
-    "averageRating": 9.5,
-    "totalRatings": 2,
-    "createdAt": "2026-02-01T...",
-    "createdBy": 1
+  "id": 1,
+  "title": "The Way of Kings",
+  "description": "Epic fantasy novel...",
+  "isbn": "978-0765326355",
+  "publishedAt": "2010-08-31",
+  "authors": [
+    {
+      "id": 1,
+      "name": "Brandon Sanderson",
+      "bio": "American fantasy writer...",
+      "website": "https://brandonsanderson.com"
+    }
+  ],
+  "ratings": [
+    {
+      "id": 1,
+      "rating": 10,
+      "review": "Amazing book!",
+      "userId": 1,
+      "createdAt": "2026-02-01T..."
+    }
+  ],
+  "averageRating": 9.5,
+  "totalRatings": 2,
+  "createdAt": "2026-02-01T...",
+  "createdBy": 1
 }
 ```
 
@@ -176,8 +176,8 @@ Delete a book from the catalog. Also removes all associated BookAuthor relations
 
 ```json
 {
-    "success": true,
-    "message": "Book deleted successfully"
+  "success": true,
+  "message": "Book deleted successfully"
 }
 ```
 
@@ -201,18 +201,18 @@ List authors with optional search and pagination.
 
 ```json
 {
-    "authors": [
-        {
-            "id": 1,
-            "name": "Brandon Sanderson",
-            "bio": "American fantasy writer...",
-            "website": "https://brandonsanderson.com",
-            "bookCount": 2,
-            "createdAt": "2026-02-01T...",
-            "createdBy": 1
-        }
-    ],
-    "total": 2
+  "authors": [
+    {
+      "id": 1,
+      "name": "Brandon Sanderson",
+      "bio": "American fantasy writer...",
+      "website": "https://brandonsanderson.com",
+      "bookCount": 2,
+      "createdAt": "2026-02-01T...",
+      "createdBy": 1
+    }
+  ],
+  "total": 2
 }
 ```
 
@@ -228,20 +228,20 @@ Get detailed author information including all their books.
 
 ```json
 {
-    "id": 1,
-    "name": "Brandon Sanderson",
-    "bio": "American fantasy writer...",
-    "website": "https://brandonsanderson.com",
-    "books": [
-        {
-            "id": 1,
-            "title": "The Way of Kings",
-            "publishedAt": "2010-08-31",
-            "averageRating": 9.5
-        }
-    ],
-    "createdAt": "2026-02-01T...",
-    "createdBy": 1
+  "id": 1,
+  "name": "Brandon Sanderson",
+  "bio": "American fantasy writer...",
+  "website": "https://brandonsanderson.com",
+  "books": [
+    {
+      "id": 1,
+      "title": "The Way of Kings",
+      "publishedAt": "2010-08-31",
+      "averageRating": 9.5
+    }
+  ],
+  "createdAt": "2026-02-01T...",
+  "createdBy": 1
 }
 ```
 
@@ -404,18 +404,18 @@ CRUD tools for `ContentCreator` including `description` and `website` fields.
 
 ```json
 {
-    "ratings": [
-        {
-            "id": 1,
-            "rating": 10,
-            "review": "Amazing book!",
-            "bookId": 1,
-            "bookTitle": "The Way of Kings",
-            "userId": 1,
-            "createdAt": "2026-02-01T..."
-        }
-    ],
-    "total": 2
+  "ratings": [
+    {
+      "id": 1,
+      "rating": 10,
+      "review": "Amazing book!",
+      "bookId": 1,
+      "bookTitle": "The Way of Kings",
+      "userId": 1,
+      "createdAt": "2026-02-01T..."
+    }
+  ],
+  "total": 2
 }
 ```
 

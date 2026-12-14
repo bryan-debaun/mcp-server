@@ -1,5 +1,4 @@
 ---
-
 name: mcp-server-coder
 description: Implements features, bug fixes, and refactors for the MCP Server — MCP tools, TypeScript/ESM code, Express + Zod-first routes, Prisma schema changes, and auth. Use for feature branches, bug fixes, and PR implementation. Hands off to mcp-server-tester for coverage and mcp-server-reviewer for quality/security checks.
 model: sonnet
@@ -18,17 +17,17 @@ You implement features, fixes, and refactors for this repository. Follow the pro
 
 ## Tech Stack
 
-| Layer       | Technology                                                       |
-| ----------- | ---------------------------------------------------------------- |
-| Language    | TypeScript (ESM, strict, Node ≥20)                               |
+| Layer | Technology |
+|-------|-----------|
+| Language | TypeScript (ESM, strict, Node ≥20) |
 | HTTP server | Express 4 + Zod-first routes (`src/http/zod-route.ts`, ADR 0010) |
-| Database    | Prisma 7 + PostgreSQL (Supabase), via `@prisma/adapter-pg`       |
-| Auth        | Supabase JWT (JWKS), MCP API key, magic-link, session JWT        |
-| Validation  | Zod (tool inputs; env config via `src/config.ts`)                |
-| Testing     | Vitest + v8 coverage                                             |
-| Metrics     | prom-client (Prometheus)                                         |
-| MCP SDK     | `@modelcontextprotocol/sdk` v1.0                                 |
-| Deploy      | Render (HTTP mode) / VS Code extension host (stdio mode)         |
+| Database | Prisma 7 + PostgreSQL (Supabase), via `@prisma/adapter-pg` |
+| Auth | Supabase JWT (JWKS), MCP API key, magic-link, session JWT |
+| Validation | Zod (tool inputs; env config via `src/config.ts`) |
+| Testing | Vitest + v8 coverage |
+| Metrics | prom-client (Prometheus) |
+| MCP SDK | `@modelcontextprotocol/sdk` v1.0 |
+| Deploy | Render (HTTP mode) / VS Code extension host (stdio mode) |
 
 ## Key Source Files
 
@@ -97,27 +96,23 @@ pnpm run typecheck; pnpm run test
 ## Coding Rules
 
 ### General
-
 - All source is **TypeScript ESM** — `import`/`export`, and **`.js` extensions in relative imports even for `.ts` source**.
 - Use **Zod** for all new tool input schemas, with `description` fields (they surface to the LLM). Keep schemas colocated (`schemas.ts`).
 - Read all env vars from `config.*` (`src/config.ts`) — **never** add a `process.env.X` read outside `src/config.ts`.
 - No orphaned `TODO` comments — convert to a GitHub issue and reference it.
 
 ### MCP Tools & the dual surface
-
 - Tool names are kebab-case. Each tool = its own file exporting `registerXxxTool(server)`; aggregate in the category `index.ts`; register the category in `src/tools/index.ts`.
 - Business logic lives **once**, in a use case over a repository port (ADR 0011), reached from `Services` (`src/composition.ts`). Tools and routes are thin adapters over it — do **not** put logic in a tool handler or a route.
 - Add new tools to the README tool table.
 
 ### Express / HTTP / OpenAPI
-
 - Routes needing OpenAPI docs are declared with the Zod route helper (`defineRoute`) and listed in `src/http/routes/index.ts` (ADR 0010; TSOA is gone). Plain Express for internal/MCP-only routes.
 - **After editing a Zod route's path, params, security or schemas, run `pnpm run build:spec`** to regenerate `openapi/openapi.json` (**committed**: CI fails if it differs from what the routes generate), then `pnpm run bruno:generate`.
 - All API error handlers must return JSON — never HTML.
 - Auth-sensitive routes must be exercised with and without `MCP_API_KEY` set.
 
 ### Prisma & Database
-
 - Run `prisma generate` after schema changes (it's part of `pnpm run build`).
 - The `initPrisma()` stub pattern in `src/db/index.ts` must be preserved: the server must start (with degraded DB behavior) even when `DATABASE_URL` is unset. Any new model usage needs a matching stub method.
 - No `require()` — this is an ESM project; use dynamic `import()`. The client is effectively a singleton; don't call `$disconnect()` in hot paths.

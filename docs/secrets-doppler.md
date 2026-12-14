@@ -68,19 +68,19 @@ old plaintext has lived in `.env.local`: `MCP_API_KEY`, `INTERNAL_ADMIN_KEY`,
 
 ## Rotation & expiry
 
-Most secrets here never expire on their own — they change only when _we_ rotate them.
+Most secrets here never expire on their own — they change only when *we* rotate them.
 (`GITHUB_TOKEN` was the exception, and bit us in #155. The GitHub tools that needed it
 were removed in #210, so it is no longer a secret this server uses.)
 
-| Secret                                           | Expires on its own?                                                                  | Scopes / notes                                         | On rotation                                                                                                          |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `MCP_API_KEY`                                    | No                                                                                   | Gateway key for `/mcp` and DB-dependent `/api/*`       | Update every MCP client (VS Code config, `bryandebaun.dev`) in the same change — rotating this alone locks them out. |
-| `SUPABASE_SERVICE_ROLE_KEY`                      | No                                                                                   | Service-role bypass identity                           | See `docs/runbooks/service-role-bypass.md`.                                                                          |
-| `INTERNAL_ADMIN_KEY`                             | No                                                                                   | Second factor on the service-role path                 | Rotate alongside the service-role key.                                                                               |
-| `SPOTIFY_REFRESH_TOKEN`                          | Revocable, not time-boxed                                                            | Invalidated if the Spotify app's secret is regenerated | Re-run the auth flow in `docs/runbooks/spotify.md`.                                                                  |
-| `SENTRY_DSN`, `ODDS_API_KEY`, `SENDGRID_API_KEY` | No                                                                                   | Vendor-revocable only                                  | Set in Doppler, redeploy.                                                                                            |
-| `TMDB_READ_ACCESS_TOKEN`                         | No                                                                                   | Read-only TMDB API token for movie lookups (#285)      | Regenerate in TMDB's API settings, set in Doppler, redeploy.                                                         |
-| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`       | No (the app token the server buys from them lasts ~60 days and is renewed in memory) | Twitch app for IGDB game lookups (#285)                | Regenerate the secret in the Twitch developer console, set both in Doppler, redeploy.                                |
+| Secret | Expires on its own? | Scopes / notes | On rotation |
+|---|---|---|---|
+| `MCP_API_KEY` | No | Gateway key for `/mcp` and DB-dependent `/api/*` | Update every MCP client (VS Code config, `bryandebaun.dev`) in the same change — rotating this alone locks them out. |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | Service-role bypass identity | See `docs/runbooks/service-role-bypass.md`. |
+| `INTERNAL_ADMIN_KEY` | No | Second factor on the service-role path | Rotate alongside the service-role key. |
+| `SPOTIFY_REFRESH_TOKEN` | Revocable, not time-boxed | Invalidated if the Spotify app's secret is regenerated | Re-run the auth flow in `docs/runbooks/spotify.md`. |
+| `SENTRY_DSN`, `ODDS_API_KEY`, `SENDGRID_API_KEY` | No | Vendor-revocable only | Set in Doppler, redeploy. |
+| `TMDB_READ_ACCESS_TOKEN` | No | Read-only TMDB API token for movie lookups (#285) | Regenerate in TMDB's API settings, set in Doppler, redeploy. |
+| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | No (the app token the server buys from them lasts ~60 days and is renewed in memory) | Twitch app for IGDB game lookups (#285) | Regenerate the secret in the Twitch developer console, set both in Doppler, redeploy. |
 
 Rotation is a two-step operation: set the
 value in the Doppler `prd` config, then confirm Render actually picked it up (a synced
@@ -97,5 +97,5 @@ secret is visible without waiting for a tool call to fail:
 
 Both are deliberately **non-fatal**: boot still succeeds and the probe still returns 200,
 because the server does plenty of useful work without any single integration. Note this
-only catches an _unset_ variable — a token that is present but **expired or under-scoped**
+only catches an *unset* variable — a token that is present but **expired or under-scoped**
 still looks configured, and surfaces as a 401/403 from the GitHub API at call time.

@@ -3,8 +3,8 @@
 # replaced the onlyBuiltDependencies / ignoredBuiltDependencies lists with a single
 # allowBuilds map (package -> boolean); true = run its install/build script.
 allowBuilds:
-    "@prisma/engines": true # native Prisma query engine — required
-    esbuild: true # tsx / vitest binary — required
-    prisma: true # Prisma CLI preinstall — required
-    "@scarf/scarf": false # telemetry only
-    protobufjs: false # optional CJS/codegen optimization; not needed at runtime
+  '@prisma/engines': true   # native Prisma query engine — required
+  esbuild: true             # tsx / vitest binary — required
+  prisma: true              # Prisma CLI preinstall — required
+  '@scarf/scarf': false     # telemetry only
+  protobufjs: false         # optional CJS/codegen optimization; not needed at runtime

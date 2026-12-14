@@ -27,14 +27,12 @@ pnpm run verify         # lint + typecheck (run before proposing a commit)
 ```
 
 Run a single test file / single test by name (PowerShell):
-
 ```powershell
 pnpm exec vitest run test/http/mcp-http.test.ts
 pnpm exec vitest run -t "decideTransport prefers stdio"
 ```
 
 Most tests mock external services and run without a DB. Tests that hit a real Postgres are **opt-in and gated by env flags**, and DB integration runs serially (`fileParallelism` is disabled when the flag is set — see [vitest.config.ts](vitest.config.ts)):
-
 ```powershell
 $env:RUN_DB_INTEGRATION='true'; pnpm test               # enables test/integration/db.test.ts, RLS tests, etc.
 ```
@@ -43,7 +41,6 @@ $env:RUN_DB_INTEGRATION='true'; pnpm test               # enables test/integrati
 **The BDD contract** ([features/](features/), [cucumber.mjs](cucumber.mjs), issue #196) is the server's externally visible contract as executable Gherkin, the constellation recipe (Cucumber-js, TypeScript steps through tsx): the dependency-free `/healthz`, the `MCP_API_KEY` gate and its two header shapes (including the website's admin pair: a user JWT in `Authorization` with the key in `X-Mcp-Api-Key`), RFC 9728 discovery, the MCP `initialize` / `tools/list` handshake, and `/docs/swagger.json` serving exactly the committed `openapi/openapi.json`. The steps start the real app with `startHttpServer()` on a random port and talk to it over HTTP, nothing mocked. It is **DB-free by construction**: `features/support/world.ts` clears `DATABASE_URL` and the Spotify credentials from the loaded config before the first server starts, so the run describes the same server on a laptop with `.env.local`, in CI, and on a fresh clone. DB-backed scenarios are follow-on work behind a tag. A `/` inside a step text is alternation in a Cucumber expression (`tools\/list`).
 
 Database / migrations / SQL tooling:
-
 ```powershell
 pnpm exec prisma migrate deploy        # apply migrations
 pnpm run prisma:dev               # prisma db push + generate (local schema iteration)
@@ -55,9 +52,7 @@ pnpm run sql:validate             # apply-validate a migration SQL file
 ## Architecture — the big picture
 
 ### 1. One implementation, two surfaces (the central pattern)
-
 Business logic lives **once**, in use cases over a repository port ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md)). Both surfaces are thin adapters over them:
-
 - **MCP tools:** `src/tools/index.ts` → `registerTools()` registers every category onto the real `McpServer`. A tool calls `server.registerTool(name, config, handler)` (via `registerTool` in `src/tools/registration.ts`) and returns a `CallToolResult` (`{ content: [{ type, text }], isError? }`); its inputs are **Zod** schemas. Inputs are **strict** (#178): `registerTool` wraps the raw shape in `z.strictObject`, so an unknown argument fails with "Unrecognized key" instead of being dropped, and the listed schema says `additionalProperties: false`. Always register through the helper; `test/tools/tool-schemas.test.ts` fails on any tool that isn't strict.
 - **REST routes:** every route is Zod-first (section 2) and reaches the use cases through `servicesOf(req)`. There is no REST facade over the tools any more: the TSOA controllers that called tools through `callTool` were retired (#219, #243).
 
@@ -66,18 +61,17 @@ The composition root (`src/composition.ts`) builds the use cases (`Services`) an
 **Implication:** new logic goes in a use case, not in a tool handler or a route. A new catalog kind: see "Adding a catalog kind" below. Anything else (bets, publishing): rules in `src/domain/<context>/`, a port with Prisma and in-memory adapters held to one contract test, use cases in `Services`, then tools and routes over them. Only the user-directory tools (`list-users`, `get-user`) and `prepare-bet-slip` still hold their own logic in `src/tools/db/`.
 
 **The catalog kinds (Books, Authors, Movies, VideoGames, ContentCreators, Series, Albums, Artists)** ([ADR 0011](docs/adr/0011-catalog-library-domain-model.md), #228–#230) all come from the `defineResourceKind()` factory, which builds a kind's use cases, MCP tools and REST routes from one definition.
-
 - **`src/domain/`** holds the value objects (`Rating`, `ItemStatus`), the domain errors and the generic `CatalogRepository` port. **It imports nothing outside itself**, and neither does `src/kinds/*/domain.ts`: no Zod, Prisma, Express, logger or config. Biome enforces this.
 - **`src/kinds/<kind>/`** holds the aggregate and its rules (`domain.ts`), the Zod shapes (`definition.ts`), the Prisma adapter, the in-memory adapter and the kind's definition (`index.ts`). A work kind's Prisma adapter is `createPrismaWorkRepository()` with the kind's columns and relations (Books adds its author links); Authors and ContentCreators are hand-written.
 - **`src/composition.ts`** is the one place that picks concrete adapters. `registerTools(server, services?)` and `createHttpApp({ services })` take them; production defaults to Prisma. `Dependencies.kinds` overrides a registered kind's repository by name (tests pass in-memory ones).
 - **Errors are domain errors**, translated by class:
-    - `ValidationError` → 400
-    - `NotFoundError` → 404
-    - `ConflictError` → 400 (the books contract's duplicate-ISBN answer)
-    - `UnavailableError` → **503**
+  - `ValidationError` → 400
+  - `NotFoundError` → 404
+  - `ConflictError` → 400 (the books contract's duplicate-ISBN answer)
+  - `UnavailableError` → **503**
 
-    A missing database is never an empty list.
-- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ clock, kinds: { movie: repo } }) })`. A test that builds the _production_ app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`, which also exports `memoryKindRepositories(clock)`.
+  A missing database is never an empty list.
+- **Tests run against the in-memory adapter**, with no database and no module mocks: `createHttpApp({ services: createServices({ clock, kinds: { movie: repo } }) })`. A test that builds the *production* app without a database mocks `src/composition` with `test/support/in-memory-composition.ts`, which also exports `memoryKindRepositories(clock)`.
 - **One contract for both adapters.** `test/kinds/<kind>/repository-contract.ts` runs against the in-memory adapter in the unit suite and against Postgres in the db-integration job (`test/integration/<kind>-repository.test.ts`).
 
 #### The resource factory and the kind registry (#229)
@@ -85,7 +79,7 @@ The composition root (`src/composition.ts`) builds the use cases (`Services`) an
 `defineResourceKind()` (`src/kinds/resource-kind.ts`) turns one definition into: the use cases; the five MCP tools (`create-`, `update-`, `delete-`, `get-<name>`, `list-<plural>`), with input **and output** schemas and `structuredContent`; the five REST routes under `/api/<segment>` through `defineRoute` (and so the OpenAPI paths and components); the audit entity; and the Prisma models the kind owns. `src/kinds/index.ts` is the registry. The composition root, `registerDbTools`, `src/http/routes/index.ts`, the audit middleware's `ENTITY_BY_SEGMENT` and the stub-coverage test all read it, so none of them lists a kind by hand.
 
 - **Shared helpers:** `src/kinds/prisma-support.ts` (the client source that refuses the DB-less stubs, Prisma error → domain error), `src/kinds/prisma-works.ts` (the work kinds' adapter, below) and `src/kinds/memory-support.ts` (the in-memory adapters). `src/kinds/input.ts` parses loose input such as dates.
-- **No-database registration:** a kind's Prisma models are _not_ in `MODEL_NAMES` (`src/db/index.ts`). The adapter calls `registerPrismaModel(name)` on first use, which forwards the real model or installs a stub, before or after `initPrisma()`. The tables every kind shares (`CATALOG_MODELS`: Work, LibraryEntry, Review, Creator, CreatorRole, Contribution) are registered by `catalogClient()` and claimed by no kind.
+- **No-database registration:** a kind's Prisma models are *not* in `MODEL_NAMES` (`src/db/index.ts`). The adapter calls `registerPrismaModel(name)` on first use, which forwards the real model or installs a stub, before or after `initPrisma()`. The tables every kind shares (`CATALOG_MODELS`: Work, LibraryEntry, Review, Creator, CreatorRole, Contribution) are registered by `catalogClient()` and claimed by no kind.
 - **The normalised schema, mid-migration (#232 → #233).** A book, movie or game is a `Work` (title, description, `releasedOn DATE`) plus its detail row (`Book.workId`, with `(workId, kind)` keyed to `Work(id, kind)`), a `LibraryEntry` (status) and `Review`s; the API's `rating`/`review`/`ratedAt` come from those reviews (see Reviews below). Authors and content creators are `Creator`s with a `CreatorRole`; a book's authors are `Contribution`s. Public ids didn't change: a work is addressed by its detail row's id, an author is the creator with its id, and a content creator is found by `Creator.legacyContentCreatorId`. **Until #233, adapters write both shapes in one transaction and read the new one.** `createPrismaWorkRepository()` (`src/kinds/prisma-works.ts`) does that for any work kind; Authors and ContentCreators are hand-written. Several writes as one transaction go through `$writeTransaction` (`inTransaction()`), which sets the RLS claims inside it: the per-write claims wrapper can't group writes. `test/integration/catalog-integrity.test.ts` fails if the two shapes disagree or a `Work` has no detail row. Rollback: [docs/runbooks/catalog-expand-rollback.md](docs/runbooks/catalog-expand-rollback.md).
 - **Keeping a published contract:** the REST bodies and query default to the tool inputs made strict. A kind moved from TSOA overrides them in `http` with the shapes TSOA published (`src/kinds/tsoa-contract.ts` has the shared rating fields), so the spec doesn't move. Names default from `name`/`plural`/`label`; `typeName`, `typeNamePlural` and `keys` override them where a kind's surfaces have always said something else (VideoGames: `videoGames`, `game`; ContentCreators: `creators`, `cc`). Where the old controller documented more (summaries, extra statuses, parameter descriptions), `http.docs` and `http.idDescription` carry it; Authors is the example. Check with `build:spec`: the oasdiff gate must report nothing.
 - **Reviews (#238).** Anything a kind registers can be reviewed, and reviews accumulate. Every kind gets `GET`/`POST /api/<segment>/{id}/reviews` from the factory (`subjectReviewRoutes`, `src/reviews/routes.ts`); a review is then edited or deleted at `/api/reviews/{reviewId}`. The tools are `add-`, `list-`, `update-` and `delete-review`, with the subject given as `{ subject: '<kind name>', id }` (the enum comes from the registry). The rules are in `src/domain/review.ts`: a rating, some text or both, and `reviewedAt` defaults to now but can be backdated. A work's `rating`/`ratedAt` show the **newest rating given** and its `review` the **newest text**: `shownReview()` in the domain. A later note with no rating doesn't hide the last rating. Through a kind's fields, a new value goes on the newest review, and a clear clears the value where it is shown from; a review left with neither is deleted, so an older rating can show again. `minRating` compares the shown rating. That takes SQL (`worksRatedAtLeast`), so `createPrismaWorkRepository`'s `list` applies it, not `workWhere`. Each kind's `repositories.reviewTargets()` maps its public ids onto a review's `workId`/`creatorId` (`workReviewTargets(model, entity)` for a work kind). For work kinds it also copies what shows back onto the old-shape row (`syncShownReview`; #233 deletes that).
@@ -115,7 +109,6 @@ About six files, and no shared file beyond the registry line:
 Then `pnpm run bruno:sync` (spec, then the Bruno collection) and commit both. CI fails if either is stale.
 
 ### 2. REST routes and the OpenAPI spec (Zod-first)
-
 [ADR 0010](docs/adr/0010-zod-first-openapi.md): Zod is the single source of truth for request and response shapes. Every REST route is declared with the Zod route helper; TSOA is gone (retired one controller per PR, finished in #243).
 
 - `src/http/zod-route.ts` `defineRoute({ method, path, operationId, security, params, query, body, success, errors, handler })` registers the path in the OpenAPI registry (`src/openapi/registry.ts`), authenticates through `expressAuthentication` (`src/http/authentication.ts`; several `security` entries are alternatives), validates `params`/`query`/`body` (numbers in the path and query are coerced; failures are `400 { error }`), runs the handler, maps domain errors to statuses (`toHttpError` in `src/http/services.ts`: validation and conflict 400, not found 404, invalid state 409, expired 410, quota 429, unavailable 503), and outside production checks the result against the success schema (a mismatch is logged, and fails the request under test).
@@ -123,41 +116,32 @@ Then `pnpm run bruno:sync` (spec, then the Bruno collection) and commit both. CI
 - Keep the conventions the contract was published with: `.strict()` request bodies, `additionalProperties: false` on responses (`.openapi('Name', closed)`), component names via `.openapi('Name', { description })`, the same `operationId`s. Numbers get `format: double` automatically; use `.int()` only as a deliberate contract change. Don't `.describe()` a property that is a `$ref` (Zod wraps it in `allOf`); a parameter's description goes in `{ param: { description } }`.
 
 `pnpm run build:spec` runs `scripts/generate-openapi.ts`, which writes `openapi/openapi.json` from the registry (deterministic: paths and components in declaration order), then regenerates the client.
-
 - **`openapi/openapi.json` is committed.** It is the REST contract `bryandebaun.dev` is built against, so a change to it must be visible in review. CI regenerates it and fails if the result differs from the committed file (issue #203): after changing a route's path, params, security or schemas, run `build:spec` and commit the spec with the change. The server serves it at `/docs/swagger.json`. The oasdiff gate ("Breaking REST contract changes") flags breaking changes against `main`.
 
 **The published client (issue #205).** `build:spec` also regenerates `packages/mcp-client/src/api-client.ts` (gitignored) from the committed spec. Together with the hand-written `createMcpClient` factory (`packages/mcp-client/src/client.ts`, which owns the gateway-key/JWT header rules), it is published to npm as `@bryandebaun/mcp-client`, which is what `bryandebaun.dev` depends on. `.github/workflows/publish-mcp-client.yml` publishes on push to `main` via npm trusted publishing (no token); `scripts/next-mcp-client-version.sh` picks the version by diffing the spec against the last `mcp-client-v*` tag (breaking → major, other spec change → minor, package-only → patch). PR CI compiles the package (`pnpm run client:build`), and `test/mcp-client/` covers the factory. One-time setup and versioning details: [packages/mcp-client/README.md](packages/mcp-client/README.md).
 
 ### 3. Transport selection (stdio vs HTTP)
-
 `src/index.ts` picks a transport using the pure, unit-tested helper `decideTransport()` in [src/transport-selection.ts](src/transport-selection.ts):
-
 - `MCP_TRANSPORT=stdio|http` forces it; otherwise production+PORT → HTTP, stdin-attached+PORT → stdio (VS Code LocalProcess), PORT alone → HTTP, nothing → stdio.
 - stdio mode connects a `StdioServerTransport`. HTTP mode calls `startHttpServer()`.
 
 ### 4. HTTP server lifecycle (hosted mode)
-
 [src/http/server.ts](src/http/server.ts) `startHttpServer()` is built for fast cold-starts on Render:
-
 - Binds the port early with only liveness/readiness/metrics routes.
 - Registers the **MCP HTTP transport at `/mcp` immediately** (no DB dependency) — and a WebSocket transport at `/mcp/ws` when `MCP_API_KEY` is set.
 - Then lazily `initPrisma()` and registers DB-dependent routes; flips the **readiness** flag (`src/http/readiness.ts`) only after DB init succeeds. `EARLY_START` runs this in the background so the listener resolves immediately.
 
 ### 5. Prisma: lazy init with stub fallback
-
 [src/db/index.ts](src/db/index.ts) exports a shared mutable `prisma` object. `initPrisma()` either populates it with a real `PrismaClient` (via the `@prisma/adapter-pg` Postgres adapter) or, **when `DATABASE_URL` is unset / client unavailable, fills it with no-op stubs** (reads return empty, writes throw). This lets the server and the GitHub-only tooling run without a database. Tool code that still uses `prisma` directly should assume it may be a stub in non-DB environments. Repository adapters must not: they check `databaseUnavailableReason()` and throw `UnavailableError` instead (see section 1).
 
 ### 6. Configuration is centralized
-
 [src/config.ts](src/config.ts) is the **only** place that reads `process.env`. It Zod-validates all env vars and `process.exit(1)`s on invalid config. Import it for its side effect (dotenv load + validation) before other modules — `src/index.ts` imports it first. Everywhere else, read from the exported `config` object, never `process.env`.
 
 ### 7. Security layers
-
 - `mcpAuthMiddleware` ([src/http/middleware/mcp-auth.ts](src/http/middleware/mcp-auth.ts)): when `MCP_API_KEY` is set, the gateway key is required on DB-dependent `/api/*` routes and `/mcp`, via either `Authorization: Bearer <MCP_API_KEY>` (pure MCP clients) or the `X-Mcp-Api-Key` header (first-class second factor for callers whose `Authorization` already carries a Supabase user JWT).
 - `security: [{ jwt: ['admin'] }]` on a Zod route: Supabase-issued JWT verification (`src/auth/jwt.ts`) for user/admin REST endpoints, via `expressAuthentication`.
 
 ### 8. Observability
-
 - **Logging:** [src/logger.ts](src/logger.ts) is a pino-backed structured logger (pretty in dev, JSON in prod, silent in tests). Use `logger.{debug,info,warn,error}` — never `console.*` (enforced by eslint `no-console`, except `config.ts`/`logger.ts`). It exposes a single error choke point via `setErrorReporter`.
 - **Error alerting:** [src/sentry.ts](src/sentry.ts) `initSentry()` (called first in `index.ts`) is a no-op unless `SENTRY_DSN` is set. When enabled it bridges every `logger.error` to Sentry and captures process-level uncaught errors. Secrets are scrubbed in `beforeSend`.
 - **Metrics:** prom-client at `/metrics`.

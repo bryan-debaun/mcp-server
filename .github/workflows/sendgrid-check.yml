@@ -1,44 +1,44 @@
 name: SendGrid Config Check
 
 on:
-    push:
-        branches:
-            - main
-    workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-    sendgrid-check:
-        name: SendGrid config and integration check
-        runs-on: ubuntu-latest
-        if: github.repository == 'bryan-debaun/mcp-server'
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v7
+  sendgrid-check:
+    name: SendGrid config and integration check
+    runs-on: ubuntu-latest
+    if: github.repository == 'bryan-debaun/mcp-server'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
 
-            - name: Install pnpm
-              uses: pnpm/action-setup@v6
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
 
-            - name: Use Node.js 24
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: "pnpm"
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'pnpm'
 
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-            - name: Ensure SendGrid secrets are present
-              env:
-                  SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-                  SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
-              run: |
-                  if [ -z "$SENDGRID_API_KEY" ]; then echo 'Missing SENDGRID_API_KEY'; exit 1; fi
-                  if [ -z "$SENDER_EMAIL" ]; then echo 'Missing SENDER_EMAIL'; exit 1; fi
-                  echo 'SendGrid secrets present.'
+      - name: Ensure SendGrid secrets are present
+        env:
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+        run: |
+          if [ -z "$SENDGRID_API_KEY" ]; then echo 'Missing SENDGRID_API_KEY'; exit 1; fi
+          if [ -z "$SENDER_EMAIL" ]; then echo 'Missing SENDER_EMAIL'; exit 1; fi
+          echo 'SendGrid secrets present.'
 
-            - name: Run SendGrid integration test (gated)
-              env:
-                  CI_SENDGRID_CHECK: "true"
-                  SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
-                  SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
-              run: pnpm exec vitest run test/integration/sendgrid-config.test.ts
+      - name: Run SendGrid integration test (gated)
+        env:
+          CI_SENDGRID_CHECK: 'true'
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+        run: pnpm exec vitest run test/integration/sendgrid-config.test.ts

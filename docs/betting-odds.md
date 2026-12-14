@@ -8,15 +8,15 @@ Set `ODDS_API_KEY` (free tier at the-odds-api.com). When unset, the API-backed t
 
 ## Tools
 
-| Tool               | API? | Purpose                                                                     |
-| ------------------ | ---- | --------------------------------------------------------------------------- |
-| `list-sports`      | yes  | In-season sports + their keys (e.g. `basketball_nba`)                       |
-| `list-events`      | yes  | Upcoming events for a sport                                                 |
-| `get-odds`         | yes  | A game's odds across books (incl. DraftKings); `markets=h2h,spreads,totals` |
-| `devig`            | no   | Strip vig from a market → fair probabilities + book hold                    |
-| `find-positive-ev` | yes  | Prices that beat the no-vig **consensus** across books                      |
-| `find-arbitrage`   | yes  | Cross-book h2h arbitrage (best price per side summing < 100%)               |
-| `build-parlay`     | no   | Combine legs → combined odds, implied/fair prob, EV                         |
+| Tool | API? | Purpose |
+|------|------|---------|
+| `list-sports` | yes | In-season sports + their keys (e.g. `basketball_nba`) |
+| `list-events` | yes | Upcoming events for a sport |
+| `get-odds` | yes | A game's odds across books (incl. DraftKings); `markets=h2h,spreads,totals` |
+| `devig` | no | Strip vig from a market → fair probabilities + book hold |
+| `find-positive-ev` | yes | Prices that beat the no-vig **consensus** across books |
+| `find-arbitrage` | yes | Cross-book h2h arbitrage (best price per side summing < 100%) |
+| `build-parlay` | no | Combine legs → combined odds, implied/fair prob, EV |
 
 **Honesty built in:** `build-parlay` always returns a caveat (parlays compound vig, assume independent legs, and correlated legs get limited/voided); `find-positive-ev`/`find-arbitrage` note they're most reliable for h2h and that lines move — verify before acting. Markets are sharp; these tools surface candidates, not guaranteed edges.
 
@@ -40,7 +40,7 @@ Closing-line value is the primary intuition-vs-AI signal (#127). Capturing it:
 
 DraftKings has **no public bet-placement (or pre-filled bet-slip) API**, and automated real-money wagering is out of scope by design. The flow is human-in-the-loop:
 
-1. **`prepare-bet-slip`** (no network, no DB) — turn a single bet or parlay legs into a ready-to-replicate slip: combined odds, implied/fair prob, EV, potential payout, the parlay caveat, a best-effort **DraftKings link** (a navigation aid to the league page — _not_ a pre-filled slip), and a `draftBet` object with the exact `create-bet` args (source + AI metadata preserved).
+1. **`prepare-bet-slip`** (no network, no DB) — turn a single bet or parlay legs into a ready-to-replicate slip: combined odds, implied/fair prob, EV, potential payout, the parlay caveat, a best-effort **DraftKings link** (a navigation aid to the league page — *not* a pre-filled slip), and a `draftBet` object with the exact `create-bet` args (source + AI metadata preserved).
 2. **You place it manually** on DraftKings and tap confirm.
 3. **Log it:** call `create-bet` with the returned `draftBet` (status `PENDING`).
 4. **Reconcile:** `get-scores sport=… daysFrom=1` (results feed) → `settle-bet { id, status, payout? }` (payout auto-computed on a win). `bet-analytics` then refreshes CLV/ROI by source.

@@ -31,81 +31,81 @@ name: Uptime Monitor
 #     knowing before trusting it.
 
 on:
-    schedule:
-        - cron: "*/10 * * * *"
-    workflow_dispatch: # so you can prove it works without waiting for the cron
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # so you can prove it works without waiting for the cron
 
 concurrency:
-    group: uptime-monitor
-    cancel-in-progress: true
+  group: uptime-monitor
+  cancel-in-progress: true
 
 jobs:
-    probe:
-        runs-on: ubuntu-latest
-        # Must exceed the two curl budgets below (240s warm-up + 120s measured =
-        # 360s) plus the metrics snapshot, or the job gets killed mid-probe and
-        # reports a failure that says nothing. 5 minutes was enough for the old
-        # single request and is not enough now.
-        timeout-minutes: 10
-        env:
-            BASE: https://bad-mcp.onrender.com
-        steps:
-            - name: Probe /healthz?deep=1
-              id: probe
-              run: |
-                  # WARM FIRST, THEN MEASURE.
-                  #
-                  # The first request may have to boot a spun-down instance, and that is
-                  # not an outage — it is Render's free tier behaving as documented. A
-                  # measured cold start took over 150s, so the old single 120s attempt
-                  # failed on a service that was perfectly healthy 30 seconds later.
-                  #
-                  # So: request one wakes the instance and its result is discarded
-                  # entirely. Request two is the one that decides pass/fail. If the
-                  # service is genuinely down, both fail and this still reports it —
-                  # this suppresses the false positive, not the real signal.
-                  warm_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 240 "$BASE/healthz?deep=1" || true)
-                  echo "Warm-up request returned ${warm_code:-000} (ignored; boots a spun-down instance)"
+  probe:
+    runs-on: ubuntu-latest
+    # Must exceed the two curl budgets below (240s warm-up + 120s measured =
+    # 360s) plus the metrics snapshot, or the job gets killed mid-probe and
+    # reports a failure that says nothing. 5 minutes was enough for the old
+    # single request and is not enough now.
+    timeout-minutes: 10
+    env:
+      BASE: https://bad-mcp.onrender.com
+    steps:
+      - name: Probe /healthz?deep=1
+        id: probe
+        run: |
+          # WARM FIRST, THEN MEASURE.
+          #
+          # The first request may have to boot a spun-down instance, and that is
+          # not an outage — it is Render's free tier behaving as documented. A
+          # measured cold start took over 150s, so the old single 120s attempt
+          # failed on a service that was perfectly healthy 30 seconds later.
+          #
+          # So: request one wakes the instance and its result is discarded
+          # entirely. Request two is the one that decides pass/fail. If the
+          # service is genuinely down, both fail and this still reports it —
+          # this suppresses the false positive, not the real signal.
+          warm_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 240 "$BASE/healthz?deep=1" || true)
+          echo "Warm-up request returned ${warm_code:-000} (ignored; boots a spun-down instance)"
 
-                  body=$(mktemp)
-                  # `|| echo 000` on its own appends to curl's own '000' on failure,
-                  # which is where the confusing `returned 000000` in the old alerts
-                  # came from. Capture the exit status separately instead.
-                  code=$(curl -s -o "$body" -w '%{http_code}' --max-time 120 "$BASE/healthz?deep=1") || code=000
-                  echo "http_code=$code" >> "$GITHUB_OUTPUT"
-                  echo "### Health probe" >> "$GITHUB_STEP_SUMMARY"
-                  echo "Warm-up: \`${warm_code:-000}\` · Measured: \`$code\`" >> "$GITHUB_STEP_SUMMARY"
-                  echo '```json' >> "$GITHUB_STEP_SUMMARY"
-                  head -c 2000 "$body" >> "$GITHUB_STEP_SUMMARY"
-                  echo '' >> "$GITHUB_STEP_SUMMARY"
-                  echo '```' >> "$GITHUB_STEP_SUMMARY"
+          body=$(mktemp)
+          # `|| echo 000` on its own appends to curl's own '000' on failure,
+          # which is where the confusing `returned 000000` in the old alerts
+          # came from. Capture the exit status separately instead.
+          code=$(curl -s -o "$body" -w '%{http_code}' --max-time 120 "$BASE/healthz?deep=1") || code=000
+          echo "http_code=$code" >> "$GITHUB_OUTPUT"
+          echo "### Health probe" >> "$GITHUB_STEP_SUMMARY"
+          echo "Warm-up: \`${warm_code:-000}\` · Measured: \`$code\`" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          head -c 2000 "$body" >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-                  if [ "$code" != "200" ]; then
-                    echo "::error::/healthz?deep=1 returned $code on the measured request (warm-up: ${warm_code:-000})"
-                    # Name the usual suspects so the failure email is actionable on its
-                    # own, without needing to open the runbook first.
-                    echo "  - 503 with db:error      -> Supabase project paused or unreachable"
-                    echo "  - 503 with migrations    -> schema behind the code; check Render's Docker Command field is empty"
-                    echo "  - 000 on BOTH requests   -> genuinely down; a cold start alone can no longer cause this"
-                    echo "  - 000 measured, 200 warm -> instance died between requests, or a >120s stall while warm"
-                    echo "  - HTML instead of JSON   -> Cloudflare challenge page, not the app"
-                    echo "See docs/runbooks/incident-response.md"
-                    exit 1
-                  fi
-                  echo "OK ($code)"
+          if [ "$code" != "200" ]; then
+            echo "::error::/healthz?deep=1 returned $code on the measured request (warm-up: ${warm_code:-000})"
+            # Name the usual suspects so the failure email is actionable on its
+            # own, without needing to open the runbook first.
+            echo "  - 503 with db:error      -> Supabase project paused or unreachable"
+            echo "  - 503 with migrations    -> schema behind the code; check Render's Docker Command field is empty"
+            echo "  - 000 on BOTH requests   -> genuinely down; a cold start alone can no longer cause this"
+            echo "  - 000 measured, 200 warm -> instance died between requests, or a >120s stall while warm"
+            echo "  - HTML instead of JSON   -> Cloudflare challenge page, not the app"
+            echo "See docs/runbooks/incident-response.md"
+            exit 1
+          fi
+          echo "OK ($code)"
 
-            # Metrics are exposed but nothing scrapes them (gap #8). This is not a
-            # time-series database, but capturing the counters in the run summary gives
-            # ~90 days of history in the Actions UI for free — enough to answer "when
-            # did auth failures start climbing?", which is what the gap was really about.
-            - name: Snapshot key counters
-              if: always() && steps.probe.outputs.http_code == '200'
-              run: |
-                  m=$(curl -s --max-time 60 "$BASE/metrics" || true)
-                  {
-                    echo "### Counters"
-                    echo '```'
-                    echo "$m" | grep -E '^(auth_subject_unresolved_total|mcp_auth_failures_total|service_role_bypass_total|http_requests_total\{.*status="5) ' || echo '(none non-zero)'
-                    echo '```'
-                    echo "_Counters reset on every restart/cold start — read them as 'since last boot', not cumulative._"
-                  } >> "$GITHUB_STEP_SUMMARY"
+      # Metrics are exposed but nothing scrapes them (gap #8). This is not a
+      # time-series database, but capturing the counters in the run summary gives
+      # ~90 days of history in the Actions UI for free — enough to answer "when
+      # did auth failures start climbing?", which is what the gap was really about.
+      - name: Snapshot key counters
+        if: always() && steps.probe.outputs.http_code == '200'
+        run: |
+          m=$(curl -s --max-time 60 "$BASE/metrics" || true)
+          {
+            echo "### Counters"
+            echo '```'
+            echo "$m" | grep -E '^(auth_subject_unresolved_total|mcp_auth_failures_total|service_role_bypass_total|http_requests_total\{.*status="5) ' || echo '(none non-zero)'
+            echo '```'
+            echo "_Counters reset on every restart/cold start — read them as 'since last boot', not cumulative._"
+          } >> "$GITHUB_STEP_SUMMARY"

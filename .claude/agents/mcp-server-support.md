@@ -1,5 +1,4 @@
 ---
-
 name: mcp-server-support
 description: Clarifies requirements, gathers context, reproduces bugs, and prepares well-formed handoffs for the MCP Server. Use when requirements are ambiguous, a bug needs reproduction steps, an issue needs refinement before implementation, or a decision/approach needs a second opinion. Read-only — investigates and refines, does not edit code.
 model: sonnet
@@ -41,7 +40,6 @@ gh pr list --repo bryan-debaun/mcp-server --state closed --limit 10
 Use the Grep/Glob tools (not raw Select-String) to locate where an env var, route, or tool is used.
 
 **Key entry points:**
-
 - `src/index.ts` — startup + transport selection
 - `src/tools/index.ts` — all registered MCP tools; `src/composition.ts` — the use cases both tools and routes call
 - `src/http/server.ts` — HTTP app factory, route registration order, readiness timing
@@ -67,7 +65,6 @@ Use the Grep/Glob tools (not raw Select-String) to locate where an env var, rout
 ## Handoff Templates
 
 ### → mcp-server-coder
-
 ```
 **Issue:** #N — https://github.com/bryan-debaun/mcp-server/issues/N
 **Summary:** [1–2 sentence problem + proposed fix]
@@ -79,7 +76,6 @@ Use the Grep/Glob tools (not raw Select-String) to locate where an env var, rout
 ```
 
 ### → mcp-server-tester
-
 ```
 **Issue:** #N
 **Branch / files changed:** [branch + modified .ts files]
@@ -91,14 +87,14 @@ Use the Grep/Glob tools (not raw Select-String) to locate where an env var, rout
 
 ## Common Context to Gather
 
-| Scenario            | What to check                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| Auth issue          | `src/auth/jwt.ts`, `src/http/middleware/mcp-auth.ts`, `OIDC_JWKS_URL`                    |
-| MCP tool not found  | `src/tools/index.ts` (registration), `src/server.ts`, tool schema `description` field    |
-| Route returns 404   | `src/http/server.ts` (registration order), `registerDbDependentRoutes()` timing          |
-| DB error at startup | `src/db/index.ts` stub contract, `DATABASE_URL` set?, Prisma generated?                  |
+| Scenario | What to check |
+|----------|---------------|
+| Auth issue | `src/auth/jwt.ts`, `src/http/middleware/mcp-auth.ts`, `OIDC_JWKS_URL` |
+| MCP tool not found | `src/tools/index.ts` (registration), `src/server.ts`, tool schema `description` field |
+| Route returns 404 | `src/http/server.ts` (registration order), `registerDbDependentRoutes()` timing |
+| DB error at startup | `src/db/index.ts` stub contract, `DATABASE_URL` set?, Prisma generated? |
 | Spotify not polling | `src/adapters/spotify/spotify-adapter.ts`, `SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN` set? |
-| Admin route 403     | `INTERNAL_ADMIN_KEY`, `ADMIN_IP_ALLOWLIST`, `ADMIN_DEBUG_ENABLED` all required           |
+| Admin route 403 | `INTERNAL_ADMIN_KEY`, `ADMIN_IP_ALLOWLIST`, `ADMIN_DEBUG_ENABLED` all required |
 
 ## Coordinating with other agents
 

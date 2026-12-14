@@ -22,11 +22,11 @@ consequences follow, and they drive the whole design:
 
 Credentials live in Doppler `bad-mcp/dev` and never in the repo:
 
-| Var                               | For                                                       |
-| --------------------------------- | --------------------------------------------------------- |
-| `LOGTO_TENANT_ID`                 | issuer + Management API URLs are derived from this        |
+| Var | For |
+|---|---|
+| `LOGTO_TENANT_ID` | issuer + Management API URLs are derived from this |
 | `LOGTO_M2M_CLIENT_ID` / `_SECRET` | machine-to-machine app with "Logto Management API access" |
-| `LOGTO_WEB_CLIENT_ID` / `_SECRET` | client application — **only** needed to mint user tokens  |
+| `LOGTO_WEB_CLIENT_ID` / `_SECRET` | client application — **only** needed to mint user tokens |
 
 ```powershell
 pnpm run env:pull        # or run commands under `doppler run --`
@@ -72,7 +72,7 @@ Both were discovered the hard way during the #153 spike:
 - **The client application performs the exchange, not the M2M app.** Attempting
   it as the M2M app returns `requested grant type is not allowed for this client`.
 - **"Allow token exchange" is off by default** on new applications. Console →
-  Applications → _(the client app)_ → Token exchange.
+  Applications → *(the client app)* → Token exchange.
 
 ## Tenant prerequisites
 

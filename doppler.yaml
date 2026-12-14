@@ -11,5 +11,5 @@
 #
 # Docs: https://docs.doppler.com/docs/cli  •  See docs/secrets-doppler.md
 setup:
-    project: bad-mcp
-    config: dev
+  project: bad-mcp
+  config: dev

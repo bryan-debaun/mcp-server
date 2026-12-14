@@ -17,6 +17,6 @@ export default defineConfig({
     },
     migrations: {
         // Seed command used by `prisma db seed`
-        seed: 'node --loader ts-node/esm prisma/seed.ts',
+        seed: "node --loader ts-node/esm prisma/seed.ts",
     },
 })

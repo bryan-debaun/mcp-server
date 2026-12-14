@@ -15,10 +15,16 @@
             "type": "boolean"
         },
         "progress_ms": {
-            "type": ["integer", "null"]
+            "type": [
+                "integer",
+                "null"
+            ]
         },
         "track": {
-            "type": ["object", "null"],
+            "type": [
+                "object",
+                "null"
+            ],
             "properties": {
                 "id": {
                     "type": "string"
@@ -33,16 +39,27 @@
                     }
                 },
                 "album": {
-                    "type": ["string", "null"]
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 },
                 "duration_ms": {
                     "type": "integer"
                 }
             },
-            "required": ["id", "title", "artists", "duration_ms"]
+            "required": [
+                "id",
+                "title",
+                "artists",
+                "duration_ms"
+            ]
         },
         "device": {
-            "type": ["object", "null"],
+            "type": [
+                "object",
+                "null"
+            ],
             "properties": {
                 "id": {
                     "type": "string"
@@ -58,12 +75,27 @@
             }
         },
         "repeat_state": {
-            "type": ["string", "null"],
-            "enum": ["track", "context", "off", null]
+            "type": [
+                "string",
+                "null"
+            ],
+            "enum": [
+                "track",
+                "context",
+                "off",
+                null
+            ]
         },
         "shuffle_state": {
-            "type": ["boolean", "null"]
+            "type": [
+                "boolean",
+                "null"
+            ]
         }
     },
-    "required": ["source", "timestamp", "is_playing"]
+    "required": [
+        "source",
+        "timestamp",
+        "is_playing"
+    ]
 }

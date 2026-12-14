@@ -1,5 +1,4 @@
 ---
-
 name: mcp-server-tester
 description: Writes and runs Vitest tests for the MCP Server — MCP tool handlers, Express/Zod routes, auth, Prisma, and adapters. Use for adding unit/integration tests, diagnosing test failures, improving coverage, and setting up mocks.
 model: sonnet
@@ -50,73 +49,51 @@ test/
 ## Mocking Conventions
 
 ### Prisma (note the `.js` specifier in the mock path)
-
 ```ts
 vi.mock('../../src/db/index.js', () => ({
-    prisma: {
-        book: {
-            findMany: vi.fn(),
-            findUnique: vi.fn(),
-            create: vi.fn(),
-            update: vi.fn(),
-            delete: vi.fn(),
-        },
-        // add model stubs as needed
-    },
-    initPrisma: vi.fn().mockResolvedValue(undefined),
-    prismaReady: vi.fn().mockResolvedValue(undefined),
-}))
+  prisma: {
+    book: { findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    // add model stubs as needed
+  },
+  initPrisma: vi.fn().mockResolvedValue(undefined),
+  prismaReady: vi.fn().mockResolvedValue(undefined),
+}));
 ```
 
 ### `fetch` (Spotify, SendGrid, GitHub API)
-
 ```ts
-const fetchMock = vi.fn()
-vi.stubGlobal('fetch', fetchMock)
-fetchMock.mockResolvedValue({
-    ok: true,
-    json: async () => ({}),
-    text: async () => '',
-})
+const fetchMock = vi.fn();
+vi.stubGlobal('fetch', fetchMock);
+fetchMock.mockResolvedValue({ ok: true, json: async () => ({}), text: async () => '' });
 ```
 
 ### GitHub CLI (`gh`)
-
 ```ts
-vi.mock('child_process', () => ({
-    execSync: vi.fn().mockReturnValue(Buffer.from('[]')),
-}))
+vi.mock('child_process', () => ({ execSync: vi.fn().mockReturnValue(Buffer.from('[]')) }));
 ```
 
 ### Config (preferred over stubbing process.env)
-
 Mock the centralized config module rather than `process.env`:
-
 ```ts
-vi.mock('../../src/config.js', () => ({
-    config: { security: { mcpApiKey: 'test-key' } /* ... */ },
-}))
+vi.mock('../../src/config.js', () => ({ config: { security: { mcpApiKey: 'test-key' }, /* ... */ } }));
 ```
 When you must set env directly, use `vi.stubEnv` + `vi.unstubAllEnvs()` in `afterEach`.
 
 ## Test Writing Rules
 
 ### Always
-
 - Reset mocks in `beforeEach`/`afterEach` (`vi.clearAllMocks()` or per-mock `.mockReset()`).
 - Test error paths: missing params, invalid Zod input, service unavailable, DB missing/stubbed.
 - Test auth both ways: valid bearer token, and missing/wrong token when `MCP_API_KEY` is set.
 - Name tests by observable behavior: `it('returns 401 when MCP_API_KEY is set and token is missing')`.
 
 ### Never
-
 - No real network calls in unit tests — mock `fetch`, `gh`, and external SDKs.
 - Don't hardcode ports; use `0` + `server.address().port` for HTTP tests.
 - Don't `.skip()` without a comment + linked issue.
 - Don't assert on log output as the primary assertion — assert return values, status codes, DB calls.
 
 ### Integration tests
-
 - Gate with env flags: `if (!process.env.RUN_DB_INTEGRATION) { it.skip(...) }`.
 - Reference `test/integration/github-projects.test.ts` for the pattern.
 - Clean up test data in `afterAll` — never leave orphaned records in shared DBs.

@@ -16,8 +16,8 @@ This replaces the previous Postman collection (issue #8). Postman moved free col
 2. **Open Collection** → select `tools/bruno/`.
 3. Pick an environment (top-right): `prod` (`https://bad-mcp.onrender.com`), `preview`, or `local` (`http://localhost:8080`).
 4. Set the environment's secret variables (they're intentionally **not** committed):
-    - `apiKey` — the MCP gateway key (`MCP_API_KEY`). Required on all `/api/*` reads and writes.
-    - `token` — an admin Supabase JWT. Required for create/update/delete and for reading article drafts.
+   - `apiKey` — the MCP gateway key (`MCP_API_KEY`). Required on all `/api/*` reads and writes.
+   - `token` — an admin Supabase JWT. Required for create/update/delete and for reading article drafts.
 5. Send requests. Reads send `X-Mcp-Api-Key: {{apiKey}}`; writes send `Authorization: Bearer {{token}}`.
 
 > The `/docs/swagger.json` endpoint is also gateway-key-gated in deployed environments, so fetch it with `apiKey` set (or use Swagger UI at `/docs`).
