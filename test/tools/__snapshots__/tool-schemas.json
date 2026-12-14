@@ -575,6 +575,10 @@
           "description": "IMDB ID (optional, must be unique)",
           "type": "string"
         },
+        "tmdbId": {
+          "description": "TMDB ID (optional, must be unique); lookup-title gives it",
+          "type": "string"
+        },
         "releasedAt": {
           "description": "Release date (ISO 8601 format)",
           "type": "string"
@@ -1774,6 +1778,34 @@
     }
   },
   {
+    "name": "lookup-title",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame",
+            "album"
+          ],
+          "description": "What is being added: book, movie, videogame or album"
+        },
+        "id": {
+          "type": "string",
+          "description": "A suggestion's lookupId: an ISBN (10 or 13) for a book, a TMDB id for a movie, an IGDB id for a game, a MusicBrainz release-group id for an album"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "prepare-bet-slip",
     "inputSchema": {
       "type": "object",
@@ -1935,6 +1967,34 @@
       "required": [
         "id",
         "status"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "suggest-titles",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame",
+            "album"
+          ],
+          "description": "What is being added: book, movie, videogame or album"
+        },
+        "query": {
+          "type": "string",
+          "description": "A title, or the start of one"
+        }
+      },
+      "required": [
+        "kind",
+        "query"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -2414,6 +2474,10 @@
         },
         "imdbId": {
           "description": "IMDB ID (must be unique)",
+          "type": "string"
+        },
+        "tmdbId": {
+          "description": "TMDB ID (must be unique)",
           "type": "string"
         },
         "releasedAt": {

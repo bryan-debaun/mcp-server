@@ -14,27 +14,26 @@ Getting started
 
 1. Install Terraform (>=1.5) and set the `SUPABASE_ACCESS_TOKEN` environment variable:
 
-   ```bash
-   export SUPABASE_ACCESS_TOKEN="<your-token>"
-   # or set in CI provider secrets
-   ```
+    ```bash
+    export SUPABASE_ACCESS_TOKEN="<your-token>"
+    # or set in CI provider secrets
+    ```
 
 2. Initialize Terraform:
 
-   ```bash
-   cd infra/supabase
-   terraform init
-   ```
+    ```bash
+    cd infra/supabase
+    terraform init
+    ```
 
 3. (Optional) Review with `terraform plan -var "project_name=mcp-server"` and then apply with `terraform apply -var "project_name=mcp-server"`.
 
 4. After `apply`, extract outputs and add to Render/GitHub secrets:
-
-   - `database_url` -> `DATABASE_URL`
-   - `service_role_key` -> `SUPABASE_SECRET_KEY` (preferred) — legacy `SUPABASE_SERVICE_ROLE_KEY` still accepted
-   - `jwks_url` -> `OIDC_JWKS_URL`
-   - `project_public_url` -> `PUBLIC_SUPABASE_URL`
-   - `anon_key` -> `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred) — legacy `SUPABASE_ANON_KEY` still accepted
+    - `database_url` -> `DATABASE_URL`
+    - `service_role_key` -> `SUPABASE_SECRET_KEY` (preferred) — legacy `SUPABASE_SERVICE_ROLE_KEY` still accepted
+    - `jwks_url` -> `OIDC_JWKS_URL`
+    - `project_public_url` -> `PUBLIC_SUPABASE_URL`
+    - `anon_key` -> `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred) — legacy `SUPABASE_ANON_KEY` still accepted
 
 Provider & resources
 

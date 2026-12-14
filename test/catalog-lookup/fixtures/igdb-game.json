@@ -1,0 +1,72 @@
+[
+    {
+        "id": 113112,
+        "cover": {
+            "id": 525627,
+            "image_id": "cob9kr"
+        },
+        "first_release_date": 1600300800,
+        "involved_companies": [
+            {
+                "id": 258983,
+                "company": {
+                    "id": 928,
+                    "name": "Supergiant Games"
+                },
+                "developer": true
+            },
+            {
+                "id": 258984,
+                "company": {
+                    "id": 27224,
+                    "name": "Netflix"
+                },
+                "developer": false
+            },
+            {
+                "id": 265600,
+                "company": {
+                    "id": 9691,
+                    "name": "Secret 6"
+                },
+                "developer": false
+            }
+        ],
+        "name": "Hades",
+        "platforms": [
+            {
+                "id": 169,
+                "name": "Xbox Series X|S"
+            },
+            {
+                "id": 48,
+                "name": "PlayStation 4"
+            },
+            {
+                "id": 6,
+                "name": "PC (Microsoft Windows)"
+            },
+            {
+                "id": 39,
+                "name": "iOS"
+            },
+            {
+                "id": 167,
+                "name": "PlayStation 5"
+            },
+            {
+                "id": 14,
+                "name": "Mac"
+            },
+            {
+                "id": 49,
+                "name": "Xbox One"
+            },
+            {
+                "id": 130,
+                "name": "Nintendo Switch"
+            }
+        ],
+        "summary": "A rogue-lite hack and slash dungeon crawler in which Zagreus, son of Hades the Greek god of the dead, attempts to escape his home and his oppressive father by fighting the souls of the dead through the various layers of the ever-shifting underworld, while getting to know and forging relationships with its inhabitants."
+    }
+]

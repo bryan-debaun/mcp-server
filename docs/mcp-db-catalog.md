@@ -14,7 +14,7 @@ This document describes the MCP tools for managing a book catalog database with 
 ### Relationships
 
 - Books can have multiple authors
-- Authors can have multiple books  
+- Authors can have multiple books
 - Users can rate books (one rating per user per book)
 - Ratings, books, and authors track who created them
 
@@ -36,26 +36,26 @@ List books with optional filtering and pagination.
 
 ```json
 {
-  "books": [
-    {
-      "id": 1,
-      "title": "The Way of Kings",
-      "description": "Epic fantasy novel...",
-      "isbn": "978-0765326355",
-      "publishedAt": "2010-08-31",
-      "averageRating": 9.5,
-      "ratingCount": 2,
-      "authors": [
+    "books": [
         {
-          "id": 1,
-          "name": "Brandon Sanderson"
+            "id": 1,
+            "title": "The Way of Kings",
+            "description": "Epic fantasy novel...",
+            "isbn": "978-0765326355",
+            "publishedAt": "2010-08-31",
+            "averageRating": 9.5,
+            "ratingCount": 2,
+            "authors": [
+                {
+                    "id": 1,
+                    "name": "Brandon Sanderson"
+                }
+            ],
+            "createdAt": "2026-02-01T...",
+            "createdBy": 1
         }
-      ],
-      "createdAt": "2026-02-01T...",
-      "createdBy": 1
-    }
-  ],
-  "total": 3
+    ],
+    "total": 3
 }
 ```
 
@@ -78,32 +78,32 @@ Get detailed information about a specific book including authors and ratings.
 
 ```json
 {
-  "id": 1,
-  "title": "The Way of Kings",
-  "description": "Epic fantasy novel...",
-  "isbn": "978-0765326355",
-  "publishedAt": "2010-08-31",
-  "authors": [
-    {
-      "id": 1,
-      "name": "Brandon Sanderson",
-      "bio": "American fantasy writer...",
-      "website": "https://brandonsanderson.com"
-    }
-  ],
-  "ratings": [
-    {
-      "id": 1,
-      "rating": 10,
-      "review": "Amazing book!",
-      "userId": 1,
-      "createdAt": "2026-02-01T..."
-    }
-  ],
-  "averageRating": 9.5,
-  "totalRatings": 2,
-  "createdAt": "2026-02-01T...",
-  "createdBy": 1
+    "id": 1,
+    "title": "The Way of Kings",
+    "description": "Epic fantasy novel...",
+    "isbn": "978-0765326355",
+    "publishedAt": "2010-08-31",
+    "authors": [
+        {
+            "id": 1,
+            "name": "Brandon Sanderson",
+            "bio": "American fantasy writer...",
+            "website": "https://brandonsanderson.com"
+        }
+    ],
+    "ratings": [
+        {
+            "id": 1,
+            "rating": 10,
+            "review": "Amazing book!",
+            "userId": 1,
+            "createdAt": "2026-02-01T..."
+        }
+    ],
+    "averageRating": 9.5,
+    "totalRatings": 2,
+    "createdAt": "2026-02-01T...",
+    "createdBy": 1
 }
 ```
 
@@ -176,8 +176,8 @@ Delete a book from the catalog. Also removes all associated BookAuthor relations
 
 ```json
 {
-  "success": true,
-  "message": "Book deleted successfully"
+    "success": true,
+    "message": "Book deleted successfully"
 }
 ```
 
@@ -201,18 +201,18 @@ List authors with optional search and pagination.
 
 ```json
 {
-  "authors": [
-    {
-      "id": 1,
-      "name": "Brandon Sanderson",
-      "bio": "American fantasy writer...",
-      "website": "https://brandonsanderson.com",
-      "bookCount": 2,
-      "createdAt": "2026-02-01T...",
-      "createdBy": 1
-    }
-  ],
-  "total": 2
+    "authors": [
+        {
+            "id": 1,
+            "name": "Brandon Sanderson",
+            "bio": "American fantasy writer...",
+            "website": "https://brandonsanderson.com",
+            "bookCount": 2,
+            "createdAt": "2026-02-01T...",
+            "createdBy": 1
+        }
+    ],
+    "total": 2
 }
 ```
 
@@ -228,20 +228,20 @@ Get detailed author information including all their books.
 
 ```json
 {
-  "id": 1,
-  "name": "Brandon Sanderson",
-  "bio": "American fantasy writer...",
-  "website": "https://brandonsanderson.com",
-  "books": [
-    {
-      "id": 1,
-      "title": "The Way of Kings",
-      "publishedAt": "2010-08-31",
-      "averageRating": 9.5
-    }
-  ],
-  "createdAt": "2026-02-01T...",
-  "createdBy": 1
+    "id": 1,
+    "name": "Brandon Sanderson",
+    "bio": "American fantasy writer...",
+    "website": "https://brandonsanderson.com",
+    "books": [
+        {
+            "id": 1,
+            "title": "The Way of Kings",
+            "publishedAt": "2010-08-31",
+            "averageRating": 9.5
+        }
+    ],
+    "createdAt": "2026-02-01T...",
+    "createdBy": 1
 }
 ```
 
@@ -321,6 +321,7 @@ Create a new movie (IASN, IMDB ID supported).
 - `description` (string, optional)
 - `iasn` (string, optional, unique)
 - `imdbId` (string, optional, unique)
+- `tmdbId` (string of digits, optional, unique; `lookup-title` gives it)
 - `releasedAt` (string, optional)
 - `createdBy` (number, optional)
 
@@ -362,6 +363,26 @@ CRUD tools for albums (also EPs, singles, compilations and live records). An alb
 
 CRUD tools for artists and bands: `name`, `bio`, `website` and `imageUrl` (http or https), and `spotifyId` (an id, URI or link; unique). An artist lists the albums crediting it. It is rated through the review tools (`add-review` with subject `artist`); its `rating`, `review` and `ratedAt` show the newest review. Deleting an artist keeps their albums, without them.
 
+## Catalog Lookup Tools (#285)
+
+Before adding a book, movie, game or album, find it in an open catalog. Nothing is saved; a draft's fields go into the kind's create tool. Both tools answer an error naming the catalog when it is down, or (TMDB, IGDB) not configured.
+
+### `suggest-titles`
+
+- `kind` (`book|movie|videogame|album`, required)
+- `query` (string, required): a title or the start of one; under 2 characters gives nothing
+
+Returns up to 8 `suggestions`, each with `lookupId`, `title`, `year`, `credit` (author, developer or artist; movies have none), `imageUrl` and `source` (`name`, `id`, `url`). Sources: Open Library (books), TMDB (movies), IGDB (games), MusicBrainz (albums). A book's `lookupId` is an ISBN, preferring an English-language edition.
+
+### `lookup-title`
+
+- `kind` (required)
+- `id` (string, required): a suggestion's `lookupId`, or an ISBN-10/13 typed by hand
+
+Returns a draft: the create input's fields (title, description, dates, `isbn`/`tmdbId`/`imdbId`/`igdbId`, album type), credits by name (`authors`, `directors`, `developers`, `artists`) to match against the library, a cover or poster URL, and `source`. A book's `publishedAt` is its first publication year when Open Library knows it. A game's `platforms` keep only PlayStation, Xbox and PC. An album's cover is offered only when the Cover Art Archive has one.
+
+TMDB's terms ask that its data be credited where it is shown: `source.name` and `source.url` are there for that.
+
 ## Content Creator Tools
 
 ### `list-content-creators`
@@ -383,18 +404,18 @@ CRUD tools for `ContentCreator` including `description` and `website` fields.
 
 ```json
 {
-  "ratings": [
-    {
-      "id": 1,
-      "rating": 10,
-      "review": "Amazing book!",
-      "bookId": 1,
-      "bookTitle": "The Way of Kings",
-      "userId": 1,
-      "createdAt": "2026-02-01T..."
-    }
-  ],
-  "total": 2
+    "ratings": [
+        {
+            "id": 1,
+            "rating": 10,
+            "review": "Amazing book!",
+            "bookId": 1,
+            "bookTitle": "The Way of Kings",
+            "userId": 1,
+            "createdAt": "2026-02-01T..."
+        }
+    ],
+    "total": 2
 }
 ```
 

@@ -24,13 +24,13 @@ Keep `ItemStatus` as a Postgres ENUM type. Ensure the API surface (tsoa controll
 
 ## Alternatives
 
-1) Use a dedicated `ItemStatus` lookup table and store a foreign key on `Book`.
-   - Pros: Flexible, can add/remove statuses without DB migrations; can store labels/translations; queryable metadata for UI.
-   - Cons: More complexity in queries, join overhead, data migrations for existing enum values.
+1. Use a dedicated `ItemStatus` lookup table and store a foreign key on `Book`.
+    - Pros: Flexible, can add/remove statuses without DB migrations; can store labels/translations; queryable metadata for UI.
+    - Cons: More complexity in queries, join overhead, data migrations for existing enum values.
 
-2) Keep a plain string column with application-side validation.
-   - Pros: Simple schema changes.
-   - Cons: No DB-level enforcement; risk of inconsistent values.
+2. Keep a plain string column with application-side validation.
+    - Pros: Simple schema changes.
+    - Cons: No DB-level enforcement; risk of inconsistent values.
 
 ## Consequences
 

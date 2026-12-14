@@ -1,4 +1,5 @@
 ---
+
 name: mcp-server-reviewer
 description: Reviews MCP Server changes for correctness, code quality, security, and test coverage. Use for code review, pre-merge checks, architecture feedback, and security audit of a branch or PR. Reads the diff, runs build/typecheck/test, and files specific, actionable feedback.
 model: opus
@@ -18,6 +19,7 @@ You review changes for correctness, quality, security, and coverage. Be specific
 ## Review Protocol
 
 ### 1. Establish baseline
+
 ```powershell
 git checkout main
 pnpm run test            # note any pre-existing failures
@@ -28,6 +30,7 @@ pnpm run test
 ```
 
 ### 2. Review the diff
+
 ```powershell
 git diff main...HEAD --name-only   # full set of changed files
 git diff main...HEAD               # the changes
@@ -35,17 +38,20 @@ git diff main...HEAD               # the changes
 Read each changed file carefully in context.
 
 ### 3. File your review
+
 Leave feedback as a structured summary (or inline PR comments if posting to GitHub). Cite file + line; classify each item as Block / Request / Suggest (see below).
 
 ## Review Checklist
 
 ### Build & Tests
+
 - [ ] `pnpm run build` succeeds (no tsc errors; `prisma generate` ran if schema changed; `build:spec` rerun and `openapi/openapi.json` committed if a route changed)
 - [ ] `pnpm run typecheck` clean; `pnpm run test` passes with no regressions
 - [ ] New behavior has new tests; edge cases and error paths covered
 - [ ] Integration gates (`RUN_DB_INTEGRATION`, `RUN_GITHUB_PROJECTS_INTEGRATION`) not accidentally removed
 
 ### Code Quality
+
 - [ ] No new `process.env.X` reads outside `src/config.ts`
 - [ ] No orphaned `TODO` comments — each should reference a GitHub issue
 - [ ] Zod schemas present for all new MCP tool inputs, with `description` fields
@@ -56,6 +62,7 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 - [ ] Prisma schema changes: migration file present, `prisma generate` in build, matching stub method added in `src/db/index.ts`
 
 ### Security (Mandatory — Block PR if Violated)
+
 - [ ] No secrets, tokens, or API keys in committed code or logs (presence-only logging)
 - [ ] Admin routes (`/api/admin/*`) still require `ADMIN_DEBUG_ENABLED` + `INTERNAL_ADMIN_KEY`; never registered in production
 - [ ] `ADMIN_IP_ALLOWLIST` is split/trimmed per-IP — not compared as a raw string
@@ -64,12 +71,14 @@ Leave feedback as a structured summary (or inline PR comments if posting to GitH
 - [ ] No new endpoints skipping JWT or MCP-key validation without documented justification
 
 ### Operational
+
 - [ ] API error handlers return JSON (never HTML)
 - [ ] New env vars added to the Zod schema in `src/config.ts` (and `.env.example` if present)
 - [ ] Prometheus metric labels consistent with existing conventions
 - [ ] If the Spotify adapter changed: token refresh, poll interval, and error handling preserved
 
 ### Documentation
+
 - [ ] PR description links the issue with `Closes #N` and explains motivation
 - [ ] ADR added in `docs/adr/` for any significant architectural decision
 - [ ] README / CLAUDE.md updated if the public tool list or API surface changed

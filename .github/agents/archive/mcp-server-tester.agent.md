@@ -1,4 +1,5 @@
 ---
+
 description: "Tester agent for MCP Server - write and run Vitest tests for MCP tools, Express routes, auth, Prisma, and adapters. Use for: adding unit/integration tests, diagnosing test failures, improving coverage, setting up mocks."
 name: MCP Server Tester
 model: "claude-sonnet-4-5"
@@ -47,18 +48,26 @@ test/
 ## Mocking Conventions
 
 ### Prisma
+
 ```ts
 // Reset per test — never share mutable Prisma state across tests
 vi.mock('../../src/db/index.js', () => ({
-  prisma: {
-    book: { findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
-    // add model stubs as needed
-  },
-  initPrisma: vi.fn().mockResolvedValue(undefined),
-}));
+    prisma: {
+        book: {
+            findMany: vi.fn(),
+            findUnique: vi.fn(),
+            create: vi.fn(),
+            update: vi.fn(),
+            delete: vi.fn(),
+        },
+        // add model stubs as needed
+    },
+    initPrisma: vi.fn().mockResolvedValue(undefined),
+}))
 ```
 
 ### `fetch` (Spotify, SendGrid, GitHub API)
+
 ```ts
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -66,20 +75,27 @@ fetchMock.mockResolvedValue({ ok: true, json: async () => ({...}), text: async (
 ```
 
 ### GitHub CLI (`gh`)
+
 ```ts
-vi.mock('child_process', () => ({ execSync: vi.fn().mockReturnValue(Buffer.from('[]')) }));
+vi.mock('child_process', () => ({
+    execSync: vi.fn().mockReturnValue(Buffer.from('[]')),
+}))
 ```
 
 ### Environment variables
+
 ```ts
 beforeEach(() => {
-  vi.stubEnv('MCP_API_KEY', 'test-key');
-  vi.stubEnv('DATABASE_URL', 'postgresql://test');
-});
-afterEach(() => { vi.unstubAllEnvs(); });
+    vi.stubEnv('MCP_API_KEY', 'test-key')
+    vi.stubEnv('DATABASE_URL', 'postgresql://test')
+})
+afterEach(() => {
+    vi.unstubAllEnvs()
+})
 ```
 
 **After `src/config.ts` lands (#78):** mock the config module instead of `process.env`:
+
 ```ts
 vi.mock('../../src/config.js', () => ({ config: { security: { mcpApiKey: 'test-key' }, ... } }));
 ```
@@ -87,18 +103,21 @@ vi.mock('../../src/config.js', () => ({ config: { security: { mcpApiKey: 'test-k
 ## Test Writing Rules
 
 ### Always
+
 - **Use `beforeEach`/`afterEach` to reset mocks** — `vi.clearAllMocks()` or per-mock `.mockReset()`.
 - **Test error paths**: missing params, invalid Zod input, service unavailable, DB missing.
 - **Test auth**: routes must be tested both with a valid bearer token and with no/wrong token when `MCP_API_KEY` is set.
 - **Name tests descriptively**: `it('returns 401 when MCP_API_KEY is set and token is missing')`.
 
 ### Never
+
 - Don't make real network calls in unit tests — always mock `fetch`, `gh`, and external SDKs.
 - Don't hardcode ports; use `0` + `server.address().port` for HTTP integration tests.
 - Don't skip tests with `.skip()` without a comment and linked issue.
 - Don't assert on log output as a primary assertion — test observable behavior (return values, response codes, DB calls).
 
 ### Integration tests
+
 - Gate with env flags: `if (!process.env.RUN_DB_INTEGRATION) { it.skip(...) }`.
 - Use the existing pattern in `test/integration/github-projects.test.ts` as reference.
 - Clean up test data in `afterAll` — never leave orphaned records in shared DBs.
@@ -117,6 +136,7 @@ When triaging what to test, focus in this order:
 ## Handoff to Reviewer
 
 After adding tests:
+
 1. Run the full suite and confirm it's green.
 2. Note any tests that are skipped and why.
 3. Provide: branch/PR, list of new test files, what is covered vs still missing, any flaky or slow tests to be aware of.

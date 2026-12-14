@@ -1,11 +1,11 @@
 {
-  "recommendations": [
-    "anthropic.claude-code",
-    "biomejs.biome",
-    "Prisma.prisma",
-    "ms-azuretools.vscode-containers",
-    "redhat.vscode-yaml",
-    "vitest.explorer",
-    "CucumberOpen.cucumber-official"
-  ]
+    "recommendations": [
+        "anthropic.claude-code",
+        "biomejs.biome",
+        "Prisma.prisma",
+        "ms-azuretools.vscode-containers",
+        "redhat.vscode-yaml",
+        "vitest.explorer",
+        "CucumberOpen.cucumber-official"
+    ]
 }

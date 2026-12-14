@@ -5,23 +5,23 @@ This document describes the new HTTP-based transports for the MCP server.
 ## Endpoints
 
 - POST /mcp
-  - Primary HTTP Stream endpoint (bidirectional NDJSON). Clients should POST and keep the connection open.
-  - Requires `Authorization: Bearer <MCP_API_KEY>` when `MCP_API_KEY` is set.
-  - Uses newline-delimited JSON for framing (one JSON message per line).
+    - Primary HTTP Stream endpoint (bidirectional NDJSON). Clients should POST and keep the connection open.
+    - Requires `Authorization: Bearer <MCP_API_KEY>` when `MCP_API_KEY` is set.
+    - Uses newline-delimited JSON for framing (one JSON message per line).
 
 - GET /mcp
-  - SSE fallback (server -> client). Connection stays open and the server sends `data: <json>` events.
-  - On connection, the server emits a `connected` event with a `connId` that the client can use for posting events.
-  - Requires `Authorization: Bearer <MCP_API_KEY>` when `MCP_API_KEY` is set.
+    - SSE fallback (server -> client). Connection stays open and the server sends `data: <json>` events.
+    - On connection, the server emits a `connected` event with a `connId` that the client can use for posting events.
+    - Requires `Authorization: Bearer <MCP_API_KEY>` when `MCP_API_KEY` is set.
 
 - POST /mcp/events
-  - Used by SSE clients to send messages back to the server.
-  - Must include header `X-MCP-Conn-Id: <connId>` and `Authorization: Bearer <MCP_API_KEY>` when auth is enabled.
+    - Used by SSE clients to send messages back to the server.
+    - Must include header `X-MCP-Conn-Id: <connId>` and `Authorization: Bearer <MCP_API_KEY>` when auth is enabled.
 
 - GET /.well-known/oauth-protected-resource
 - GET /.well-known/oauth-protected-resource/mcp
-  - **Public** (deliberately un-gated — a document describing how to authenticate cannot sit behind the gate it describes).
-  - RFC 9728 Protected Resource Metadata. See below.
+    - **Public** (deliberately un-gated — a document describing how to authenticate cannot sit behind the gate it describes).
+    - RFC 9728 Protected Resource Metadata. See below.
 
 ## Authorization discovery (RFC 9728) — #152
 
@@ -29,7 +29,7 @@ The June 2025 revision of the MCP authorization spec separates the **MCP server
 (resource server)** from the **authorization server** and requires the resource
 server to publish [RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)
 metadata. That revision also removed the older fallback-default-endpoint
-mechanism, so this document is now the *only* way a standards-based MCP client
+mechanism, so this document is now the _only_ way a standards-based MCP client
 can discover how to authenticate here.
 
 ```console
@@ -60,12 +60,12 @@ WWW-Authenticate: Bearer error="invalid_token",
 Every advertised value is configuration, never hardcoded — so the document
 follows whichever authorization server ADR 0001 Stage 2 lands on:
 
-| Var | Meaning | Default |
-|---|---|---|
-| `PUBLIC_BASE_URL` | Public origin of this deployment | Derived from `X-Forwarded-Proto`/`Host` |
-| `OAUTH_RESOURCE_IDENTIFIER` | Canonical resource identifier | Origin + request path |
-| `OAUTH_AUTHORIZATION_SERVERS` | Comma-separated AS issuers | `OIDC_ISSUER` |
-| `OAUTH_SCOPES_SUPPORTED` | Comma-separated scopes | omitted |
+| Var                           | Meaning                          | Default                                 |
+| ----------------------------- | -------------------------------- | --------------------------------------- |
+| `PUBLIC_BASE_URL`             | Public origin of this deployment | Derived from `X-Forwarded-Proto`/`Host` |
+| `OAUTH_RESOURCE_IDENTIFIER`   | Canonical resource identifier    | Origin + request path                   |
+| `OAUTH_AUTHORIZATION_SERVERS` | Comma-separated AS issuers       | `OIDC_ISSUER`                           |
+| `OAUTH_SCOPES_SUPPORTED`      | Comma-separated scopes           | omitted                                 |
 
 **Pin `PUBLIC_BASE_URL` in production.** Without it the origin is derived from
 the `Host` header, which is client-supplied — harmless for a public document

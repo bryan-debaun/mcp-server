@@ -129,7 +129,7 @@ describe('Movies over REST', () => {
         await create({ title: 'Arrival', imdbId: 'tt2543164' })
         const res = await create({ title: 'Again', imdbId: 'tt2543164' })
         expect(res.status).toBe(400)
-        expect(res.body.error).toBe('IASN or IMDB ID already exists')
+        expect(res.body.error).toBe('IASN, IMDB ID or TMDB ID already exists')
     })
 
     it('updates the movie in the path; the body must carry an id, as published', async () => {

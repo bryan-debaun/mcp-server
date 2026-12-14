@@ -150,9 +150,7 @@
             }
         },
         {
-            "includes": [
-                "test/**/*.ts"
-            ],
+            "includes": ["test/**/*.ts"],
             "linter": {
                 "rules": {
                     "suspicious": {
@@ -177,10 +175,7 @@
                             "options": {
                                 "patterns": [
                                     {
-                                        "group": [
-                                            "./**/*.js",
-                                            "../**/*.js"
-                                        ],
+                                        "group": ["./**/*.js", "../**/*.js"],
                                         "message": "Drop the .js: relative imports are extensionless here (moduleResolution bundler + tsdown, #225). packages/mcp-client is the exception; it is published and built by plain tsc."
                                     }
                                 ]
@@ -191,10 +186,7 @@
             }
         },
         {
-            "includes": [
-                "src/domain/**/*.ts",
-                "src/kinds/*/domain.ts"
-            ],
+            "includes": ["src/domain/**/*.ts", "src/kinds/*/domain.ts"],
             "linter": {
                 "rules": {
                     "style": {
@@ -203,10 +195,7 @@
                             "options": {
                                 "patterns": [
                                     {
-                                        "group": [
-                                            "./**/*.js",
-                                            "../**/*.js"
-                                        ],
+                                        "group": ["./**/*.js", "../**/*.js"],
                                         "message": "Drop the .js: relative imports are extensionless here (moduleResolution bundler + tsdown, #225). packages/mcp-client is the exception; it is published and built by plain tsc."
                                     },
                                     {

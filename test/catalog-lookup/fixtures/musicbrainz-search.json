@@ -1,0 +1,56 @@
+{
+    "count": 159047,
+    "offset": 0,
+    "release-groups": [
+        {
+            "id": "6e335887-60ba-38f0-95af-fae7774336bf",
+            "score": 100,
+            "title": "In Rainbows",
+            "primary-type": "Album",
+            "first-release-date": "2007-10-10",
+            "artist-credit": [
+                {
+                    "name": "Radiohead",
+                    "artist": {
+                        "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+                        "name": "Radiohead"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "03b60559-0fe0-4f49-bc7d-01fbfbafbca8",
+            "score": 87,
+            "title": "Rhyming In Rainbows",
+            "primary-type": "Album",
+            "secondary-types": ["Remix"],
+            "first-release-date": "2007-11-23",
+            "artist-credit": [
+                {
+                    "name": "Hippomothamus",
+                    "artist": {
+                        "id": "d6267930-e269-456d-b553-3e1aca9b93ad",
+                        "name": "Hippomothamus"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "f4eff0d1-d561-4bd1-9fc4-ed1b4e0441de",
+            "score": 87,
+            "title": "Live in Rainbows",
+            "primary-type": "Album",
+            "secondary-types": ["Live"],
+            "first-release-date": "2008",
+            "artist-credit": [
+                {
+                    "name": "Radiohead",
+                    "artist": {
+                        "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+                        "name": "Radiohead"
+                    }
+                }
+            ]
+        }
+    ]
+}

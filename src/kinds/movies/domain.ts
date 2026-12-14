@@ -24,6 +24,7 @@ export interface Movie extends SeriesPlacement {
     description: string | null
     iasn: string | null
     imdbId: string | null
+    tmdbId: string | null
     releasedAt: Date | null
     status: ItemStatus
     rating: Rating | null
@@ -39,6 +40,7 @@ export interface MovieDraft extends SeriesPlacement {
     description: string | null
     iasn: string | null
     imdbId: string | null
+    tmdbId: string | null
     releasedAt: Date | null
     status: ItemStatus
     rating: Rating | null
@@ -69,6 +71,7 @@ export interface MovieChanges extends SeriesPlacementChanges {
     description?: string | null
     iasn?: string | null
     imdbId?: string | null
+    tmdbId?: string | null
     releasedAt?: Date | null
     status?: ItemStatus
     rating?: number | null
@@ -90,6 +93,7 @@ export function draftMovie(input: MovieChanges, now: Date): MovieDraft {
         description: input.description ?? null,
         iasn: input.iasn ?? null,
         imdbId: input.imdbId ?? null,
+        tmdbId: tmdbIdOf(input.tmdbId),
         releasedAt: toReleaseDate(input.releasedAt),
         status: input.status ?? 'NOT_STARTED',
         rating: rated.rating ?? null,
@@ -109,6 +113,7 @@ export function patchMovie(input: MovieChanges, now: Date): MoviePatch {
     if (input.description !== undefined) patch.description = input.description
     if (input.iasn !== undefined) patch.iasn = input.iasn
     if (input.imdbId !== undefined) patch.imdbId = input.imdbId
+    if (input.tmdbId !== undefined) patch.tmdbId = tmdbIdOf(input.tmdbId)
     if (input.releasedAt !== undefined) {
         patch.releasedAt = toReleaseDate(input.releasedAt)
     }
@@ -117,5 +122,15 @@ export function patchMovie(input: MovieChanges, now: Date): MoviePatch {
     return patch
 }
 
-/** A second movie with the same IASN or IMDb id. Both adapters say this. */
-export const MOVIE_CONFLICT_MESSAGE = 'IASN or IMDB ID already exists'
+/** A TMDB id is digits; null or empty clears it. */
+function tmdbIdOf(value: string | null | undefined): string | null {
+    const id = value?.trim()
+    if (!id) return null
+    if (!/^\d+$/.test(id)) {
+        throw new ValidationError(`Invalid tmdbId: ${value} (digits only)`)
+    }
+    return id
+}
+
+/** A second movie with the same IASN, IMDb id or TMDB id. Both adapters say this. */
+export const MOVIE_CONFLICT_MESSAGE = 'IASN, IMDB ID or TMDB ID already exists'

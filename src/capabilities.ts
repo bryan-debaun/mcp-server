@@ -46,6 +46,18 @@ export function resolveCapabilities(): Capability[] {
             impact: 'betting odds and event tools fail at call time',
         },
         {
+            name: 'tmdb',
+            enabled: config.catalog.tmdbEnabled,
+            requires: 'TMDB_READ_ACCESS_TOKEN',
+            impact: 'movie suggestions and lookups answer 503',
+        },
+        {
+            name: 'igdb',
+            enabled: config.catalog.igdbEnabled,
+            requires: 'TWITCH_CLIENT_ID + TWITCH_CLIENT_SECRET',
+            impact: 'video game suggestions and lookups answer 503',
+        },
+        {
             name: 'sentry',
             enabled: Boolean(config.sentry.dsn),
             requires: 'SENTRY_DSN',

@@ -143,6 +143,8 @@ model Movie {
   description String?
   iasn        String?    @unique
   imdbId      String?    @unique @map("imdb_id")
+  // TMDB's id (#285), from a catalog lookup.
+  tmdbId      String?    @unique @map("tmdb_id")
   releasedAt  DateTime?
   rating      Int? // 1-10 scale rating
   review      String? // Optional review text

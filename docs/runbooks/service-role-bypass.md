@@ -1,7 +1,6 @@
 Service role bypass runbook
 
-Overview
---------
+## Overview
 
 The `service_role_bypass_total` counter increments each time a request is authenticated
 using the Supabase service role key and passes the hardened check in `requireAdmin`
@@ -12,8 +11,7 @@ In normal operation this counter should be **zero or near-zero** — it only inc
 when internal tooling explicitly authenticates with the service role key. Any unexpected
 spike indicates either misconfigured tooling or an active attack attempt.
 
-Metrics endpoint
-----------------
+## Metrics endpoint
 
 The counter is exposed at:
 
@@ -29,59 +27,56 @@ service_role_bypass_total N
 
 where `N` is the cumulative value since the last process restart.
 
-Expected thresholds
--------------------
+## Expected thresholds
 
-| Condition | Meaning | Action |
-|---|---|---|
-| `N = 0` | No service-role calls since last restart | Normal |
-| `N > 0`, known automation ran | Expected increment from a scheduled job or migration script | No action needed; verify the caller matches your known tooling |
-| `N > 0`, no automation scheduled | Unexpected bypass — investigate immediately | See response steps below |
-| Rapid increase (>5 in <1 hour) | Possible attack, misconfigured script, or credential leak | Rotate `INTERNAL_ADMIN_KEY`; review logs; see response steps below |
+| Condition                        | Meaning                                                     | Action                                                             |
+| -------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| `N = 0`                          | No service-role calls since last restart                    | Normal                                                             |
+| `N > 0`, known automation ran    | Expected increment from a scheduled job or migration script | No action needed; verify the caller matches your known tooling     |
+| `N > 0`, no automation scheduled | Unexpected bypass — investigate immediately                 | See response steps below                                           |
+| Rapid increase (>5 in <1 hour)   | Possible attack, misconfigured script, or credential leak   | Rotate `INTERNAL_ADMIN_KEY`; review logs; see response steps below |
 
 Note: "unexpected" is context-dependent. If you have no scheduled internal tooling,
 `service_role_bypass_total` should remain 0 except during manual operational tasks.
 
-How to check the current value
--------------------------------
+## How to check the current value
 
 1. From Render logs or locally, `curl` the metrics endpoint:
 
-   ```bash
-   curl -s https://<your-domain>/metrics | grep service_role_bypass_total
-   ```
+    ```bash
+    curl -s https://<your-domain>/metrics | grep service_role_bypass_total
+    ```
 
 2. In Render dashboard → Logs, filter for:
 
-   ```
-   service-role-bypass
-   ```
+    ```
+    service-role-bypass
+    ```
 
-   Each bypass generates a structured audit log entry:
+    Each bypass generates a structured audit log entry:
 
-   ```
-   action: service-role-bypass, ip: <IP>, path: <path>, method: <method>
-   ```
+    ```
+    action: service-role-bypass, ip: <IP>, path: <path>, method: <method>
+    ```
 
 3. Denied attempts are also logged at `WARN` level:
 
-   ```
-   Service role access denied: missing internal header or IP not allowlisted
-   ```
+    ```
+    Service role access denied: missing internal header or IP not allowlisted
+    ```
 
-   A spike in WARN-level denials (without corresponding bypass increments) indicates
-   probe/scan activity against the admin endpoints.
+    A spike in WARN-level denials (without corresponding bypass increments) indicates
+    probe/scan activity against the admin endpoints.
 
-Response steps
---------------
+## Response steps
 
 **Scenario A — unexpected bypass (counter incremented, no known automation)**
 
 1. Pull recent metrics and note the exact count and timestamp window:
 
-   ```bash
-   curl -s https://<your-domain>/metrics | grep service_role_bypass
-   ```
+    ```bash
+    curl -s https://<your-domain>/metrics | grep service_role_bypass
+    ```
 
 2. Search Render logs for `service-role-bypass` entries. Note the `ip` and `path` fields.
 3. Cross-reference the IP against `ADMIN_IP_ALLOWLIST`. If the IP is not one you added,
@@ -112,8 +107,7 @@ Response steps
 3. No key rotation required unless bypass attempts succeeded.
 4. Consider adding the source CIDR to a block list if Render supports it.
 
-Key logs to check
------------------
+## Key logs to check
 
 All bypass events write an `AuditLog` entry via Prisma (when DB is reachable):
 
@@ -134,20 +128,18 @@ ORDER BY "createdAt" DESC
 LIMIT 50;
 ```
 
-Configuration reference
------------------------
+## Configuration reference
 
-| Env var | Description |
-|---|---|
-| `INTERNAL_ADMIN_KEY` | Secret header value required for service role bypass (`x-internal-key`) |
-| `ADMIN_IP_ALLOWLIST` | Comma-separated list of IPs allowed to use service role key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (full access) — store as a secret |
+| Env var                     | Description                                                             |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `INTERNAL_ADMIN_KEY`        | Secret header value required for service role bypass (`x-internal-key`) |
+| `ADMIN_IP_ALLOWLIST`        | Comma-separated list of IPs allowed to use service role key             |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (full access) — store as a secret             |
 
 All three must be set and consistent for service-role bypass to be permitted. If any
 is missing or mismatched, `requireAdmin` returns 403 and logs a WARN.
 
-Future alerting
----------------
+## Future alerting
 
 This runbook documents manual response steps. If the operational load increases, consider
 adding automated alerting by:

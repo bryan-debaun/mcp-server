@@ -1,0 +1,134 @@
+meta {
+  name: SuggestBooks
+  type: http
+  seq: 1
+  tags: [
+    CatalogLookups
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/books/suggest
+  body: none
+  auth: bearer
+}
+
+params:query {
+  @description('What has been typed so far. Under 2 characters gives no suggestions.')
+  q: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  Book titles matching what has been typed, from Open Library (admin only). Nothing is saved.
+}
+
+example {
+  name: 200 Response
+  description: Up to 8 candidates
+  
+  request: {
+    url: {{baseUrl}}/api/books/suggest
+    method: GET
+    mode: none
+    params:query: {
+      q: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "suggestions": [
+            {
+              "lookupId": "",
+              "title": "",
+              "year": 0,
+              "credit": "",
+              "imageUrl": "",
+              "source": {
+                "name": "Open Library",
+                "id": "",
+                "url": ""
+              }
+            }
+          ]
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Query too long
+  
+  request: {
+    url: {{baseUrl}}/api/books/suggest
+    method: GET
+    mode: none
+    params:query: {
+      q: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: Open Library is unavailable or not configured
+  
+  request: {
+    url: {{baseUrl}}/api/books/suggest
+    method: GET
+    mode: none
+    params:query: {
+      q: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

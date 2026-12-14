@@ -75,4 +75,4 @@ Set the following in Render's dashboard (as secure env vars):
 
 ---
 
-*This ADR is open for review.*
+_This ADR is open for review._

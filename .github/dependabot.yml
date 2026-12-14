@@ -6,60 +6,60 @@ version: 2
 # PRs a week is how Dependabot gets muted, and a muted bot is worse than none —
 # it looks like coverage while providing none.
 updates:
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
-    versioning-strategy: increase
-    labels:
-      - 'project:mcp-server'
-      - 'type:chore'
-    groups:
-      # Patch/minor across the board in one PR — CI (verify + tests + build) is
-      # the gate, and reviewing these individually has no payoff.
-      minor-and-patch:
-        patterns:
-          - '*'
-        update-types:
-          - minor
-          - patch
-    ignore:
-      # @types/node tracks the Dockerfile's Node major, not npm's latest.
-      # Types AHEAD of the runtime are the dangerous direction: tsc accepts an
-      # API that does not exist on the deployed Node, every gate passes, and it
-      # throws in production. The type layer is the only thing that could have
-      # known, so nothing else catches it. Move this with the Dockerfile.
-      - dependency-name: '@types/node'
-        update-types: ['version-update:semver-major']
-    # Majors still arrive as individual PRs — those genuinely need reading.
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      versioning-strategy: increase
+      labels:
+          - "project:mcp-server"
+          - "type:chore"
+      groups:
+          # Patch/minor across the board in one PR — CI (verify + tests + build) is
+          # the gate, and reviewing these individually has no payoff.
+          minor-and-patch:
+              patterns:
+                  - "*"
+              update-types:
+                  - minor
+                  - patch
+      ignore:
+          # @types/node tracks the Dockerfile's Node major, not npm's latest.
+          # Types AHEAD of the runtime are the dangerous direction: tsc accepts an
+          # API that does not exist on the deployed Node, every gate passes, and it
+          # throws in production. The type layer is the only thing that could have
+          # known, so nothing else catches it. Move this with the Dockerfile.
+          - dependency-name: "@types/node"
+            update-types: ["version-update:semver-major"]
+      # Majors still arrive as individual PRs — those genuinely need reading.
 
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-    labels:
-      - 'project:mcp-server'
-      - 'type:chore'
-    groups:
-      actions:
-        patterns:
-          - '*'
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: monthly
+      labels:
+          - "project:mcp-server"
+          - "type:chore"
+      groups:
+          actions:
+              patterns:
+                  - "*"
 
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: monthly
-    labels:
-      - 'project:mcp-server'
-      - 'type:chore'
-    ignore:
-      # The Node major is an LTS-cadence decision, not an automated bump.
-      # Odd-numbered lines are never LTS: Dependabot proposed node:25-alpine in
-      # #162, which had been end-of-life since 2026-06-01. It also has to move
-      # in lockstep with the `node-version` pins in every workflow, or the
-      # container runs a major that CI never tested.
-      # v24 is supported until 2028-04-30; v26 becomes LTS on 2026-10-28.
-      - dependency-name: node
-        update-types: ['version-update:semver-major']
+    - package-ecosystem: docker
+      directory: /
+      schedule:
+          interval: monthly
+      labels:
+          - "project:mcp-server"
+          - "type:chore"
+      ignore:
+          # The Node major is an LTS-cadence decision, not an automated bump.
+          # Odd-numbered lines are never LTS: Dependabot proposed node:25-alpine in
+          # #162, which had been end-of-life since 2026-06-01. It also has to move
+          # in lockstep with the `node-version` pins in every workflow, or the
+          # container runs a major that CI never tested.
+          # v24 is supported until 2028-04-30; v26 becomes LTS on 2026-10-28.
+          - dependency-name: node
+            update-types: ["version-update:semver-major"]

@@ -18,16 +18,16 @@ The project needs an integration with Spotify to publish playback (Now Playing) 
 ## Alternatives Considered
 
 1. Website calls Spotify directly (user-managed OAuth)
-   - Pros: Simpler front-end only work
-   - Cons: Requires web app to manage refresh tokens and OAuth flow, duplicate server-side logic, worse security posture for tokens.
+    - Pros: Simpler front-end only work
+    - Cons: Requires web app to manage refresh tokens and OAuth flow, duplicate server-side logic, worse security posture for tokens.
 
 2. Give website write access to control endpoints
-   - Pros: Convenient UX for remote control from the site
-   - Cons: Increased security risk (exposing control surface to a public website), complexity of strong auth and CSRF protections.
+    - Pros: Convenient UX for remote control from the site
+    - Cons: Increased security risk (exposing control surface to a public website), complexity of strong auth and CSRF protections.
 
 3. WebPlayback SDK bridge (browser-run client that pushes events)
-   - Pros: Near real-time updates and control from a browser client
-   - Cons: Requires a running browser client, more complex UX and user device requirements
+    - Pros: Near real-time updates and control from a browser client
+    - Cons: Requires a running browser client, more complex UX and user device requirements
 
 ## Consequences
 
@@ -84,4 +84,4 @@ The project needs an integration with Spotify to publish playback (Now Playing) 
 
 ---
 
-*This ADR is open for review; if accepted we will create the code scaffolding and the schema file referenced in the Next Steps.*
+_This ADR is open for review; if accepted we will create the code scaffolding and the schema file referenced in the Next Steps._

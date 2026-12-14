@@ -1,5 +1,6 @@
 import type { Application } from 'express'
 import { betRoutes } from '../../betting/routes'
+import { catalogLookupRoutes } from '../../catalog-lookup/routes'
 import { kinds } from '../../kinds/index'
 import { oddsRoutes } from '../../odds/routes'
 import { articleRoutes } from '../../publishing/articles/routes'
@@ -16,6 +17,8 @@ import { spotifyAdminRoutes } from './spotify-admin'
  * does exactly that to generate the spec.
  */
 export const zodRoutes: ZodRoute[] = [
+    // Before the kinds', whose `/api/books/{id}` would claim "suggest".
+    ...catalogLookupRoutes,
     ...kinds.flatMap((kind) => kind.routes),
     ...reviewRoutes,
     ...betRoutes,

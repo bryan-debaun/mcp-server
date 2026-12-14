@@ -46,6 +46,7 @@ export function createPrismaMovieRepository(
                 description: work.description,
                 iasn: row.iasn ?? null,
                 imdbId: row.imdbId ?? null,
+                tmdbId: row.tmdbId ?? null,
                 releasedAt: work.released,
                 status: work.status,
                 rating: work.rating,

@@ -24,17 +24,17 @@ Prisma records the attempt as failed, and refuses later deploys until you clear 
 2. Fix the cause, for example a rating out of range.
 3. Mark the attempt rolled back, over the direct (session) connection:
 
-   ```sh
-   # Bash, with the secret already exported
-   DATABASE_URL="$DATABASE_URL_DIRECT" pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand
-   ```
+    ```sh
+    # Bash, with the secret already exported
+    DATABASE_URL="$DATABASE_URL_DIRECT" pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand
+    ```
 
-   ```powershell
-   # PowerShell, through Doppler (single quotes, so the inner shell expands $env:)
-   doppler run --config prd -- powershell -NoProfile -Command '$env:DATABASE_URL = $env:DATABASE_URL_DIRECT; pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand'
-   ```
+    ```powershell
+    # PowerShell, through Doppler (single quotes, so the inner shell expands $env:)
+    doppler run --config prd -- powershell -NoProfile -Command '$env:DATABASE_URL = $env:DATABASE_URL_DIRECT; pnpm exec prisma migrate resolve --rolled-back 20261212140000_catalog_expand'
+    ```
 
-   Don't rely on `prisma migrate status` to confirm the failure first: on 2026-12-12 it listed only the next untried migration and didn't mention the failed one. Read `_prisma_migrations` instead. A failed attempt has `finished_at` and `rolled_back_at` both null and `applied_steps_count` 0.
+    Don't rely on `prisma migrate status` to confirm the failure first: on 2026-12-12 it listed only the next untried migration and didn't mention the failed one. Read `_prisma_migrations` instead. A failed attempt has `finished_at` and `rolled_back_at` both null and `applied_steps_count` 0.
 
 4. Redeploy.
 
@@ -55,20 +55,20 @@ You only need this if the new shape has to go. For example, if the backfill turn
 1. **Redeploy the commit before #232 first.** The current code reads the new tables, so it fails once they are gone. The old code doesn't know they exist.
 2. **Run this as the migration owner**, over the direct connection:
 
-   ```sql
-   BEGIN;
-   DROP TABLE "Review", "Contribution", "CreatorRole", "Creator",
-              "LibraryEntry", "VideoGamePlatform";
-   -- Each drop takes that table's key into "Work", its CHECK and its index.
-   ALTER TABLE "Book"      DROP COLUMN "workId", DROP COLUMN "kind";
-   ALTER TABLE "Movie"     DROP COLUMN "workId", DROP COLUMN "kind";
-   ALTER TABLE "VideoGame" DROP COLUMN "workId", DROP COLUMN "kind";
-   DROP TABLE "Work";
-   DROP TYPE "WorkKind", "CreatorRoleType";
-   DELETE FROM "_prisma_migrations"
-    WHERE migration_name = '20261212140000_catalog_expand';
-   COMMIT;
-   ```
+    ```sql
+    BEGIN;
+    DROP TABLE "Review", "Contribution", "CreatorRole", "Creator",
+               "LibraryEntry", "VideoGamePlatform";
+    -- Each drop takes that table's key into "Work", its CHECK and its index.
+    ALTER TABLE "Book"      DROP COLUMN "workId", DROP COLUMN "kind";
+    ALTER TABLE "Movie"     DROP COLUMN "workId", DROP COLUMN "kind";
+    ALTER TABLE "VideoGame" DROP COLUMN "workId", DROP COLUMN "kind";
+    DROP TABLE "Work";
+    DROP TYPE "WorkKind", "CreatorRoleType";
+    DELETE FROM "_prisma_migrations"
+     WHERE migration_name = '20261212140000_catalog_expand';
+    COMMIT;
+    ```
 
 3. **To apply it again later,** deploy #232 again. The migration runs from scratch and backfills from the old tables, which now hold every write made in between.
 

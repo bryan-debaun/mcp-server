@@ -1,9 +1,6 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/**/*.ts",
-    "features/**/*.ts"
-  ],
-  "project": ["src/**/*.ts", "features/**/*.ts"],
-  "ignoreExportsUsedInFile": true
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": ["scripts/**/*.ts", "features/**/*.ts"],
+    "project": ["src/**/*.ts", "features/**/*.ts"],
+    "ignoreExportsUsedInFile": true
 }

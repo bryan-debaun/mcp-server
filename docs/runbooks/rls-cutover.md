@@ -21,7 +21,7 @@
 RLS could not be enabled by a migration alone. The application connects as
 `postgres`, which **owns every table** and carries **`rolbypassrls`** — two
 independent bypasses that no `ALTER TABLE` can override. Enforcement requires
-the app to connect as a *different role*, and that means rotating
+the app to connect as a _different role_, and that means rotating
 `DATABASE_URL`: a credential change, not a schema change.
 
 The migration (`20260801120000_enforce_rls`) already created the role, granted
@@ -32,12 +32,12 @@ runbook is the switch.**
 
 ## What changes
 
-| | Before | After |
-|---|---|---|
-| App connects as | `postgres` (owner, `BYPASSRLS`) | `mcp_app` (non-owner, `NOBYPASSRLS`) |
-| Reads | unrestricted | unrestricted (`*_read` policy is `USING (true)`) |
-| Writes | unrestricted | require `request.jwt.claims.role = 'admin'` |
-| Migrations / seed | as `postgres` | **unchanged** — still `postgres` over `DATABASE_URL_DIRECT` |
+|                   | Before                          | After                                                       |
+| ----------------- | ------------------------------- | ----------------------------------------------------------- |
+| App connects as   | `postgres` (owner, `BYPASSRLS`) | `mcp_app` (non-owner, `NOBYPASSRLS`)                        |
+| Reads             | unrestricted                    | unrestricted (`*_read` policy is `USING (true)`)            |
+| Writes            | unrestricted                    | require `request.jwt.claims.role = 'admin'`                 |
+| Migrations / seed | as `postgres`                   | **unchanged** — still `postgres` over `DATABASE_URL_DIRECT` |
 
 Writes carry identity via the Prisma extension in
 `src/db/with-request-claims.ts`; reads deliberately do not, so the hot catalog
@@ -85,7 +85,7 @@ the `postgres` password.
 > [!NOTE]
 > **The password is not a standalone environment variable.** Nothing reads a
 > `DB_PASSWORD`/`MCP_PASSWORD`-style value — Prisma takes a single connection
-> string, so the password lives *inside* `DATABASE_URL` (step 2). A separate var
+> string, so the password lives _inside_ `DATABASE_URL` (step 2). A separate var
 > will simply be ignored.
 
 **2. Build the new connection strings.** Same host/database as today, only the
@@ -130,8 +130,8 @@ the path this change actually alters. A write failing with `row-level security`
 means claims are not reaching the database; roll back and investigate.
 
 **A successful write does NOT prove the cutover worked.** `postgres` bypasses
-every policy, so writes succeed either way. The decisive check is *which role the
-app is actually connected as* — run this over `DATABASE_URL_DIRECT`:
+every policy, so writes succeed either way. The decisive check is _which role the
+app is actually connected as_ — run this over `DATABASE_URL_DIRECT`:
 
 ```sql
 SELECT usename, count(*) AS conns

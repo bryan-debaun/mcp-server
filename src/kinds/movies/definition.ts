@@ -41,6 +41,10 @@ export const CreateMovieInput = {
         .string()
         .optional()
         .describe('IMDB ID (optional, must be unique)'),
+    tmdbId: z
+        .string()
+        .optional()
+        .describe('TMDB ID (optional, must be unique); lookup-title gives it'),
     releasedAt: z
         .string()
         .optional()
@@ -57,6 +61,7 @@ export const UpdateMovieInput = {
     description: z.string().optional().describe('Movie description'),
     iasn: z.string().optional().describe('IASN (must be unique)'),
     imdbId: z.string().optional().describe('IMDB ID (must be unique)'),
+    tmdbId: z.string().optional().describe('TMDB ID (must be unique)'),
     releasedAt: z
         .string()
         .optional()
@@ -89,6 +94,7 @@ export const MovieSchema = z
         description: z.string().optional(),
         iasn: z.string().optional(),
         imdbId: z.string().optional(),
+        tmdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         createdAt: z.string(),
         updatedAt: z.string(),
@@ -111,6 +117,7 @@ export const CreateMovieRequestSchema = z
         description: z.string().optional(),
         iasn: z.string().optional(),
         imdbId: z.string().optional(),
+        tmdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         status: z.string().optional(),
         ...TsoaCreateRatingFields,
@@ -130,6 +137,7 @@ export const UpdateMovieRequestSchema = z
         description: z.string().optional(),
         iasn: z.string().optional(),
         imdbId: z.string().optional(),
+        tmdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         status: z.string().optional(),
         ...TsoaUpdateRatingFields,

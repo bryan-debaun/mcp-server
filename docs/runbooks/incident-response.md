@@ -17,9 +17,9 @@ features degrade. This is the shared runtime dependency of the ecosystem.
 
 Two things are **expected behaviour**, not outages:
 
-| Symptom | Probably just |
-|---|---|
-| First request after idle takes ~30–60s | Render free/starter **spin-down**. Normal. |
+| Symptom                                                           | Probably just                                      |
+| ----------------------------------------------------------------- | -------------------------------------------------- |
+| First request after idle takes ~30–60s                            | Render free/starter **spin-down**. Normal.         |
 | Everything DB-backed is empty/failing after ~a week of no traffic | Supabase free-tier **auto-pause**. Resume it (§2). |
 
 If a keep-warm ping is configured (`GET /healthz?deep=1` every ~10 min, see
@@ -38,17 +38,17 @@ curl -s -o /dev/null -w '%{http_code}\n' https://bad-mcp.onrender.com/readyz
 
 Read the result:
 
-| Result | Meaning | Go to |
-|---|---|---|
-| `/healthz` times out or connection refused | Process is down or Render is cold-starting | §3 |
-| `/healthz` 200, `/readyz` 503 | Process alive, DB init hasn't completed (or failed) | §2 |
-| `deep=1` → `503 {"db":"error"}` | DB configured but unreachable — **most likely a paused Supabase** | §2 |
-| `deep=1` → `{"db":"skipped"}` | `DATABASE_URL` is unset in the environment | §4 |
-| `deep=1` → `capabilities: { "github": false, … }` | That integration's secret is missing — degraded, not down | §5 |
-| `deep=1` → `503` + `migrations: { pending: N }` | Schema is behind the running code — **migrations never applied** | §7 |
-| HTML instead of JSON | Cloudflare challenge page, not the app | §6 |
-| All 200 but a specific tool errors | Not an outage — a single integration is degraded | §5 |
-| Service won't start, log says `[boot] FATAL` | Migration failed against a reachable DB — **intentional refusal to start** | §7 |
+| Result                                            | Meaning                                                                    | Go to |
+| ------------------------------------------------- | -------------------------------------------------------------------------- | ----- |
+| `/healthz` times out or connection refused        | Process is down or Render is cold-starting                                 | §3    |
+| `/healthz` 200, `/readyz` 503                     | Process alive, DB init hasn't completed (or failed)                        | §2    |
+| `deep=1` → `503 {"db":"error"}`                   | DB configured but unreachable — **most likely a paused Supabase**          | §2    |
+| `deep=1` → `{"db":"skipped"}`                     | `DATABASE_URL` is unset in the environment                                 | §4    |
+| `deep=1` → `capabilities: { "github": false, … }` | That integration's secret is missing — degraded, not down                  | §5    |
+| `deep=1` → `503` + `migrations: { pending: N }`   | Schema is behind the running code — **migrations never applied**           | §7    |
+| HTML instead of JSON                              | Cloudflare challenge page, not the app                                     | §6    |
+| All 200 but a specific tool errors                | Not an outage — a single integration is degraded                           | §5    |
+| Service won't start, log says `[boot] FATAL`      | Migration failed against a reachable DB — **intentional refusal to start** | §7    |
 
 `/healthz?deep=1` also reports `capabilities` (#155) and unapplied `migrations`,
 so both a missing secret and a schema that's behind are visible here without
@@ -64,7 +64,7 @@ Overwhelmingly the most common real failure.
    after ~7 days of no external activity. Resume it; restore takes a few minutes.
 2. Re-check `curl .../healthz?deep=1` until `{"db":"ok"}`.
 3. `/readyz` flips to 200 only after DB init succeeds — note that readiness is
-   set **once at startup** (`src/http/server.ts`), so if the DB came back *after*
+   set **once at startup** (`src/http/server.ts`), so if the DB came back _after_
    a failed init, **restart the service** in Render to re-run init.
 4. If Supabase is up but connections fail, check `DATABASE_URL` in Doppler/Render
    (see [secrets-doppler.md](../secrets-doppler.md)).
@@ -72,7 +72,7 @@ Overwhelmingly the most common real failure.
 **Why it degrades rather than crashes:** `src/db/index.ts` installs stub Prisma
 models when the DB is unavailable — reads return empty, writes throw. The server
 stays up serving empty data. That's by design, and it's why the website shows
-*empty* catalogs rather than errors.
+_empty_ catalogs rather than errors.
 
 ---
 
@@ -83,10 +83,10 @@ stays up serving empty data. That's by design, and it's why the website shows
 2. **If yes → roll back first, diagnose after.** Render dashboard → promote the
    previous revision. Fast, no rebuild. Fallback: `git revert` + push.
 3. Check Render logs for:
-   - `[boot] prisma migrate deploy failed; starting anyway` → §7
-   - `config.ts` validation exit → an env var is invalid; the log names it. Fix
-     in Doppler/Render and redeploy.
-   - `capability disabled: …` → informational only, not a crash cause.
+    - `[boot] prisma migrate deploy failed; starting anyway` → §7
+    - `config.ts` validation exit → an env var is invalid; the log names it. Fix
+      in Doppler/Render and redeploy.
+    - `capability disabled: …` → informational only, not a crash cause.
 4. Render gates deploys on `/healthz`, so a new revision that can't come up
    should leave the old one live.
 
@@ -108,11 +108,11 @@ Render** (a synced value still needs a deploy/restart to reach the process).
 Check `capabilities` in `/healthz?deep=1` and the boot logs
 (`capability disabled: <name> — <VAR> not set`).
 
-| Integration | Symptom | Fix |
-|---|---|---|
-| Odds | Odds and event tools fail | `ODDS_API_KEY` unset |
-| Spotify | Playback routes error | [spotify.md](spotify.md) — re-run the OAuth flow |
-| Sentry | No error reports | `SENTRY_DSN` unset; errors only in Render logs |
+| Integration | Symptom                   | Fix                                              |
+| ----------- | ------------------------- | ------------------------------------------------ |
+| Odds        | Odds and event tools fail | `ODDS_API_KEY` unset                             |
+| Spotify     | Playback routes error     | [spotify.md](spotify.md) — re-run the OAuth flow |
+| Sentry      | No error reports          | `SENTRY_DSN` unset; errors only in Render logs   |
 
 Note the capability check only catches an **unset** variable. A token that is
 present but expired or under-scoped still reports `true` and fails at call time
@@ -168,7 +168,7 @@ Supabase project never crash-loops the service:
 ```
 
 **Check Render → `bad-mcp` → Settings → Deploy → Docker Command FIRST.** It must
-be **empty**. Anything in that field overrides the Dockerfile `CMD` *and*
+be **empty**. Anything in that field overrides the Dockerfile `CMD` _and_
 `ENTRYPOINT`, so `scripts/docker-entrypoint.sh` never runs and no migration is
 ever attempted — you will see no `[boot]` lines in the deploy log at all, which
 is the tell.
