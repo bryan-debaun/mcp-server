@@ -1,0 +1,15 @@
+{
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "num_found": 1,
+    "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+    "q": "isbn:9780441172719",
+    "offset": null,
+    "docs": [
+        {
+            "first_publish_year": 1965,
+            "key": "/works/OL893414W"
+        }
+    ]
+}

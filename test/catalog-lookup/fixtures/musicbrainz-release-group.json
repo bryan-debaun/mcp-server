@@ -1,0 +1,25 @@
+{
+    "secondary-type-ids": [],
+    "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+    "id": "6e335887-60ba-38f0-95af-fae7774336bf",
+    "artist-credit": [
+        {
+            "name": "Radiohead",
+            "joinphrase": "",
+            "artist": {
+                "sort-name": "Radiohead",
+                "country": "GB",
+                "disambiguation": "",
+                "name": "Radiohead",
+                "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+                "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                "type": "Group"
+            }
+        }
+    ],
+    "secondary-types": [],
+    "title": "In Rainbows",
+    "primary-type": "Album",
+    "first-release-date": "2007-10-10",
+    "disambiguation": ""
+}

@@ -44,6 +44,12 @@ export class ExpiredError extends DomainError {}
 export class QuotaExceededError extends DomainError {}
 
 /**
+ * An outside service (a catalog, an API) is down, refusing us, or not
+ * configured here. Unlike `UnavailableError`, the database is fine.
+ */
+export class SourceUnavailableError extends DomainError {}
+
+/**
  * The store can't be reached, or isn't configured. Distinct from an empty
  * result on purpose: "no books" and "no database" must never look the same.
  */

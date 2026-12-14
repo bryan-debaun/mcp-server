@@ -30,6 +30,7 @@ const blank = (tag: string): MovieDraft => ({
     description: null,
     iasn: null,
     imdbId: null,
+    tmdbId: null,
     releasedAt: null,
     status: 'NOT_STARTED',
     rating: null,
@@ -50,6 +51,7 @@ export function movieRepositoryContract(
             unique: [
                 { field: 'imdbId', value: (tag) => `${tag}tt2543164` },
                 { field: 'iasn', value: (tag) => `${tag}iasn` },
+                { field: 'tmdbId', value: (tag) => `${tag}329865` },
             ],
         },
         adapter,

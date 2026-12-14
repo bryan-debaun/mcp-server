@@ -7,6 +7,7 @@ import {
     createMemoryBookRepository,
     type MemoryBookRepository,
 } from '../../../src/kinds/books/memory-repository'
+import { offlineCatalogOperations } from '../../support/catalog-fixtures'
 import {
     memoryArticleOperations,
     memoryBetOperations,
@@ -35,6 +36,7 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
         articles: memoryArticleOperations(systemClock),
         resume: memoryResumeOperations(systemClock),
         downloadRequests: memoryDownloadRequestOperations(systemClock),
+        catalog: offlineCatalogOperations(),
     })
     return handlers
 }

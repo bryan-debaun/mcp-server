@@ -321,6 +321,7 @@ Create a new movie (IASN, IMDB ID supported).
 - `description` (string, optional)
 - `iasn` (string, optional, unique)
 - `imdbId` (string, optional, unique)
+- `tmdbId` (string of digits, optional, unique; `lookup-title` gives it)
 - `releasedAt` (string, optional)
 - `createdBy` (number, optional)
 
@@ -361,6 +362,26 @@ CRUD tools for albums (also EPs, singles, compilations and live records). An alb
 ### `list-artists`, `get-artist`, `create-artist`, `update-artist`, `delete-artist`
 
 CRUD tools for artists and bands: `name`, `bio`, `website` and `imageUrl` (http or https), and `spotifyId` (an id, URI or link; unique). An artist lists the albums crediting it. It is rated through the review tools (`add-review` with subject `artist`); its `rating`, `review` and `ratedAt` show the newest review. Deleting an artist keeps their albums, without them.
+
+## Catalog Lookup Tools (#285)
+
+Before adding a book, movie, game or album, find it in an open catalog. Nothing is saved; a draft's fields go into the kind's create tool. Both tools answer an error naming the catalog when it is down, or (TMDB, IGDB) not configured.
+
+### `suggest-titles`
+
+- `kind` (`book|movie|videogame|album`, required)
+- `query` (string, required): a title or the start of one; under 2 characters gives nothing
+
+Returns up to 8 `suggestions`, each with `lookupId`, `title`, `year`, `credit` (author, developer or artist; movies have none), `imageUrl` and `source` (`name`, `id`, `url`). Sources: Open Library (books), TMDB (movies), IGDB (games), MusicBrainz (albums). A book's `lookupId` is an ISBN, preferring an English-language edition.
+
+### `lookup-title`
+
+- `kind` (required)
+- `id` (string, required): a suggestion's `lookupId`, or an ISBN-10/13 typed by hand
+
+Returns a draft: the create input's fields (title, description, dates, `isbn`/`tmdbId`/`imdbId`/`igdbId`, album type), credits by name (`authors`, `directors`, `developers`, `artists`) to match against the library, a cover or poster URL, and `source`. A book's `publishedAt` is its first publication year when Open Library knows it. A game's `platforms` keep only PlayStation, Xbox and PC. An album's cover is offered only when the Cover Art Archive has one.
+
+TMDB's terms ask that its data be credited where it is shown: `source.name` and `source.url` are there for that.
 
 ## Content Creator Tools
 

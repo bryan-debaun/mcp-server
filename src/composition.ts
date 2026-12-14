@@ -5,6 +5,12 @@
 
 import { type BetOperations, createBetOperations } from './betting/operations'
 import { createPrismaBetRepository } from './betting/prisma-repository'
+import {
+    type CatalogLookupOperations,
+    type CatalogSources,
+    createCatalogLookupOperations,
+    productionCatalogSources,
+} from './catalog-lookup/operations'
 import type { BetRepository } from './domain/betting/repository'
 import { type Clock, systemClock } from './domain/catalog-repository'
 import type { ArticleRepository } from './domain/publishing/article-repository'
@@ -52,6 +58,8 @@ export interface Dependencies {
     resume?: ResumeRepository
     /** Résumé download requests (#243). Defaults to the Prisma adapter. */
     downloadRequests?: DownloadRequestRepository
+    /** The outside catalogs (#285). Defaults to the real ones. */
+    catalogSources?: CatalogSources
 }
 
 /** The use cases built on them, shared by tools and routes. */
@@ -68,6 +76,8 @@ export interface Services {
     resume: ResumeOperations
     /** Résumé download requests: quota, approval, the download cap (#243). */
     downloadRequests: DownloadRequestOperations
+    /** Suggestions and drafts from outside catalogs (#285). */
+    catalog: CatalogLookupOperations
 }
 
 /** Production wiring: Prisma-backed repositories and the system clock. */
@@ -112,6 +122,9 @@ export function createServices(
         downloadRequests: createDownloadRequestOperations(
             deps.downloadRequests ?? createPrismaDownloadRequestRepository(),
             deps.clock,
+        ),
+        catalog: createCatalogLookupOperations(
+            deps.catalogSources ?? productionCatalogSources(),
         ),
     }
 }

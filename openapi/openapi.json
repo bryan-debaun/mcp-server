@@ -487,6 +487,283 @@
 				],
 				"additionalProperties": false
 			},
+			"CatalogSuggestions": {
+				"type": "object",
+				"properties": {
+					"suggestions": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/CatalogSuggestion"
+						}
+					}
+				},
+				"required": [
+					"suggestions"
+				]
+			},
+			"CatalogSuggestion": {
+				"type": "object",
+				"properties": {
+					"lookupId": {
+						"type": "string",
+						"description": "What to pass to the kind's lookup: an ISBN, a TMDB id, an IGDB id or a MusicBrainz release-group id"
+					},
+					"title": {
+						"type": "string"
+					},
+					"year": {
+						"type": "number",
+						"nullable": true,
+						"format": "double"
+					},
+					"credit": {
+						"type": "string",
+						"nullable": true,
+						"description": "Author, developer or artist, when the catalog says"
+					},
+					"imageUrl": {
+						"type": "string",
+						"nullable": true,
+						"description": "A small cover or poster. Album covers may be missing (a 404)."
+					},
+					"source": {
+						"$ref": "#/components/schemas/CatalogSourceRef"
+					}
+				},
+				"required": [
+					"lookupId",
+					"title",
+					"year",
+					"credit",
+					"imageUrl",
+					"source"
+				]
+			},
+			"CatalogSourceRef": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"enum": [
+							"Open Library",
+							"TMDB",
+							"IGDB",
+							"MusicBrainz"
+						],
+						"description": "The catalog. Credit it wherever its data is shown."
+					},
+					"id": {
+						"type": "string",
+						"description": "The catalog's own id for the work"
+					},
+					"url": {
+						"type": "string",
+						"description": "The work's page at the catalog"
+					}
+				},
+				"required": [
+					"name",
+					"id",
+					"url"
+				]
+			},
+			"BookDraft": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"isbn": {
+						"type": "string",
+						"description": "ISBN-13"
+					},
+					"publishedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "ISO date of first publication when known, else of this edition. A year alone becomes January 1."
+					},
+					"authors": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "By name; match them to authors in the library"
+					},
+					"coverUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"source": {
+						"$ref": "#/components/schemas/CatalogSourceRef"
+					}
+				},
+				"required": [
+					"title",
+					"description",
+					"isbn",
+					"publishedAt",
+					"authors",
+					"coverUrl",
+					"source"
+				]
+			},
+			"MovieDraft": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"releasedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "ISO date"
+					},
+					"tmdbId": {
+						"type": "string"
+					},
+					"imdbId": {
+						"type": "string",
+						"nullable": true
+					},
+					"directors": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"posterUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"source": {
+						"$ref": "#/components/schemas/CatalogSourceRef"
+					}
+				},
+				"required": [
+					"title",
+					"description",
+					"releasedAt",
+					"tmdbId",
+					"imdbId",
+					"directors",
+					"posterUrl",
+					"source"
+				]
+			},
+			"VideoGameDraft": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"releasedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "ISO date of first release"
+					},
+					"igdbId": {
+						"type": "string"
+					},
+					"platforms": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"PlayStation",
+								"Xbox",
+								"PC"
+							]
+						},
+						"description": "The ones the library records; others are left out"
+					},
+					"developers": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"coverUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"source": {
+						"$ref": "#/components/schemas/CatalogSourceRef"
+					}
+				},
+				"required": [
+					"title",
+					"description",
+					"releasedAt",
+					"igdbId",
+					"platforms",
+					"developers",
+					"coverUrl",
+					"source"
+				]
+			},
+			"AlbumDraft": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"albumType": {
+						"type": "string",
+						"enum": [
+							"ALBUM",
+							"EP",
+							"SINGLE",
+							"COMPILATION",
+							"LIVE"
+						]
+					},
+					"releasedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "ISO date of first release"
+					},
+					"musicbrainzId": {
+						"type": "string",
+						"description": "The release group"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "By name; match them to artists in the library"
+					},
+					"coverUrl": {
+						"type": "string",
+						"nullable": true,
+						"description": "From the Cover Art Archive, only when it has one"
+					},
+					"source": {
+						"$ref": "#/components/schemas/CatalogSourceRef"
+					}
+				},
+				"required": [
+					"title",
+					"albumType",
+					"releasedAt",
+					"musicbrainzId",
+					"artists",
+					"coverUrl",
+					"source"
+				]
+			},
 			"Review": {
 				"type": "object",
 				"properties": {
@@ -1577,6 +1854,9 @@
 					"imdbId": {
 						"type": "string"
 					},
+					"tmdbId": {
+						"type": "string"
+					},
 					"releasedAt": {
 						"type": "string"
 					},
@@ -1634,6 +1914,9 @@
 					"imdbId": {
 						"type": "string"
 					},
+					"tmdbId": {
+						"type": "string"
+					},
 					"releasedAt": {
 						"type": "string"
 					},
@@ -1682,6 +1965,9 @@
 						"type": "string"
 					},
 					"imdbId": {
+						"type": "string"
+					},
+					"tmdbId": {
 						"type": "string"
 					},
 					"releasedAt": {
@@ -3676,6 +3962,378 @@
 					},
 					"404": {
 						"description": "Bet not found"
+					}
+				}
+			}
+		},
+		"/api/books/suggest": {
+			"get": {
+				"operationId": "SuggestBooks",
+				"description": "Book titles matching what has been typed, from Open Library (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "What has been typed so far. Under 2 characters gives no suggestions.",
+						"name": "q",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Up to 8 candidates",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CatalogSuggestions"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Query too long"
+					},
+					"503": {
+						"description": "Open Library is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/books/lookup": {
+			"get": {
+				"operationId": "LookupBooks",
+				"description": "One book from Open Library, as a draft to edit before creating it (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "ISBN-10 or ISBN-13; hyphens and spaces allowed",
+						"name": "isbn",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A draft",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BookDraft"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid id"
+					},
+					"404": {
+						"description": "No such book at Open Library"
+					},
+					"503": {
+						"description": "Open Library is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/movies/suggest": {
+			"get": {
+				"operationId": "SuggestMovies",
+				"description": "Movie titles matching what has been typed, from TMDB (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "What has been typed so far. Under 2 characters gives no suggestions.",
+						"name": "q",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Up to 8 candidates",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CatalogSuggestions"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Query too long"
+					},
+					"503": {
+						"description": "TMDB is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/movies/lookup": {
+			"get": {
+				"operationId": "LookupMovies",
+				"description": "One movie from TMDB, as a draft to edit before creating it (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "TMDB movie id",
+						"name": "tmdbId",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A draft",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MovieDraft"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid id"
+					},
+					"404": {
+						"description": "No such movie at TMDB"
+					},
+					"503": {
+						"description": "TMDB is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/videogames/suggest": {
+			"get": {
+				"operationId": "SuggestVideoGames",
+				"description": "Video game titles matching what has been typed, from IGDB (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "What has been typed so far. Under 2 characters gives no suggestions.",
+						"name": "q",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Up to 8 candidates",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CatalogSuggestions"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Query too long"
+					},
+					"503": {
+						"description": "IGDB is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/videogames/lookup": {
+			"get": {
+				"operationId": "LookupVideoGames",
+				"description": "One video game from IGDB, as a draft to edit before creating it (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "IGDB game id",
+						"name": "igdbId",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A draft",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/VideoGameDraft"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid id"
+					},
+					"404": {
+						"description": "No such video game at IGDB"
+					},
+					"503": {
+						"description": "IGDB is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/albums/suggest": {
+			"get": {
+				"operationId": "SuggestAlbums",
+				"description": "Album titles matching what has been typed, from MusicBrainz (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "What has been typed so far. Under 2 characters gives no suggestions.",
+						"name": "q",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Up to 8 candidates",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CatalogSuggestions"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Query too long"
+					},
+					"503": {
+						"description": "MusicBrainz is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/albums/lookup": {
+			"get": {
+				"operationId": "LookupAlbums",
+				"description": "One album from MusicBrainz, as a draft to edit before creating it (admin only). Nothing is saved.",
+				"tags": [
+					"CatalogLookups"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"description": "MusicBrainz release-group id",
+						"name": "musicbrainzId",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A draft",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AlbumDraft"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid id"
+					},
+					"404": {
+						"description": "No such album at MusicBrainz"
+					},
+					"503": {
+						"description": "MusicBrainz is unavailable or not configured"
 					}
 				}
 			}

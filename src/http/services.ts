@@ -12,6 +12,7 @@ import {
     InvalidStateError,
     NotFoundError,
     QuotaExceededError,
+    SourceUnavailableError,
     UnavailableError,
     ValidationError,
 } from '../domain/errors'
@@ -45,5 +46,8 @@ export function toHttpError(err: unknown): unknown {
     if (err instanceof ExpiredError) return httpError(410, err.message)
     if (err instanceof QuotaExceededError) return httpError(429, err.message)
     if (err instanceof UnavailableError) return httpError(503, err.message)
+    if (err instanceof SourceUnavailableError) {
+        return httpError(503, err.message)
+    }
     return err
 }

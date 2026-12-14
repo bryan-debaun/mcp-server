@@ -156,6 +156,12 @@ const envSchema = z.object({
         .optional()
         .default('https://api.the-odds-api.com/v4'),
 
+    // ── Catalog lookups (#285) ────────────────────────────────────────────
+    // Open Library and MusicBrainz need no key.
+    TMDB_READ_ACCESS_TOKEN: z.string().optional(),
+    TWITCH_CLIENT_ID: z.string().optional(),
+    TWITCH_CLIENT_SECRET: z.string().optional(),
+
     // ── OAuth Protected Resource Metadata (RFC 9728, #152) ────────────────
     // Public origin of this deployment. Pin it in production so the advertised
     // resource identifier is stable rather than derived from the Host header.
@@ -371,6 +377,16 @@ export const config = {
         apiKey: env.ODDS_API_KEY,
         baseUrl: env.ODDS_API_BASE,
         enabled: Boolean(env.ODDS_API_KEY),
+    },
+
+    // Suggestions and lookups from outside catalogs (#285). Books and albums
+    // need no credentials; movies need TMDB's, games Twitch's (for IGDB).
+    catalog: {
+        tmdbToken: env.TMDB_READ_ACCESS_TOKEN,
+        tmdbEnabled: Boolean(env.TMDB_READ_ACCESS_TOKEN),
+        twitchClientId: env.TWITCH_CLIENT_ID,
+        twitchClientSecret: env.TWITCH_CLIENT_SECRET,
+        igdbEnabled: Boolean(env.TWITCH_CLIENT_ID && env.TWITCH_CLIENT_SECRET),
     },
 
     // RFC 9728 Protected Resource Metadata (#152). Every value is configuration

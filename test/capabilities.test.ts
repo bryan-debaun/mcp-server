@@ -19,6 +19,8 @@ const ORIGINAL = {
     spotifyEnabled: config.spotify.enabled,
     oddsEnabled: config.odds.enabled,
     sentryDsn: config.sentry.dsn,
+    tmdbEnabled: config.catalog.tmdbEnabled,
+    igdbEnabled: config.catalog.igdbEnabled,
 }
 
 /** Configure every capability so tests can turn exactly one off. */
@@ -27,6 +29,8 @@ function enableAll() {
     ;(config as any).spotify.enabled = true
     ;(config as any).odds.enabled = true
     ;(config as any).sentry.dsn = 'https://key@sentry.example/1'
+    ;(config as any).catalog.tmdbEnabled = true
+    ;(config as any).catalog.igdbEnabled = true
 }
 
 afterEach(() => {
@@ -34,6 +38,8 @@ afterEach(() => {
     ;(config as any).spotify.enabled = ORIGINAL.spotifyEnabled
     ;(config as any).odds.enabled = ORIGINAL.oddsEnabled
     ;(config as any).sentry.dsn = ORIGINAL.sentryDsn
+    ;(config as any).catalog.tmdbEnabled = ORIGINAL.tmdbEnabled
+    ;(config as any).catalog.igdbEnabled = ORIGINAL.igdbEnabled
     mockWarn.mockReset()
 })
 
@@ -60,7 +66,26 @@ describe('resolveCapabilities', () => {
             database: true,
             spotify: true,
             odds: true,
+            tmdb: true,
+            igdb: true,
             sentry: true,
+        })
+    })
+
+    it('reports the catalog credentials each lookup needs (#285)', () => {
+        enableAll()
+        ;(config as any).catalog.tmdbEnabled = false
+        ;(config as any).catalog.igdbEnabled = false
+        const byName = Object.fromEntries(
+            resolveCapabilities().map((c) => [c.name, c]),
+        )
+        expect(byName.tmdb).toMatchObject({
+            enabled: false,
+            requires: 'TMDB_READ_ACCESS_TOKEN',
+        })
+        expect(byName.igdb).toMatchObject({
+            enabled: false,
+            requires: 'TWITCH_CLIENT_ID + TWITCH_CLIENT_SECRET',
         })
     })
 })

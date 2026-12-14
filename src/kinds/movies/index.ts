@@ -41,6 +41,7 @@ function changesFrom(input: KindInput): MovieChanges {
         'description',
         'iasn',
         'imdbId',
+        'tmdbId',
         'review',
     ] as const) {
         if (input[field] !== undefined) {
@@ -72,6 +73,7 @@ function toMovieResource(movie: Movie) {
         ...(movie.description !== null && { description: movie.description }),
         ...(movie.iasn !== null && { iasn: movie.iasn }),
         ...(movie.imdbId !== null && { imdbId: movie.imdbId }),
+        ...(movie.tmdbId !== null && { tmdbId: movie.tmdbId }),
         ...(movie.releasedAt !== null && {
             releasedAt: movie.releasedAt.toISOString(),
         }),

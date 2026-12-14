@@ -1,0 +1,159 @@
+meta {
+  name: LookupBooks
+  type: http
+  seq: 2
+  tags: [
+    CatalogLookups
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/books/lookup
+  body: none
+  auth: bearer
+}
+
+params:query {
+  @description('ISBN-10 or ISBN-13; hyphens and spaces allowed')
+  isbn: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  One book from Open Library, as a draft to edit before creating it (admin only). Nothing is saved.
+}
+
+example {
+  name: 200 Response
+  description: A draft
+  
+  request: {
+    url: {{baseUrl}}/api/books/lookup
+    method: GET
+    mode: none
+    params:query: {
+      isbn: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "title": "",
+          "description": "",
+          "isbn": "",
+          "publishedAt": "",
+          "authors": [],
+          "coverUrl": "",
+          "source": {
+            "name": "Open Library",
+            "id": "",
+            "url": ""
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Invalid id
+  
+  request: {
+    url: {{baseUrl}}/api/books/lookup
+    method: GET
+    mode: none
+    params:query: {
+      isbn: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: No such book at Open Library
+  
+  request: {
+    url: {{baseUrl}}/api/books/lookup
+    method: GET
+    mode: none
+    params:query: {
+      isbn: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: Open Library is unavailable or not configured
+  
+  request: {
+    url: {{baseUrl}}/api/books/lookup
+    method: GET
+    mode: none
+    params:query: {
+      isbn: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

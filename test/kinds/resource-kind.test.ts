@@ -38,6 +38,7 @@ import {
     type ResourceKindDefinition,
 } from '../../src/kinds/resource-kind'
 import { registry } from '../../src/openapi/registry'
+import { offlineCatalogOperations } from '../support/catalog-fixtures'
 import {
     memoryArticleOperations,
     memoryBetOperations,
@@ -150,6 +151,7 @@ function servicesFor(kind: ResourceKind, repository: WidgetRepo): Services {
         articles: memoryArticleOperations(clock),
         resume: memoryResumeOperations(clock),
         downloadRequests: memoryDownloadRequestOperations(clock),
+        catalog: offlineCatalogOperations(),
     }
 }
 

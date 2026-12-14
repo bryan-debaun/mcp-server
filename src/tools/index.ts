@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { registerCatalogLookupTools } from '../catalog-lookup/tools'
 import { createServices, type Services } from '../composition'
 import { registerDbTools } from './db/index'
 import { registerOddsTools } from './odds/index'
@@ -21,4 +22,7 @@ export function registerTools(
 
     // Odds-analysis tools (The Odds API) — #129
     registerOddsTools(server)
+
+    // Suggestions and drafts from outside catalogs — #285
+    registerCatalogLookupTools(server, services)
 }

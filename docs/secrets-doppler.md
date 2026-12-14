@@ -79,6 +79,8 @@ were removed in #210, so it is no longer a secret this server uses.)
 | `INTERNAL_ADMIN_KEY` | No | Second factor on the service-role path | Rotate alongside the service-role key. |
 | `SPOTIFY_REFRESH_TOKEN` | Revocable, not time-boxed | Invalidated if the Spotify app's secret is regenerated | Re-run the auth flow in `docs/runbooks/spotify.md`. |
 | `SENTRY_DSN`, `ODDS_API_KEY`, `SENDGRID_API_KEY` | No | Vendor-revocable only | Set in Doppler, redeploy. |
+| `TMDB_READ_ACCESS_TOKEN` | No | Read-only TMDB API token for movie lookups (#285) | Regenerate in TMDB's API settings, set in Doppler, redeploy. |
+| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | No (the app token the server buys from them lasts ~60 days and is renewed in memory) | Twitch app for IGDB game lookups (#285) | Regenerate the secret in the Twitch developer console, set both in Doppler, redeploy. |
 
 Rotation is a two-step operation: set the
 value in the Doppler `prd` config, then confirm Render actually picked it up (a synced

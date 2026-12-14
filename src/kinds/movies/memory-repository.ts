@@ -24,7 +24,7 @@ export function createMemoryMovieRepository(
     >(
         {
             entity: 'Movie',
-            unique: ['iasn', 'imdbId'],
+            unique: ['iasn', 'imdbId', 'tmdbId'],
             conflict: MOVIE_CONFLICT_MESSAGE,
             matches: (movie, filter) =>
                 (filter.status === undefined ||

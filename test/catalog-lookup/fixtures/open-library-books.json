@@ -1,0 +1,23 @@
+{
+    "ISBN:9780441172719": {
+        "url": "http://openlibrary.org/books/OL59726263M/Dune",
+        "key": "/books/OL59726263M",
+        "title": "Dune",
+        "authors": [
+            {
+                "url": "http://openlibrary.org/authors/OL79034A/Frank_Herbert",
+                "name": "Frank Herbert"
+            }
+        ],
+        "identifiers": {
+            "isbn_13": ["9780441172719"],
+            "openlibrary": ["OL59726263M"]
+        },
+        "publish_date": "2020",
+        "cover": {
+            "small": "https://covers.openlibrary.org/b/id/15110282-S.jpg",
+            "medium": "https://covers.openlibrary.org/b/id/15110282-M.jpg",
+            "large": "https://covers.openlibrary.org/b/id/15110282-L.jpg"
+        }
+    }
+}

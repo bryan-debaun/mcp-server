@@ -1,0 +1,159 @@
+meta {
+  name: LookupAlbums
+  type: http
+  seq: 8
+  tags: [
+    CatalogLookups
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/albums/lookup
+  body: none
+  auth: bearer
+}
+
+params:query {
+  @description('MusicBrainz release-group id')
+  musicbrainzId: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  One album from MusicBrainz, as a draft to edit before creating it (admin only). Nothing is saved.
+}
+
+example {
+  name: 200 Response
+  description: A draft
+  
+  request: {
+    url: {{baseUrl}}/api/albums/lookup
+    method: GET
+    mode: none
+    params:query: {
+      musicbrainzId: 
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "title": "",
+          "albumType": "ALBUM",
+          "releasedAt": "",
+          "musicbrainzId": "",
+          "artists": [],
+          "coverUrl": "",
+          "source": {
+            "name": "Open Library",
+            "id": "",
+            "url": ""
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 400 Response
+  description: Invalid id
+  
+  request: {
+    url: {{baseUrl}}/api/albums/lookup
+    method: GET
+    mode: none
+    params:query: {
+      musicbrainzId: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 400
+      text: Bad Request
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: No such album at MusicBrainz
+  
+  request: {
+    url: {{baseUrl}}/api/albums/lookup
+    method: GET
+    mode: none
+    params:query: {
+      musicbrainzId: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: MusicBrainz is unavailable or not configured
+  
+  request: {
+    url: {{baseUrl}}/api/albums/lookup
+    method: GET
+    mode: none
+    params:query: {
+      musicbrainzId: 
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

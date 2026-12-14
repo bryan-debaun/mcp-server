@@ -1,0 +1,58 @@
+{
+    "page": 1,
+    "results": [
+        {
+            "adult": false,
+            "backdrop_path": "/8MUZz7oPXQftFTslZpRP3CVMOoq.jpg",
+            "genre_ids": [18, 878, 9648],
+            "id": 329865,
+            "title": "Arrival",
+            "original_language": "en",
+            "original_title": "Arrival",
+            "overview": "Taking place after alien crafts land around the world, an expert linguist is recruited by the military to determine whether they come in peace or are a threat.",
+            "popularity": 28.1499,
+            "poster_path": "/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg",
+            "release_date": "2016-11-10",
+            "softcore": false,
+            "video": false,
+            "vote_average": 7.639,
+            "vote_count": 20378
+        },
+        {
+            "adult": false,
+            "backdrop_path": "/dbFQUKS3jBOR61dQ3VDOk7FJff8.jpg",
+            "genre_ids": [878, 53, 9648],
+            "id": 10547,
+            "title": "The Arrival",
+            "original_language": "en",
+            "original_title": "The Arrival",
+            "overview": "Zane Ziminski is an astrophysicist who receives a message that seems to have extraterrestrial origins. Eerily soon after his discovery, Zane is fired. He then embarks on a search to determine the origins of the transmission that leads him into a Hitchcockian labyrinth of paranoia and intrigue.",
+            "popularity": 3.9415,
+            "poster_path": "/4H3VwvIQC1dsMFb2DEGZpbS0JiI.jpg",
+            "release_date": "1996-05-31",
+            "softcore": false,
+            "video": false,
+            "vote_average": 6,
+            "vote_count": 907
+        },
+        {
+            "adult": false,
+            "backdrop_path": null,
+            "genre_ids": [12],
+            "id": 696430,
+            "title": "Arrival",
+            "original_language": "en",
+            "original_title": "Arrival",
+            "overview": "After an alien escapes from a government facility, a town is sent into chaos trying to capture it.",
+            "popularity": 0.1507,
+            "poster_path": "/56PZVQtSvrzdGCHv6AKHLljk7aR.jpg",
+            "release_date": "2018-12-20",
+            "softcore": false,
+            "video": false,
+            "vote_average": 7.5,
+            "vote_count": 2
+        }
+    ],
+    "total_pages": 11,
+    "total_results": 210
+}
