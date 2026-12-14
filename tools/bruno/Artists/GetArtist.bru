@@ -1,0 +1,120 @@
+meta {
+  name: GetArtist
+  type: http
+  seq: 3
+  tags: [
+    Artists
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/artists/:id
+  body: none
+  auth: apikey
+}
+
+params:path {
+  @description('Artist ID')
+  id: 
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: Artist retrieved successfully
+  
+  request: {
+    url: {{baseUrl}}/api/artists/:id
+    method: GET
+    mode: none
+    params:path: {
+      id: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "name": "",
+          "bio": "",
+          "website": "",
+          "imageUrl": "",
+          "spotifyId": "",
+          "rating": 0,
+          "review": "",
+          "ratedAt": "",
+          "albums": [
+            {
+              "id": 0,
+              "title": ""
+            }
+          ],
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Artist not found
+  
+  request: {
+    url: {{baseUrl}}/api/artists/:id
+    method: GET
+    mode: none
+    params:path: {
+      id: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

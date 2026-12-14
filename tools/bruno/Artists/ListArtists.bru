@@ -1,0 +1,98 @@
+meta {
+  name: ListArtists
+  type: http
+  seq: 1
+  tags: [
+    Artists
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/artists
+  body: none
+  auth: apikey
+}
+
+params:query {
+  @description('Search in name and bio')
+  ~search: 
+  ~limit: 
+  ~offset: 
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: Artists retrieved successfully
+  
+  request: {
+    url: {{baseUrl}}/api/artists
+    method: GET
+    mode: none
+    params:query: {
+      ~search: 
+      ~limit: 
+      ~offset: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "artists": [
+            {
+              "id": 0,
+              "name": "",
+              "bio": "",
+              "website": "",
+              "imageUrl": "",
+              "spotifyId": "",
+              "rating": 0,
+              "review": "",
+              "ratedAt": "",
+              "albums": [
+                {
+                  "id": 0,
+                  "title": ""
+                }
+              ],
+              "createdAt": "",
+              "updatedAt": ""
+            }
+          ],
+          "total": 0,
+          "count": 0
+        }
+      '''
+    }
+  }
+}

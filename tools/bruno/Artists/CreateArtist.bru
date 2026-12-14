@@ -1,0 +1,88 @@
+meta {
+  name: CreateArtist
+  type: http
+  seq: 2
+  tags: [
+    Artists
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/artists
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "",
+    "bio": "",
+    "website": "",
+    "imageUrl": "",
+    "spotifyId": ""
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 201 Response
+  description: Artist created successfully
+  
+  request: {
+    url: {{baseUrl}}/api/artists
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "name": "",
+        "bio": "",
+        "website": "",
+        "imageUrl": "",
+        "spotifyId": ""
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 201
+      text: Created
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "name": "",
+          "bio": "",
+          "website": "",
+          "imageUrl": "",
+          "spotifyId": "",
+          "rating": 0,
+          "review": "",
+          "ratedAt": "",
+          "albums": [
+            {
+              "id": 0,
+              "title": ""
+            }
+          ],
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}

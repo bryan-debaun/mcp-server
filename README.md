@@ -1,6 +1,6 @@
 # @bryan-debaun/mcp-server
 
-The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog (books, authors, movies, video games, content creators), articles, the résumé, and betting-odds tools. GitHub issue and project work goes through the `gh` CLI; the GitHub tools this server once had were removed in #210.
+The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog (books, authors, movies, video games, content creators, series, albums and artists), articles, the résumé, and betting-odds tools. GitHub issue and project work goes through the `gh` CLI; the GitHub tools this server once had were removed in #210.
 
 ## Features
 
@@ -35,7 +35,7 @@ The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog 
 
 ### Database - Reviews
 
-Any work or creator can be reviewed, and reviews accumulate. A work's `rating` and `ratedAt` show the newest rating given, and its `review` the newest text, so a later note with no rating doesn't hide the last rating. `subject` is a kind's name: `book`, `author`, `movie`, `videogame` or `content-creator`.
+Any work or creator can be reviewed, and reviews accumulate. A work's `rating` and `ratedAt` show the newest rating given, and its `review` the newest text, so a later note with no rating doesn't hide the last rating. `subject` is a kind's name: `book`, `author`, `movie`, `videogame`, `content-creator`, `series`, `album` or `artist`.
 
 | Tool | Description | Parameters |
 |------|-------------|------------|

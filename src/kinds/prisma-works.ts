@@ -74,13 +74,14 @@ export function inTransaction<T>(
 }
 
 /** The `WorkKind` database enum's values. */
-export type WorkKindValue = 'BOOK' | 'MOVIE' | 'VIDEO_GAME'
+export type WorkKindValue = 'BOOK' | 'MOVIE' | 'VIDEO_GAME' | 'ALBUM'
 
 /** The registered kind names of the work kinds, by database enum value. */
 export const WORK_KIND_NAMES: Record<WorkKindValue, string> = {
     BOOK: 'book',
     MOVIE: 'movie',
     VIDEO_GAME: 'videogame',
+    ALBUM: 'album',
 }
 
 /** Newest review first; `id` breaks ties between reviews dated alike. */
@@ -417,22 +418,27 @@ export async function worksRatedAtLeast(
  * Copy what a work shows of its reviews onto its old-shape row, and mark the
  * work changed. Until #233 drops those columns they must agree with the new shape
  * (the catalog-integrity test checks), whichever way a review changed: through
- * a kind's fields or the review tools. #233 deletes this.
+ * a kind's fields or the review tools. #233 deletes the copy.
+ *
+ * `model` is null for a kind with no old shape (albums, #279): there is
+ * nothing to copy onto, but the work still changed.
  */
 export async function syncShownReview(
     tx: any,
-    model: string,
+    model: string | null,
     workId: number,
 ): Promise<void> {
-    const reviews = await tx.review.findMany({
-        where: { workId },
-        orderBy: LATEST_REVIEW_FIRST,
-        select: { rating: true, body: true, reviewedAt: true },
-    })
-    await tx[model].updateMany({
-        where: { workId },
-        data: shownReview(reviews),
-    })
+    if (model !== null) {
+        const reviews = await tx.review.findMany({
+            where: { workId },
+            orderBy: LATEST_REVIEW_FIRST,
+            select: { rating: true, body: true, reviewedAt: true },
+        })
+        await tx[model].updateMany({
+            where: { workId },
+            data: shownReview(reviews),
+        })
+    }
     // The kind's resource shows its reviews, so this changes it.
     await tx.work.update({
         where: { id: workId },
@@ -440,10 +446,14 @@ export async function syncShownReview(
     })
 }
 
-/** How a work kind's ids map onto reviews: through its detail row's work. */
+/**
+ * How a work kind's ids map onto reviews: through its detail row's work.
+ * `oldShape` is false for a kind whose detail row has no review columns.
+ */
 export function workReviewTargets(
     model: string,
     entity: string,
+    oldShape = true,
 ): ReviewTargets {
     return {
         async resolve(db, id) {
@@ -464,7 +474,11 @@ export function workReviewTargets(
         },
         async reviewsChanged(tx, target) {
             if (target.workId !== undefined) {
-                await syncShownReview(tx, model, target.workId)
+                await syncShownReview(
+                    tx,
+                    oldShape ? model : null,
+                    target.workId,
+                )
             }
         },
     }
@@ -492,6 +506,13 @@ export interface PrismaWorkMapping<View, Filter> extends PrismaErrorMessages {
      * relations included. `creating` tells a create from an update.
      */
     detailData(change: any, creating: boolean): object
+    /**
+     * False for a kind born after the expand migration (albums, #279): its
+     * detail row has no title, status or review columns, so `detailData`
+     * writes only the kind's own fields and nothing is copied back onto it.
+     * Defaults to true.
+     */
+    oldShape?: boolean
     /** New-shape writes beyond the work's own, e.g. contributions. */
     writeRelations?(
         tx: any,
@@ -617,8 +638,9 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                         // A clear can uncover an older rating or text, which
                         // the old shape must then show too.
                         if (
-                            change.rating !== undefined ||
-                            change.review !== undefined
+                            mapping.oldShape !== false &&
+                            (change.rating !== undefined ||
+                                change.review !== undefined)
                         ) {
                             await syncShownReview(tx, model, workId)
                         }

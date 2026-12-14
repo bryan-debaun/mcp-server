@@ -12,7 +12,9 @@
             "movie",
             "videogame",
             "content-creator",
-            "series"
+            "series",
+            "album",
+            "artist"
           ],
           "description": "What kind of thing is reviewed"
         },
@@ -156,6 +158,72 @@
     }
   },
   {
+    "name": "create-album",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Album title"
+        },
+        "albumType": {
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "EP",
+            "SINGLE",
+            "COMPILATION",
+            "LIVE"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "description": {
+          "description": "Album description",
+          "type": "string"
+        },
+        "spotifyId": {
+          "description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique",
+          "type": "string"
+        },
+        "coverUrl": {
+          "description": "Cover image URL (http or https)",
+          "type": "string"
+        },
+        "releasedAt": {
+          "description": "Release date (ISO 8601)",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Your rating (1-10, whole numbers, optional)",
+          "type": "number"
+        },
+        "review": {
+          "description": "Your review text (optional)",
+          "type": "string"
+        },
+        "artistIds": {
+          "description": "The artists credited on the album, by id. Replaces the set on update",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "create-article",
     "inputSchema": {
       "type": "object",
@@ -200,6 +268,39 @@
         "slug",
         "title",
         "body"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create-artist",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Artist or band name"
+        },
+        "bio": {
+          "description": "About the artist",
+          "type": "string"
+        },
+        "website": {
+          "description": "Website URL (http or https)",
+          "type": "string"
+        },
+        "imageUrl": {
+          "description": "Picture URL (http or https)",
+          "type": "string"
+        },
+        "spotifyId": {
+          "description": "Spotify artist id, `spotify:artist:` URI or open.spotify.com link; stored as the id. Unique",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -624,6 +725,23 @@
     }
   },
   {
+    "name": "delete-album",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Album ID to delete"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "delete-article",
     "inputSchema": {
       "type": "object",
@@ -635,6 +753,23 @@
       },
       "required": [
         "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-artist",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Artist ID to delete"
+        }
+      },
+      "required": [
+        "id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -881,6 +1016,23 @@
     }
   },
   {
+    "name": "get-album",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Album ID to retrieve"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "get-article",
     "inputSchema": {
       "type": "object",
@@ -901,6 +1053,23 @@
       },
       "required": [
         "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get-artist",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Artist ID to retrieve"
+        }
+      },
+      "required": [
+        "id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -1138,6 +1307,54 @@
     }
   },
   {
+    "name": "list-albums",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "artistId": {
+          "description": "Only albums crediting this artist",
+          "type": "number"
+        },
+        "albumType": {
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "EP",
+            "SINGLE",
+            "COMPILATION",
+            "LIVE"
+          ]
+        },
+        "minRating": {
+          "description": "Minimum rating (1-10)",
+          "type": "number"
+        },
+        "search": {
+          "description": "Search in title and description",
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "limit": {
+          "description": "Maximum number of results (default 50)",
+          "type": "number"
+        },
+        "offset": {
+          "description": "Number of results to skip (default 0)",
+          "type": "number"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "list-articles",
     "inputSchema": {
       "type": "object",
@@ -1157,6 +1374,28 @@
         },
         "search": {
           "description": "Search in title and summary",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Maximum number of results (default 50)",
+          "type": "number"
+        },
+        "offset": {
+          "description": "Number of results to skip (default 0)",
+          "type": "number"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-artists",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "search": {
+          "description": "Search in name and bio",
           "type": "string"
         },
         "limit": {
@@ -1419,7 +1658,9 @@
             "movie",
             "videogame",
             "content-creator",
-            "series"
+            "series",
+            "album",
+            "artist"
           ],
           "description": "What kind of thing is reviewed"
         },
@@ -1700,6 +1941,94 @@
     }
   },
   {
+    "name": "update-album",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Album ID"
+        },
+        "title": {
+          "description": "Album title",
+          "type": "string"
+        },
+        "albumType": {
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "EP",
+            "SINGLE",
+            "COMPILATION",
+            "LIVE"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "description": {
+          "description": "Album description. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spotifyId": {
+          "description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coverUrl": {
+          "description": "Cover image URL (http or https). Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "releasedAt": {
+          "description": "Release date (ISO 8601). Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rating": {
+          "description": "Your rating (1-10, whole numbers); null clears it",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "Your review text; null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artistIds": {
+          "description": "The artists credited on the album, by id. Replaces the set on update",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "update-article",
     "inputSchema": {
       "type": "object",
@@ -1746,6 +2075,55 @@
       },
       "required": [
         "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update-artist",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Artist ID"
+        },
+        "name": {
+          "description": "Artist or band name",
+          "type": "string"
+        },
+        "bio": {
+          "description": "About the artist. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "website": {
+          "description": "Website URL (http or https). Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageUrl": {
+          "description": "Picture URL (http or https). Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spotifyId": {
+          "description": "Spotify artist id, `spotify:artist:` URI or open.spotify.com link; stored as the id. Unique. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false

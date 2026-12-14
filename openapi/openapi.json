@@ -558,6 +558,454 @@
 				},
 				"additionalProperties": false
 			},
+			"ListAlbumsResponse": {
+				"type": "object",
+				"properties": {
+					"albums": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Album"
+						}
+					},
+					"total": {
+						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
+						"format": "double"
+					}
+				},
+				"required": [
+					"albums",
+					"total",
+					"count"
+				],
+				"additionalProperties": false
+			},
+			"Album": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"albumType": {
+						"$ref": "#/components/schemas/AlbumType"
+					},
+					"spotifyId": {
+						"type": "string"
+					},
+					"coverUrl": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"description": "The newest rating given in its reviews",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "The newest text written in its reviews"
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "When that rating was given"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "number",
+									"format": "double"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"name"
+							]
+						}
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"albumType",
+					"status",
+					"rating",
+					"review",
+					"ratedAt",
+					"artists",
+					"createdAt",
+					"updatedAt"
+				],
+				"description": "A music release: an album, EP, single, compilation or live record, with its artists",
+				"additionalProperties": false
+			},
+			"AlbumType": {
+				"type": "string",
+				"enum": [
+					"ALBUM",
+					"EP",
+					"SINGLE",
+					"COMPILATION",
+					"LIVE"
+				]
+			},
+			"ItemStatus": {
+				"type": "string",
+				"enum": [
+					"NOT_STARTED",
+					"IN_PROGRESS",
+					"COMPLETED"
+				]
+			},
+			"CreateAlbumRequest": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string",
+						"description": "Album title"
+					},
+					"albumType": {
+						"$ref": "#/components/schemas/AlbumType"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"description": {
+						"type": "string",
+						"description": "Album description"
+					},
+					"spotifyId": {
+						"type": "string",
+						"description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique"
+					},
+					"coverUrl": {
+						"type": "string",
+						"description": "Cover image URL (http or https)"
+					},
+					"releasedAt": {
+						"type": "string",
+						"description": "Release date (ISO 8601)"
+					},
+					"rating": {
+						"type": "number",
+						"description": "Your rating (1-10, whole numbers, optional)",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"description": "Your review text (optional)"
+					},
+					"artistIds": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"description": "The artists credited on the album, by id. Replaces the set on update"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"additionalProperties": false
+			},
+			"UpdateAlbumRequest": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string",
+						"description": "Album title"
+					},
+					"albumType": {
+						"$ref": "#/components/schemas/AlbumType"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true,
+						"description": "Album description. Null clears it"
+					},
+					"spotifyId": {
+						"type": "string",
+						"nullable": true,
+						"description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique. Null clears it"
+					},
+					"coverUrl": {
+						"type": "string",
+						"nullable": true,
+						"description": "Cover image URL (http or https). Null clears it"
+					},
+					"releasedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "Release date (ISO 8601). Null clears it"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"description": "Your rating (1-10, whole numbers); null clears it",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "Your review text; null clears it"
+					},
+					"artistIds": {
+						"type": "array",
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"description": "The artists credited on the album, by id. Replaces the set on update"
+					}
+				},
+				"additionalProperties": false
+			},
+			"ListReviewsResponse": {
+				"type": "object",
+				"properties": {
+					"reviews": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Review"
+						}
+					},
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"reviews",
+					"limit",
+					"offset"
+				],
+				"additionalProperties": false
+			},
+			"AddReviewRequest": {
+				"type": "object",
+				"properties": {
+					"rating": {
+						"type": "integer",
+						"nullable": true,
+						"minimum": 1,
+						"maximum": 10,
+						"description": "Your rating, a whole number from 1 to 10. Null clears it."
+					},
+					"body": {
+						"type": "string",
+						"nullable": true,
+						"description": "What you thought, in words. Null clears it."
+					},
+					"reviewedAt": {
+						"type": "string",
+						"description": "When you formed the opinion (ISO 8601). Defaults to now; set it to backdate one."
+					}
+				},
+				"additionalProperties": false
+			},
+			"ListArtistsResponse": {
+				"type": "object",
+				"properties": {
+					"artists": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Artist"
+						}
+					},
+					"total": {
+						"type": "number",
+						"description": "How many entries this page holds (not the number of matches)",
+						"format": "double"
+					},
+					"count": {
+						"type": "number",
+						"description": "How many entries match the filter, across every page",
+						"format": "double"
+					}
+				},
+				"required": [
+					"artists",
+					"total",
+					"count"
+				],
+				"additionalProperties": false
+			},
+			"Artist": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"bio": {
+						"type": "string"
+					},
+					"website": {
+						"type": "string"
+					},
+					"imageUrl": {
+						"type": "string"
+					},
+					"spotifyId": {
+						"type": "string"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"description": "The newest rating given in their reviews",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "The newest text written in their reviews"
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "When that rating was given"
+					},
+					"albums": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "number",
+									"format": "double"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"title"
+							]
+						},
+						"description": "Albums crediting the artist, by title"
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"rating",
+					"review",
+					"ratedAt",
+					"albums",
+					"createdAt",
+					"updatedAt"
+				],
+				"description": "A musician or band, rated and reviewed through its reviews, with the albums crediting it",
+				"additionalProperties": false
+			},
+			"CreateArtistRequest": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Artist or band name"
+					},
+					"bio": {
+						"type": "string",
+						"description": "About the artist"
+					},
+					"website": {
+						"type": "string",
+						"description": "Website URL (http or https)"
+					},
+					"imageUrl": {
+						"type": "string",
+						"description": "Picture URL (http or https)"
+					},
+					"spotifyId": {
+						"type": "string",
+						"description": "Spotify artist id, `spotify:artist:` URI or open.spotify.com link; stored as the id. Unique"
+					}
+				},
+				"required": [
+					"name"
+				],
+				"additionalProperties": false
+			},
+			"UpdateArtistRequest": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Artist or band name"
+					},
+					"bio": {
+						"type": "string",
+						"nullable": true,
+						"description": "About the artist. Null clears it"
+					},
+					"website": {
+						"type": "string",
+						"nullable": true,
+						"description": "Website URL (http or https). Null clears it"
+					},
+					"imageUrl": {
+						"type": "string",
+						"nullable": true,
+						"description": "Picture URL (http or https). Null clears it"
+					},
+					"spotifyId": {
+						"type": "string",
+						"nullable": true,
+						"description": "Spotify artist id, `spotify:artist:` URI or open.spotify.com link; stored as the id. Unique. Null clears it"
+					}
+				},
+				"additionalProperties": false
+			},
 			"ListAuthorsResponse": {
 				"type": "object",
 				"properties": {
@@ -698,53 +1146,6 @@
 				"additionalProperties": false,
 				"description": "Update author request"
 			},
-			"ListReviewsResponse": {
-				"type": "object",
-				"properties": {
-					"reviews": {
-						"type": "array",
-						"items": {
-							"$ref": "#/components/schemas/Review"
-						}
-					},
-					"limit": {
-						"type": "number",
-						"format": "double"
-					},
-					"offset": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"reviews",
-					"limit",
-					"offset"
-				],
-				"additionalProperties": false
-			},
-			"AddReviewRequest": {
-				"type": "object",
-				"properties": {
-					"rating": {
-						"type": "integer",
-						"nullable": true,
-						"minimum": 1,
-						"maximum": 10,
-						"description": "Your rating, a whole number from 1 to 10. Null clears it."
-					},
-					"body": {
-						"type": "string",
-						"nullable": true,
-						"description": "What you thought, in words. Null clears it."
-					},
-					"reviewedAt": {
-						"type": "string",
-						"description": "When you formed the opinion (ISO 8601). Defaults to now; set it to backdate one."
-					}
-				},
-				"additionalProperties": false
-			},
 			"ListBooksResponse": {
 				"type": "object",
 				"properties": {
@@ -853,14 +1254,6 @@
 				],
 				"description": "Book with author information",
 				"additionalProperties": false
-			},
-			"ItemStatus": {
-				"type": "string",
-				"enum": [
-					"NOT_STARTED",
-					"IN_PROGRESS",
-					"COMPLETED"
-				]
 			},
 			"Book": {
 				"type": "object",
@@ -3386,6 +3779,722 @@
 					},
 					"404": {
 						"description": "Review not found"
+					}
+				}
+			}
+		},
+		"/api/albums": {
+			"get": {
+				"operationId": "ListAlbums",
+				"tags": [
+					"Albums"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Only albums crediting this artist",
+						"name": "artistId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/AlbumType"
+						},
+						"required": false,
+						"name": "albumType",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Minimum rating (1-10)",
+						"name": "minRating",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Search in title and description",
+						"name": "search",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"$ref": "#/components/schemas/ItemStatus"
+						},
+						"required": false,
+						"name": "status",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Albums retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListAlbumsResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "CreateAlbum",
+				"tags": [
+					"Albums"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAlbumRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Album created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Album"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/albums/{id}": {
+			"get": {
+				"operationId": "GetAlbum",
+				"tags": [
+					"Albums"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Album ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Album retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Album"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Album not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateAlbum",
+				"tags": [
+					"Albums"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Album ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateAlbumRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Album updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Album"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Album not found"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteAlbum",
+				"tags": [
+					"Albums"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Album ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Album deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Album not found"
+					}
+				}
+			}
+		},
+		"/api/albums/{id}/reviews": {
+			"get": {
+				"operationId": "ListAlbumReviews",
+				"summary": "Album reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Album ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Album not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddAlbumReview",
+				"summary": "Add a review of this album",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Album ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Album not found"
+					}
+				}
+			}
+		},
+		"/api/artists": {
+			"get": {
+				"operationId": "ListArtists",
+				"tags": [
+					"Artists"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Search in name and bio",
+						"name": "search",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Artists retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListArtistsResponse"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "CreateArtist",
+				"tags": [
+					"Artists"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateArtistRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Artist created successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Artist"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/artists/{id}": {
+			"get": {
+				"operationId": "GetArtist",
+				"tags": [
+					"Artists"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Artist ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Artist retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Artist"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artist not found"
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateArtist",
+				"tags": [
+					"Artists"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Artist ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateArtistRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Artist updated successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Artist"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artist not found"
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteArtist",
+				"tags": [
+					"Artists"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Artist ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Artist deleted successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									]
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artist not found"
+					}
+				}
+			}
+		},
+		"/api/artists/{id}/reviews": {
+			"get": {
+				"operationId": "ListArtistReviews",
+				"summary": "Artist reviews, newest first",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Artist ID",
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Maximum number of results (default 50)",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": false,
+						"description": "Number of results to skip (default 0)",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reviews retrieved successfully",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListReviewsResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artist not found"
+					}
+				}
+			},
+			"post": {
+				"operationId": "AddArtistReview",
+				"summary": "Add a review of this artist",
+				"description": "Adds a review; earlier ones are kept. The resource shows the newest rating given and the newest text.",
+				"tags": [
+					"Reviews"
+				],
+				"security": [
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "number",
+							"format": "double"
+						},
+						"required": true,
+						"description": "Artist ID",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddReviewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Review added",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Review"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Artist not found"
 					}
 				}
 			}

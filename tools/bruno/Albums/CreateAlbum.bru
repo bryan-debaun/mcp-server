@@ -1,0 +1,100 @@
+meta {
+  name: CreateAlbum
+  type: http
+  seq: 2
+  tags: [
+    Albums
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/albums
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "",
+    "albumType": "ALBUM",
+    "status": "NOT_STARTED",
+    "description": "",
+    "spotifyId": "",
+    "coverUrl": "",
+    "releasedAt": "",
+    "rating": 0,
+    "review": "",
+    "artistIds": []
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 201 Response
+  description: Album created successfully
+  
+  request: {
+    url: {{baseUrl}}/api/albums
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "title": "",
+        "albumType": "ALBUM",
+        "status": "NOT_STARTED",
+        "description": "",
+        "spotifyId": "",
+        "coverUrl": "",
+        "releasedAt": "",
+        "rating": 0,
+        "review": "",
+        "artistIds": []
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 201
+      text: Created
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "title": "",
+          "description": "",
+          "albumType": "ALBUM",
+          "spotifyId": "",
+          "coverUrl": "",
+          "releasedAt": "",
+          "status": "NOT_STARTED",
+          "rating": 0,
+          "review": "",
+          "ratedAt": "",
+          "artists": [
+            {
+              "id": 0,
+              "name": ""
+            }
+          ],
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}

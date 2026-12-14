@@ -352,6 +352,16 @@ CRUD tools for video games. `create-videogame` requires `platform` (PlayStation|
 
 ---
 
+## Album and Artist Tools (#279)
+
+### `list-albums`, `get-album`, `create-album`, `update-album`, `delete-album`
+
+CRUD tools for albums (also EPs, singles, compilations and live records). An album has `title`, `albumType` (`ALBUM|EP|SINGLE|COMPILATION|LIVE`, default `ALBUM`), `status`, `description`, `releasedAt`, `spotifyId` (an id, `spotify:album:` URI or open.spotify.com link, stored as the id; unique), `coverUrl` (http or https), the shared rating fields, and `artistIds` (the credited artists; replaces the set on update). `list-albums` filters by `artistId`, `albumType`, `status`, `minRating` and `search`.
+
+### `list-artists`, `get-artist`, `create-artist`, `update-artist`, `delete-artist`
+
+CRUD tools for artists and bands: `name`, `bio`, `website` and `imageUrl` (http or https), and `spotifyId` (an id, URI or link; unique). An artist lists the albums crediting it. It is rated through the review tools (`add-review` with subject `artist`); its `rating`, `review` and `ratedAt` show the newest review. Deleting an artist keeps their albums, without them.
+
 ## Content Creator Tools
 
 ### `list-content-creators`

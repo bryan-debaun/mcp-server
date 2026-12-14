@@ -1,0 +1,152 @@
+meta {
+  name: UpdateAlbum
+  type: http
+  seq: 4
+  tags: [
+    Albums
+  ]
+}
+
+put {
+  url: {{baseUrl}}/api/albums/:id
+  body: json
+  auth: bearer
+}
+
+params:path {
+  @description('Album ID')
+  id: 
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "",
+    "albumType": "ALBUM",
+    "status": "NOT_STARTED",
+    "description": "",
+    "spotifyId": "",
+    "coverUrl": "",
+    "releasedAt": "",
+    "rating": 0,
+    "review": "",
+    "artistIds": []
+  }
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: Album updated successfully
+  
+  request: {
+    url: {{baseUrl}}/api/albums/:id
+    method: PUT
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "title": "",
+        "albumType": "ALBUM",
+        "status": "NOT_STARTED",
+        "description": "",
+        "spotifyId": "",
+        "coverUrl": "",
+        "releasedAt": "",
+        "rating": 0,
+        "review": "",
+        "artistIds": []
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 0,
+          "title": "",
+          "description": "",
+          "albumType": "ALBUM",
+          "spotifyId": "",
+          "coverUrl": "",
+          "releasedAt": "",
+          "status": "NOT_STARTED",
+          "rating": 0,
+          "review": "",
+          "ratedAt": "",
+          "artists": [
+            {
+              "id": 0,
+              "name": ""
+            }
+          ],
+          "createdAt": "",
+          "updatedAt": ""
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 404 Response
+  description: Album not found
+  
+  request: {
+    url: {{baseUrl}}/api/albums/:id
+    method: PUT
+    mode: json
+    params:path: {
+      id: 
+    }
+  
+    body:json: {
+      {
+        "title": "",
+        "albumType": "ALBUM",
+        "status": "NOT_STARTED",
+        "description": "",
+        "spotifyId": "",
+        "coverUrl": "",
+        "releasedAt": "",
+        "rating": 0,
+        "review": "",
+        "artistIds": []
+      }
+    }
+  }
+  
+  response: {
+    status: {
+      code: 404
+      text: Not Found
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

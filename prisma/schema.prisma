@@ -208,12 +208,14 @@ enum WorkKind {
   BOOK
   MOVIE
   VIDEO_GAME
+  ALBUM
 }
 
 // What a creator is (CreatorRole) or did on a work (Contribution).
 enum CreatorRoleType {
   AUTHOR
   CONTENT_CREATOR
+  ARTIST
 }
 
 // What every kind of work shares. Internal: the API addresses a work by its
@@ -231,6 +233,7 @@ model Work {
   book          Book?
   movie         Movie?
   videoGame     VideoGame?
+  album         Album?
   libraryEntry  LibraryEntry?
   reviews       Review[]
   contributions Contribution[]
@@ -270,6 +273,32 @@ model Series {
 
 // A game can be on several platforms. Replaces VideoGame.platform, which the
 // API keeps returning (the first platform) until #233.
+// What kind of release an album is (#279).
+enum AlbumType {
+  ALBUM
+  EP
+  SINGLE
+  COMPILATION
+  LIVE
+}
+
+// The detail row of an ALBUM work (#279). Born after the expand migration, so
+// it has no old-shape columns: its title, status, rating and review live only
+// in Work, LibraryEntry and Review. `kind` is always ALBUM (a CHECK in the
+// migration says so). Its artists are ARTIST contributions.
+model Album {
+  id        Int       @id @default(autoincrement())
+  albumType AlbumType @default(ALBUM)
+  spotifyId String?   @unique
+  coverUrl  String?
+
+  workId Int
+  kind   WorkKind @default(ALBUM)
+  work   Work     @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
+
+  @@unique([workId, kind])
+}
+
 model VideoGamePlatform {
   videoGameId Int
   platform    Platform
@@ -320,6 +349,10 @@ model Creator {
   bio                    String?
   website                String?
   legacyContentCreatorId Int?     @unique
+  // An artist's picture and Spotify id (#279). Any creator may have them;
+  // only the artist kind publishes them so far.
+  imageUrl               String?
+  spotifyId              String?  @unique
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
