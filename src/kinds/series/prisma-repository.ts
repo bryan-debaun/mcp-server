@@ -35,8 +35,12 @@ const KIND_VALUES = Object.fromEntries(
     Object.entries(WORK_KIND_NAMES).map(([value, name]) => [name, value]),
 ) as Record<string, WorkKindValue>
 
-/** The work kinds a series may be of, by name. */
-export const SERIES_KINDS = Object.values(WORK_KIND_NAMES)
+/**
+ * The work kinds a series may be of, by name. Not every work kind: albums
+ * group by artist instead (#279). `SeriesKindEnum` in the definition says the
+ * same for the published contract.
+ */
+export const SERIES_KINDS = ['book', 'movie', 'videogame']
 
 const INCLUDE = {
     reviews: {

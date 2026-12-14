@@ -5,6 +5,8 @@
 // log and the DB-less model registration all read this list, so none of
 // them changes.
 
+import { albums } from './albums/index'
+import { artists } from './artists/index'
 import { authors } from './authors/index'
 import { books } from './books/index'
 import { contentCreators } from './content-creators/index'
@@ -20,6 +22,8 @@ export const kinds: readonly ResourceKind[] = [
     videoGames,
     contentCreators,
     series,
+    albums,
+    artists,
 ]
 
 checkRegistry(kinds)

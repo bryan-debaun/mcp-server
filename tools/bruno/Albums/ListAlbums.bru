@@ -1,0 +1,122 @@
+meta {
+  name: ListAlbums
+  type: http
+  seq: 1
+  tags: [
+    Albums
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/albums
+  body: none
+  auth: apikey
+}
+
+params:query {
+  @description('Only albums crediting this artist')
+  ~artistId: 
+  ~albumType: ALBUM
+  ~albumType: EP
+  ~albumType: SINGLE
+  ~albumType: COMPILATION
+  ~albumType: LIVE
+  @description('Minimum rating (1-10)')
+  ~minRating: 
+  @description('Search in title and description')
+  ~search: 
+  ~status: NOT_STARTED
+  ~status: IN_PROGRESS
+  ~status: COMPLETED
+  ~limit: 
+  ~offset: 
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+example {
+  name: 200 Response
+  description: Albums retrieved successfully
+  
+  request: {
+    url: {{baseUrl}}/api/albums
+    method: GET
+    mode: none
+    params:query: {
+      ~artistId: 
+      ~albumType: ALBUM
+      ~albumType: EP
+      ~albumType: SINGLE
+      ~albumType: COMPILATION
+      ~albumType: LIVE
+      ~minRating: 
+      ~search: 
+      ~status: NOT_STARTED
+      ~status: IN_PROGRESS
+      ~status: COMPLETED
+      ~limit: 
+      ~offset: 
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "albums": [
+            {
+              "id": 0,
+              "title": "",
+              "description": "",
+              "albumType": "ALBUM",
+              "spotifyId": "",
+              "coverUrl": "",
+              "releasedAt": "",
+              "status": "NOT_STARTED",
+              "rating": 0,
+              "review": "",
+              "ratedAt": "",
+              "artists": [
+                {
+                  "id": 0,
+                  "name": ""
+                }
+              ],
+              "createdAt": "",
+              "updatedAt": ""
+            }
+          ],
+          "total": 0,
+          "count": 0
+        }
+      '''
+    }
+  }
+}

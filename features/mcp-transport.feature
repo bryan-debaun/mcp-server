@@ -23,6 +23,9 @@ Feature: An MCP client can open a session and see the tools
       | get-book      |
       | list-authors  |
       | list-movies   |
+      | list-albums   |
+      | get-album     |
+      | list-artists  |
       | add-review    |
       | list-reviews  |
       | update-review |
