@@ -455,11 +455,21 @@ Delete a rating. Users can only delete their own ratings unless they're an admin
 
 ## Error Handling
 
-All tools gracefully handle database errors:
+A tool that fails returns an error result (`isError: true`): the message as text (`Error: Book not found`), and a stable code in `structuredContent.error.code` for clients to branch on (#208). Never match on the message; it may be reworded.
 
-- List tools return empty arrays if database is unavailable
-- Get-by-ID tools return 404 if database is unavailable or record not found
-- Create/update/delete tools return clear error messages for validation failures
+| Code | Meaning | REST status |
+|------|---------|-------------|
+| `VALIDATION` | The input breaks a rule | 400 |
+| `NOT_FOUND` | No such record | 404 |
+| `CONFLICT` | A unique value is taken | 400 |
+| `INVALID_STATE` | The record's state forbids the action | 409 |
+| `EXPIRED` | A time window has closed | 410 |
+| `QUOTA_EXCEEDED` | A limit is used up | 429 |
+| `SOURCE_UNAVAILABLE` | An outside service is down or not configured | 503 |
+| `UNAVAILABLE` | The database is down or not configured | 503 |
+| `INTERNAL` | Anything else: a bug | 500 |
+
+A database that is down is an `UNAVAILABLE` error, never an empty list: "no books" and "no database" must not look the same.
 
 ## Database Seeding
 

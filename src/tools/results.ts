@@ -1,4 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { DomainError, type ErrorCode } from '../domain/errors'
 
 /**
  * Creates a successful tool result with text content.
@@ -11,12 +12,24 @@ export function createSuccessResult(data: unknown): CallToolResult {
     }
 }
 
+/** A domain error's code, or `INTERNAL` for anything else (a bug, a crash). */
+export type ToolErrorCode = ErrorCode | 'INTERNAL'
+
+export function errorCodeOf(error: unknown): ToolErrorCode {
+    return error instanceof DomainError ? error.code : 'INTERNAL'
+}
+
 /**
- * Creates an error tool result.
+ * Creates an error tool result. The text is for people; the code, in
+ * `structuredContent.error.code`, is for clients to branch on, so they never
+ * have to read the message (#208). The SDK skips output-schema validation
+ * for error results, so this shape is the same for every tool.
  */
-export function createErrorResult(message: string): CallToolResult {
+export function createErrorResult(error: unknown): CallToolResult {
+    const message = error instanceof Error ? error.message : String(error)
     return {
         content: [{ type: 'text', text: `Error: ${message}` }],
+        structuredContent: { error: { code: errorCodeOf(error), message } },
         isError: true,
     }
 }

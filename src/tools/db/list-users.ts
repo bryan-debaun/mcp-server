@@ -24,9 +24,7 @@ export function registerListUsersTool(server: McpServer): void {
                 })
                 return createSuccessResult(users)
             } catch (error) {
-                const message =
-                    error instanceof Error ? error.message : String(error)
-                return createErrorResult(message)
+                return createErrorResult(error)
             }
         },
     )
