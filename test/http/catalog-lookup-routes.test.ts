@@ -54,6 +54,7 @@ const { fetch } = replayFetch([
     ['/movie/329865', fixture('tmdb-movie')],
     ['/movie/1?', { status: 404 }],
     ['/release-group/?', { status: 503 }],
+    ['/release/?', fixture('mb-barcode')],
     [`/release-group/${IN_RAINBOWS}?`, fixture('musicbrainz-release-group')],
     ['coverartarchive.org', {}],
 ])
@@ -175,6 +176,28 @@ describe('catalog lookup routes (#285)', () => {
             albumType: 'ALBUM',
             artists: ['Radiohead'],
         })
+    })
+
+    it('GET /api/albums/lookup also finds an album by barcode (#284)', async () => {
+        const res = await admin('/api/albums/lookup?upc=634904032425')
+        expect(res.status, JSON.stringify(res.body)).toBe(200)
+        expect(res.body).toMatchObject({
+            title: 'In Rainbows',
+            musicbrainzId: IN_RAINBOWS,
+            upc: '634904032425',
+            spotifyId: null,
+        })
+    })
+
+    it('an album lookup takes exactly one id', async () => {
+        const both = await admin(
+            `/api/albums/lookup?musicbrainzId=${IN_RAINBOWS}&upc=634904032425`,
+        )
+        expect(both.status).toBe(400)
+        expect(both.body.message ?? both.body.error).toMatch(/exactly one/)
+        expect(
+            (await admin('/api/albums/lookup?upc=634904032424')).status,
+        ).toBe(400)
     })
 
     it('a catalog that is down is 503, naming the catalog', async () => {

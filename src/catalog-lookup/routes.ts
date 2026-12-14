@@ -5,6 +5,7 @@
 // mounted before the kinds' own routes, whose `/{id}` would claim "suggest".
 
 import { z } from 'zod'
+import { ValidationError } from '../domain/errors'
 import { servicesOf } from '../http/services'
 import { defineRoute, type ZodRoute } from '../http/zod-route'
 import {
@@ -26,12 +27,14 @@ function lookupRoutes<K extends LookupKind>(spec: {
     segment: string
     noun: string
     source: string
-    idParam: string
-    idDescription: string
+    /** The query parameters naming the work. With several, exactly one is given. */
+    ids: { name: string; description: string }[]
     draft: z.ZodType
     operation: string
 }): ZodRoute[] {
     const unavailable = `${spec.source} is unavailable or not configured`
+    const several = spec.ids.length > 1
+    const names = spec.ids.map((p) => p.name)
     return [
         defineRoute({
             method: 'get',
@@ -61,9 +64,21 @@ function lookupRoutes<K extends LookupKind>(spec: {
             description: `One ${spec.noun.toLowerCase()} from ${spec.source}, as a draft to edit before creating it (admin only). Nothing is saved.`,
             tags,
             security,
-            query: z.object({
-                [spec.idParam]: z.string().describe(spec.idDescription),
-            }),
+            query: z.object(
+                Object.fromEntries(
+                    spec.ids.map(({ name, description }) => [
+                        name,
+                        several
+                            ? z
+                                  .string()
+                                  .optional()
+                                  .describe(
+                                      `${description}. Give exactly one of ${names.join(', ')}`,
+                                  )
+                            : z.string().describe(description),
+                    ]),
+                ),
+            ),
             success: {
                 status: 200,
                 description: 'A draft',
@@ -74,11 +89,22 @@ function lookupRoutes<K extends LookupKind>(spec: {
                 404: `No such ${spec.noun.toLowerCase()} at ${spec.source}`,
                 503: unavailable,
             },
-            handler: async ({ req, query }) =>
-                servicesOf(req).catalog.lookup(
+            handler: async ({ req, query }) => {
+                const given = names.filter(
+                    (name) =>
+                        (query as Record<string, string | undefined>)[name] !==
+                        undefined,
+                )
+                if (given.length !== 1) {
+                    throw new ValidationError(
+                        `Invalid query: give exactly one of ${names.join(', ')}`,
+                    )
+                }
+                return servicesOf(req).catalog.lookup(
                     spec.kind,
-                    (query as Record<string, string>)[spec.idParam],
-                ) as Promise<z.input<typeof spec.draft>>,
+                    (query as Record<string, string>)[given[0]],
+                ) as Promise<z.input<typeof spec.draft>>
+            },
         }),
     ]
 }
@@ -89,8 +115,12 @@ export const catalogLookupRoutes: ZodRoute[] = [
         segment: 'books',
         noun: 'Book',
         source: 'Open Library',
-        idParam: 'isbn',
-        idDescription: 'ISBN-10 or ISBN-13; hyphens and spaces allowed',
+        ids: [
+            {
+                name: 'isbn',
+                description: 'ISBN-10 or ISBN-13; hyphens and spaces allowed',
+            },
+        ],
         draft: BookDraftSchema,
         operation: 'Books',
     }),
@@ -99,8 +129,7 @@ export const catalogLookupRoutes: ZodRoute[] = [
         segment: 'movies',
         noun: 'Movie',
         source: 'TMDB',
-        idParam: 'tmdbId',
-        idDescription: 'TMDB movie id',
+        ids: [{ name: 'tmdbId', description: 'TMDB movie id' }],
         draft: MovieDraftSchema,
         operation: 'Movies',
     }),
@@ -109,8 +138,7 @@ export const catalogLookupRoutes: ZodRoute[] = [
         segment: 'videogames',
         noun: 'Video game',
         source: 'IGDB',
-        idParam: 'igdbId',
-        idDescription: 'IGDB game id',
+        ids: [{ name: 'igdbId', description: 'IGDB game id' }],
         draft: VideoGameDraftSchema,
         operation: 'VideoGames',
     }),
@@ -119,8 +147,22 @@ export const catalogLookupRoutes: ZodRoute[] = [
         segment: 'albums',
         noun: 'Album',
         source: 'MusicBrainz',
-        idParam: 'musicbrainzId',
-        idDescription: 'MusicBrainz release-group id',
+        ids: [
+            {
+                name: 'musicbrainzId',
+                description: 'MusicBrainz release-group id',
+            },
+            {
+                name: 'upc',
+                description:
+                    'Barcode: a UPC-A (12 digits) or EAN-13 (13 digits), matched to its release group',
+            },
+            {
+                name: 'spotifyId',
+                description:
+                    'Spotify album id, URI or link, matched to its release group by barcode',
+            },
+        ],
         draft: AlbumDraftSchema,
         operation: 'Albums',
     }),

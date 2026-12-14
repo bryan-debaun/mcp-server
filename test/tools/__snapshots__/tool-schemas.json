@@ -192,6 +192,14 @@
           "description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique",
           "type": "string"
         },
+        "upc": {
+          "description": "The release's barcode: a UPC-A (12 digits) or EAN-13 (13 digits). Unique",
+          "type": "string"
+        },
+        "musicbrainzId": {
+          "description": "MusicBrainz release group id (a UUID). Unique. Setting it fetches the track list, and a cover if the album has none",
+          "type": "string"
+        },
         "coverUrl": {
           "description": "Cover image URL (http or https)",
           "type": "string"
@@ -1794,7 +1802,7 @@
         },
         "id": {
           "type": "string",
-          "description": "A suggestion's lookupId: an ISBN (10 or 13) for a book, a TMDB id for a movie, an IGDB id for a game, a MusicBrainz release-group id for an album"
+          "description": "A suggestion's lookupId: an ISBN (10 or 13) for a book, a TMDB id for a movie, an IGDB id for a game, a MusicBrainz release-group id for an album. An album can also be found by its barcode (UPC or EAN) or its Spotify album link"
         }
       },
       "required": [
@@ -2040,6 +2048,20 @@
         },
         "spotifyId": {
           "description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upc": {
+          "description": "The release's barcode: a UPC-A (12 digits) or EAN-13 (13 digits). Unique. Null clears it",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "musicbrainzId": {
+          "description": "MusicBrainz release group id (a UUID). Unique. Setting it fetches the track list, and a cover if the album has none. Null clears it and the track list",
           "type": [
             "string",
             "null"

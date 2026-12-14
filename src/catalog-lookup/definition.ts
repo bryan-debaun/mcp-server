@@ -99,6 +99,12 @@ export const AlbumDraftSchema = z
         albumType: z.enum(ALBUM_TYPES),
         releasedAt: nullableString.describe('ISO date of first release'),
         musicbrainzId: z.string().describe('The release group'),
+        upc: nullableString.describe(
+            'The barcode looked up by, when the lookup was by barcode or Spotify link',
+        ),
+        spotifyId: nullableString.describe(
+            'The Spotify album looked up by, when the lookup was by Spotify link',
+        ),
         artists: z
             .array(z.string())
             .describe('By name; match them to artists in the library'),
@@ -125,6 +131,6 @@ export const LookupTitleInput = {
     id: z
         .string()
         .describe(
-            "A suggestion's lookupId: an ISBN (10 or 13) for a book, a TMDB id for a movie, an IGDB id for a game, a MusicBrainz release-group id for an album",
+            "A suggestion's lookupId: an ISBN (10 or 13) for a book, a TMDB id for a movie, an IGDB id for a game, a MusicBrainz release-group id for an album. An album can also be found by its barcode (UPC or EAN) or its Spotify album link",
         ),
 }

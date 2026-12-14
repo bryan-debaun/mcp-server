@@ -17,6 +17,8 @@ import type { ArticleRepository } from './domain/publishing/article-repository'
 import type { DownloadRequestRepository } from './domain/publishing/download-request-repository'
 import type { ResumeRepository } from './domain/publishing/resume-repository'
 import type { ReviewRepository } from './domain/review'
+import { withAlbumDetails } from './kinds/albums/details'
+import { albums } from './kinds/albums/index'
 import { kinds } from './kinds/index'
 import type { AnyRepository, KindOperations } from './kinds/resource-kind'
 import {
@@ -88,16 +90,20 @@ export function productionDependencies(): Dependencies {
 export function createServices(
     deps: Dependencies = productionDependencies(),
 ): Services {
+    const catalog = createCatalogLookupOperations(
+        deps.catalogSources ?? productionCatalogSources(),
+    )
+    const operationsFor = (kind: (typeof kinds)[number]) => {
+        const repository =
+            deps.kinds?.[kind.name] ?? kind.productionRepository()
+        const ops = kind.createOperations(repository, deps.clock)
+        // Albums fetch their track list from MusicBrainz on save (#284).
+        return kind.name === albums.name
+            ? withAlbumDetails(ops, repository, catalog)
+            : ops
+    }
     return {
-        kinds: new Map(
-            kinds.map((kind) => [
-                kind.name,
-                kind.createOperations(
-                    deps.kinds?.[kind.name] ?? kind.productionRepository(),
-                    deps.clock,
-                ),
-            ]),
-        ),
+        kinds: new Map(kinds.map((kind) => [kind.name, operationsFor(kind)])),
         reviews: createReviewOperations(
             deps.reviews ??
                 createPrismaReviewRepository(
@@ -123,8 +129,6 @@ export function createServices(
             deps.downloadRequests ?? createPrismaDownloadRequestRepository(),
             deps.clock,
         ),
-        catalog: createCatalogLookupOperations(
-            deps.catalogSources ?? productionCatalogSources(),
-        ),
+        catalog,
     }
 }

@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { normalizeBarcode } from '../../../src/domain/barcode'
 import {
     ConflictError,
     NotFoundError,
@@ -6,9 +8,10 @@ import {
 } from '../../../src/domain/errors'
 import type { Rating } from '../../../src/domain/rating'
 import {
-    ALBUM_SPOTIFY_ID_TAKEN,
+    ALBUM_ID_TAKEN,
     type AlbumDraft,
     type AlbumRepository,
+    type AlbumTrack,
 } from '../../../src/kinds/albums/domain'
 
 /**
@@ -34,6 +37,8 @@ const blankAlbum = (tag: string): AlbumDraft => ({
     description: null,
     albumType: 'ALBUM',
     spotifyId: null,
+    upc: null,
+    musicbrainzId: null,
     coverUrl: null,
     releasedAt: null,
     status: 'NOT_STARTED',
@@ -41,6 +46,26 @@ const blankAlbum = (tag: string): AlbumDraft => ({
     ratedAt: null,
     review: null,
     artistIds: [],
+    tracks: [],
+})
+
+/** A valid 12-digit UPC, different every call (the database outlives a run). */
+const upcFor = () => {
+    const body = String(Date.now() * 10 + (spotifySeq++ % 10)).slice(-11)
+    for (let check = 0; check <= 9; check++) {
+        const upc = normalizeBarcode(`${body}${check}`)
+        if (upc) return upc
+    }
+    throw new Error('unreachable: one check digit fits')
+}
+
+const track = (disc: number, position: number, title: string): AlbumTrack => ({
+    disc,
+    position,
+    number: String(position),
+    title,
+    lengthMs: 200_000 + position,
+    isrc: null,
 })
 
 /** A Spotify-shaped id (22 base-62 characters) unique to the test. */
@@ -121,7 +146,65 @@ export function albumRepositoryContract(
                 spotifyId,
             })
             await expect(second).rejects.toBeInstanceOf(ConflictError)
-            await expect(second).rejects.toThrow(ALBUM_SPOTIFY_ID_TAKEN)
+            await expect(second).rejects.toThrow(ALBUM_ID_TAKEN)
+        })
+
+        it('rejects a second album with the same UPC or MusicBrainz id as a ConflictError', async () => {
+            const upc = upcFor()
+            const musicbrainzId = randomUUID()
+            const first = await f.repo.create({
+                ...blankAlbum(f.tag),
+                upc,
+                musicbrainzId,
+            })
+            expect(first).toMatchObject({ upc, musicbrainzId })
+            await expect(
+                f.repo.create({ ...blankAlbum(f.tag), upc }),
+            ).rejects.toThrow(ALBUM_ID_TAKEN)
+            await expect(
+                f.repo.create({ ...blankAlbum(f.tag), musicbrainzId }),
+            ).rejects.toThrow(ALBUM_ID_TAKEN)
+            const other = await f.repo.create(blankAlbum(f.tag))
+            await expect(
+                f.repo.update(other.id, { upc }),
+            ).rejects.toBeInstanceOf(ConflictError)
+            // An album may keep its own.
+            await expect(
+                f.repo.update(first.id, { upc, musicbrainzId }),
+            ).resolves.toMatchObject({ upc, musicbrainzId })
+        })
+
+        it('stores tracks in disc then position order and replaces them whole', async () => {
+            const created = await f.repo.create({
+                ...blankAlbum(f.tag),
+                tracks: [
+                    track(2, 1, 'Side two'),
+                    track(1, 2, 'Second'),
+                    track(1, 1, 'First'),
+                ],
+            })
+            expect(created.tracks.map((t) => t.title)).toEqual([
+                'First',
+                'Second',
+                'Side two',
+            ])
+            expect(created.tracks[0]).toEqual(track(1, 1, 'First'))
+
+            // A patch without tracks leaves them alone.
+            const renamed = await f.repo.update(created.id, {
+                title: `${f.tag} Renamed`,
+            })
+            expect(renamed.tracks).toHaveLength(3)
+
+            const replaced = await f.repo.update(created.id, {
+                tracks: [{ ...track(1, 1, 'Only'), isrc: 'GBSTK0700001' }],
+            })
+            expect(replaced.tracks).toEqual([
+                { ...track(1, 1, 'Only'), isrc: 'GBSTK0700001' },
+            ])
+            const cleared = await f.repo.update(created.id, { tracks: [] })
+            expect(cleared.tracks).toEqual([])
+            expect(await f.repo.get(created.id)).toEqual(cleared)
         })
 
         it('rejects an unknown artist as a ValidationError', async () => {

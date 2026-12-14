@@ -14,8 +14,12 @@ get {
 }
 
 params:query {
-  @description('MusicBrainz release-group id')
-  musicbrainzId: 
+  @description('MusicBrainz release-group id. Give exactly one of musicbrainzId, upc, spotifyId')
+  ~musicbrainzId: 
+  @description('Barcode: a UPC-A (12 digits) or EAN-13 (13 digits), matched to its release group. Give exactly one of musicbrainzId, upc, spotifyId')
+  ~upc: 
+  @description('Spotify album id, URI or link, matched to its release group by barcode. Give exactly one of musicbrainzId, upc, spotifyId')
+  ~spotifyId: 
 }
 
 auth:bearer {
@@ -39,7 +43,9 @@ example {
     method: GET
     mode: none
     params:query: {
-      musicbrainzId: 
+      ~musicbrainzId: 
+      ~upc: 
+      ~spotifyId: 
     }
   }
   
@@ -61,6 +67,8 @@ example {
           "albumType": "ALBUM",
           "releasedAt": "",
           "musicbrainzId": "",
+          "upc": "",
+          "spotifyId": "",
           "artists": [],
           "coverUrl": "",
           "source": {
@@ -83,7 +91,9 @@ example {
     method: GET
     mode: none
     params:query: {
-      musicbrainzId: 
+      ~musicbrainzId: 
+      ~upc: 
+      ~spotifyId: 
     }
   }
   
@@ -111,7 +121,9 @@ example {
     method: GET
     mode: none
     params:query: {
-      musicbrainzId: 
+      ~musicbrainzId: 
+      ~upc: 
+      ~spotifyId: 
     }
   }
   
@@ -139,7 +151,9 @@ example {
     method: GET
     mode: none
     params:query: {
-      musicbrainzId: 
+      ~musicbrainzId: 
+      ~upc: 
+      ~spotifyId: 
     }
   }
   
