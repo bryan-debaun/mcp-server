@@ -1,3 +1,4 @@
+import type { ExhaustiveDataCollection } from '@sentry/node'
 import * as Sentry from '@sentry/node'
 import { config } from './config'
 import { logger, setBreadcrumbReporter, setErrorReporter } from './logger'
@@ -33,8 +34,26 @@ export function initSentry(): void {
         environment: config.sentry.environment,
         release: config.sentry.release,
         tracesSampleRate: config.sentry.tracesSampleRate,
-        // Don't attach request bodies / headers / cookies automatically.
-        sendDefaultPii: false,
+        // Send nothing about the request or the people behind it. Sentry 11
+        // replaced `sendDefaultPii: false` with these switches, and every one
+        // of them defaults to on. `satisfies ExhaustiveDataCollection` breaks
+        // the build when an SDK update adds a category, so each new kind of
+        // data gets a decision here instead of being collected by default.
+        dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: false,
+            httpBodies: [],
+            urlQueryParams: false,
+            graphQL: { document: false, variables: false },
+            genAI: { inputs: false, outputs: false },
+            mcp: { inputs: false, outputs: false },
+            databaseQueryData: false,
+            queues: false,
+            stackFrameVariables: false,
+            // Source lines around a stack frame are our code, not user data.
+            frameContextLines: 5,
+        } satisfies ExhaustiveDataCollection,
         beforeSend(event) {
             if (event.extra)
                 event.extra = scrub(event.extra) as Record<string, unknown>
