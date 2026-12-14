@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/node'
 import type { ExhaustiveDataCollection } from '@sentry/node'
+import * as Sentry from '@sentry/node'
 import { config } from './config'
 import { logger, setBreadcrumbReporter, setErrorReporter } from './logger'
 
