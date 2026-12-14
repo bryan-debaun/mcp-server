@@ -1,6 +1,7 @@
 import type { Application } from 'express'
 import { betRoutes } from '../../betting/routes'
 import { catalogLookupRoutes } from '../../catalog-lookup/routes'
+import { instagramRoutes } from '../../integrations/instagram/routes'
 import { kinds } from '../../kinds/index'
 import { oddsRoutes } from '../../odds/routes'
 import { articleRoutes } from '../../publishing/articles/routes'
@@ -26,6 +27,7 @@ export const zodRoutes: ZodRoute[] = [
     ...resumeRoutes,
     ...downloadRequestRoutes,
     ...oddsRoutes,
+    ...instagramRoutes,
     ...spotifyRoutes,
     ...spotifyAdminRoutes,
 ]

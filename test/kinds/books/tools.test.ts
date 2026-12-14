@@ -14,6 +14,7 @@ import {
     memoryDownloadRequestOperations,
     memoryResumeOperations,
     memoryReviewOperations,
+    unconfiguredInstagram,
 } from '../../support/in-memory-composition'
 
 // The book MCP tools over an in-memory repository (#228, #230): no database
@@ -37,6 +38,7 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
         resume: memoryResumeOperations(systemClock),
         downloadRequests: memoryDownloadRequestOperations(systemClock),
         catalog: offlineCatalogOperations(),
+        instagram: unconfiguredInstagram(systemClock),
     })
     return handlers
 }

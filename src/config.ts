@@ -156,6 +156,21 @@ const envSchema = z.object({
         .optional()
         .default('https://api.the-odds-api.com/v4'),
 
+    // ── Instagram (#286) ──────────────────────────────────────────────────
+    // The seed token and the account it belongs to: swap them together. The
+    // server keeps the current token (refreshed) in the database, encrypted
+    // with TOKEN_ENCRYPTION_KEY (32 bytes, base64: `openssl rand -base64 32`).
+    INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
+    INSTAGRAM_USER_ID: z.string().optional(),
+    TOKEN_ENCRYPTION_KEY: z
+        .string()
+        .optional()
+        .refine(
+            (key) =>
+                key === undefined || Buffer.from(key, 'base64').length === 32,
+            'TOKEN_ENCRYPTION_KEY must be 32 bytes, base64-encoded (openssl rand -base64 32)',
+        ),
+
     // ── Catalog lookups (#285) ────────────────────────────────────────────
     // Open Library and MusicBrainz need no key.
     TMDB_READ_ACCESS_TOKEN: z.string().optional(),
@@ -377,6 +392,17 @@ export const config = {
         apiKey: env.ODDS_API_KEY,
         baseUrl: env.ODDS_API_BASE,
         enabled: Boolean(env.ODDS_API_KEY),
+    },
+
+    // Recent Instagram posts (#286): all three or nothing.
+    instagram: {
+        seedToken: env.INSTAGRAM_ACCESS_TOKEN,
+        userId: env.INSTAGRAM_USER_ID,
+        encryptionKey: env.TOKEN_ENCRYPTION_KEY,
+        enabled:
+            Boolean(env.INSTAGRAM_ACCESS_TOKEN) &&
+            Boolean(env.INSTAGRAM_USER_ID) &&
+            Boolean(env.TOKEN_ENCRYPTION_KEY),
     },
 
     // Suggestions and lookups from outside catalogs (#285). Books and albums

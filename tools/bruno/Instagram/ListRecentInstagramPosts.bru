@@ -1,0 +1,118 @@
+meta {
+  name: ListRecentInstagramPosts
+  type: http
+  seq: 1
+  tags: [
+    Instagram
+  ]
+}
+
+get {
+  url: {{baseUrl}}/api/instagram/recent
+  body: none
+  auth: apikey
+}
+
+params:query {
+  @description('How many posts, 1-12 (default 6)')
+  ~limit: 1
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  The newest posts with a still image, newest first. Cached for 15 minutes.
+}
+
+example {
+  name: 200 Response
+  description: Recent posts
+  
+  request: {
+    url: {{baseUrl}}/api/instagram/recent
+    method: GET
+    mode: none
+    params:query: {
+      ~limit: 1
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "posts": [
+            {
+              "id": "",
+              "permalink": "",
+              "mediaType": "",
+              "imageUrl": "",
+              "alt": "",
+              "caption": "",
+              "takenAt": ""
+            }
+          ]
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: Instagram is not configured, rejected the token, or is unavailable
+  
+  request: {
+    url: {{baseUrl}}/api/instagram/recent
+    method: GET
+    mode: none
+    params:query: {
+      ~limit: 1
+    }
+  
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

@@ -21,6 +21,7 @@ const ORIGINAL = {
     sentryDsn: config.sentry.dsn,
     tmdbEnabled: config.catalog.tmdbEnabled,
     igdbEnabled: config.catalog.igdbEnabled,
+    instagramEnabled: config.instagram.enabled,
 }
 
 /** Configure every capability so tests can turn exactly one off. */
@@ -31,6 +32,7 @@ function enableAll() {
     ;(config as any).sentry.dsn = 'https://key@sentry.example/1'
     ;(config as any).catalog.tmdbEnabled = true
     ;(config as any).catalog.igdbEnabled = true
+    ;(config as any).instagram.enabled = true
 }
 
 afterEach(() => {
@@ -40,6 +42,7 @@ afterEach(() => {
     ;(config as any).sentry.dsn = ORIGINAL.sentryDsn
     ;(config as any).catalog.tmdbEnabled = ORIGINAL.tmdbEnabled
     ;(config as any).catalog.igdbEnabled = ORIGINAL.igdbEnabled
+    ;(config as any).instagram.enabled = ORIGINAL.instagramEnabled
     mockWarn.mockReset()
 })
 
@@ -68,6 +71,7 @@ describe('resolveCapabilities', () => {
             odds: true,
             tmdb: true,
             igdb: true,
+            instagram: true,
             sentry: true,
         })
     })

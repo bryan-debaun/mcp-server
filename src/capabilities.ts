@@ -46,6 +46,13 @@ export function resolveCapabilities(): Capability[] {
             impact: 'betting odds and event tools fail at call time',
         },
         {
+            name: 'instagram',
+            enabled: config.instagram.enabled,
+            requires:
+                'INSTAGRAM_ACCESS_TOKEN + INSTAGRAM_USER_ID + TOKEN_ENCRYPTION_KEY',
+            impact: 'recent Instagram posts answer 503',
+        },
+        {
             name: 'tmdb',
             enabled: config.catalog.tmdbEnabled,
             requires: 'TMDB_READ_ACCESS_TOKEN',

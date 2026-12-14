@@ -80,6 +80,8 @@ were removed in #210, so it is no longer a secret this server uses.)
 | `SPOTIFY_REFRESH_TOKEN` | Revocable, not time-boxed | Invalidated if the Spotify app's secret is regenerated | Re-run the auth flow in `docs/runbooks/spotify.md`. |
 | `SENTRY_DSN`, `ODDS_API_KEY`, `SENDGRID_API_KEY` | No | Vendor-revocable only | Set in Doppler, redeploy. |
 | `TMDB_READ_ACCESS_TOKEN` | No | Read-only TMDB API token for movie lookups (#285) | Regenerate in TMDB's API settings, set in Doppler, redeploy. |
+| `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID` | The token, after 60 days unless refreshed. The server refreshes it and keeps the current one in the database, so this value is only the seed | Read-only `instagram_business_basic` token for one account, and that account's id (#286) | Issue a new token, set both in Doppler, restart: the server adopts it. See `docs/runbooks/instagram.md`. |
+| `TOKEN_ENCRYPTION_KEY` | No | Encrypts outside-account tokens stored in the database (#286) | Rotate together with a newly issued `INSTAGRAM_ACCESS_TOKEN`: the stored token can't be read with the new key. |
 | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | No (the app token the server buys from them lasts ~60 days and is renewed in memory) | Twitch app for IGDB game lookups (#285) | Regenerate the secret in the Twitch developer console, set both in Doppler, redeploy. |
 
 Rotation is a two-step operation: set the
