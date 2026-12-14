@@ -12,6 +12,32 @@ export function createSuccessResult(data: unknown): CallToolResult {
     }
 }
 
+/**
+ * Creates a successful result for a tool that declares an `outputSchema`
+ * (#206): the same JSON as text, for clients that only read text, and as
+ * `structuredContent`, which the SDK checks against the schema on every call.
+ */
+export function createStructuredResult(data: object): CallToolResult {
+    return {
+        content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+        structuredContent: data as Record<string, unknown>,
+    }
+}
+
+/**
+ * Runs a tool's work: its value becomes a structured result, anything it
+ * throws an error result with a code.
+ */
+export async function toolResult(
+    fn: () => Promise<object>,
+): Promise<CallToolResult> {
+    try {
+        return createStructuredResult(await fn())
+    } catch (error) {
+        return createErrorResult(error)
+    }
+}
+
 /** A domain error's code, or `INTERNAL` for anything else (a bug, a crash). */
 export type ToolErrorCode = ErrorCode | 'INTERNAL'
 

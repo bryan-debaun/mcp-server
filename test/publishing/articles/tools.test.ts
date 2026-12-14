@@ -4,33 +4,24 @@ import { UnavailableError } from '../../../src/domain/errors'
 import type { ArticleRepository } from '../../../src/domain/publishing/article-repository'
 import { createMemoryArticleRepository } from '../../../src/publishing/articles/memory-repository'
 import { registerArticleTools } from '../../../src/publishing/articles/tools'
+import { type CallTool, connectTools } from '../../support/tool-harness'
 
 // The article tools over the article use cases (#243), on an in-memory
 // store: what they used to do against the database.
 const NOW = new Date('2026-12-12T20:00:00.000Z')
 
-type Handler = (args: any) => Promise<any>
-let handlers: Map<string, Handler>
+let call: CallTool
 
-function register(articles: ArticleRepository) {
-    handlers = new Map()
-    const server: any = {
-        registerTool: (name: string, _cfg: unknown, handler: Handler) =>
-            handlers.set(name, handler),
-    }
-    registerArticleTools(server, createServices({ clock: () => NOW, articles }))
+async function register(articles: ArticleRepository) {
+    call = await connectTools((server) =>
+        registerArticleTools(
+            server,
+            createServices({ clock: () => NOW, articles }),
+        ),
+    )
 }
 
 beforeEach(() => register(createMemoryArticleRepository(() => NOW)))
-
-async function call(name: string, args: object) {
-    const res = await handlers.get(name)!(args)
-    const text: string = res.content[0].text
-    return {
-        isError: !!res.isError,
-        data: res.isError ? text : JSON.parse(text),
-    }
-}
 
 const essay = { slug: 's', title: 't', body: 'b' }
 
@@ -88,7 +79,7 @@ describe('article tools — create-article', () => {
         const down = async () => {
             throw new UnavailableError('DATABASE_URL not configured')
         }
-        register({
+        await register({
             list: down,
             getBySlug: down,
             create: down,
@@ -145,7 +136,7 @@ describe('article tools — get-article (visibility)', () => {
     })
 
     it('hides a draft from a published-only read', async () => {
-        expect(await call('get-article', { slug: 'draft' })).toEqual({
+        expect(await call('get-article', { slug: 'draft' })).toMatchObject({
             isError: true,
             data: 'Error: Article not found',
         })

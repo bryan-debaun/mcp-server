@@ -3,7 +3,7 @@
 // a settled bet now needs `correction: true`.
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 import type { Services } from '../composition'
 import {
     BetAnalyticsInputSchema,
@@ -15,15 +15,17 @@ import {
     UpdateBetInputSchema,
 } from '../tools/db/bets/schemas'
 import { registerTool } from '../tools/registration'
-import { createErrorResult, createSuccessResult } from '../tools/results'
+import { toolResult as result } from '../tools/results'
+import {
+    BetAnalyticsResponseSchema,
+    BetSchema,
+    ListBetsResponseSchema,
+} from './definition'
 
-async function result(fn: () => Promise<unknown>): Promise<CallToolResult> {
-    try {
-        return createSuccessResult(await fn())
-    } catch (error) {
-        return createErrorResult(error)
-    }
-}
+// The REST contract's schemas, loose so a client checking results against
+// them accepts a field the contract doesn't name yet (#206).
+const bet = BetSchema.loose()
+const page = { limit: z.number(), offset: z.number() }
 
 export function registerBetTools(server: McpServer, services: Services): void {
     const bets = () => services.bets
@@ -36,6 +38,7 @@ export function registerBetTools(server: McpServer, services: Services): void {
             description:
                 'Log a sports bet (intuition or AI-assisted) with status PENDING (admin only)',
             inputSchema: CreateBetInputSchema,
+            outputSchema: bet,
         },
         (args) => result(() => bets().create(args)),
     )
@@ -47,6 +50,7 @@ export function registerBetTools(server: McpServer, services: Services): void {
             description:
                 'Update a bet by id — edit details or set closing line for CLV (admin only)',
             inputSchema: UpdateBetInputSchema,
+            outputSchema: bet,
         },
         ({ id, ...fields }) => result(() => bets().update(id, fields)),
     )
@@ -57,6 +61,7 @@ export function registerBetTools(server: McpServer, services: Services): void {
             title: 'Get Bet',
             description: 'Get a bet by id',
             inputSchema: GetBetInputSchema,
+            outputSchema: bet,
         },
         ({ id }) => result(() => bets().get(id)),
     )
@@ -68,6 +73,10 @@ export function registerBetTools(server: McpServer, services: Services): void {
             description:
                 'List bets with optional filters (source, status, sport, market)',
             inputSchema: ListBetsInputSchema,
+            outputSchema: ListBetsResponseSchema.extend({
+                bets: z.array(bet),
+                ...page,
+            }).loose(),
         },
         (args) => result(() => bets().list(args)),
     )
@@ -78,6 +87,7 @@ export function registerBetTools(server: McpServer, services: Services): void {
             title: 'Delete Bet',
             description: 'Delete a bet by id (admin only)',
             inputSchema: DeleteBetInputSchema,
+            outputSchema: z.object({ message: z.string(), bet }),
         },
         ({ id }) =>
             result(async () => ({
@@ -93,6 +103,7 @@ export function registerBetTools(server: McpServer, services: Services): void {
             description:
                 'Settle a bet outcome (WON/LOST/PUSH/VOID); payout auto-computed on a win. A settled bet is settled again only as a correction (admin only)',
             inputSchema: SettleBetInputSchema,
+            outputSchema: bet,
         },
         ({ id, ...outcome }) => result(() => bets().settle(id, outcome)),
     )
@@ -104,6 +115,7 @@ export function registerBetTools(server: McpServer, services: Services): void {
             description:
                 'Betting performance (ROI, hit-rate, units, CLV) segmented by source (intuition vs AI-assisted)',
             inputSchema: BetAnalyticsInputSchema,
+            outputSchema: BetAnalyticsResponseSchema.loose(),
         },
         (args) => result(() => bets().analytics(args)),
     )

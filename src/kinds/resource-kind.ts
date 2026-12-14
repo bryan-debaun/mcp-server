@@ -13,7 +13,6 @@
 // has to edit a shared file.
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { type ZodRawShape, z } from 'zod'
 import '../openapi/extend'
 import type { Services } from '../composition'
@@ -24,7 +23,7 @@ import { defineRoute, type ZodRoute } from '../http/zod-route'
 import type { ReviewTargets } from '../reviews/prisma-repository'
 import { REVIEWS_SEGMENT, subjectReviewRoutes } from '../reviews/routes'
 import { registerTool } from '../tools/registration'
-import { createErrorResult } from '../tools/results'
+import { toolResult } from '../tools/results'
 import { pageCount, pageTotal } from './page'
 
 export type AnyRepository = CatalogRepository<any, any, any, any>
@@ -217,22 +216,6 @@ export function operationsOf(services: Services, name: string): KindOperations {
     const ops = services.kinds.get(name)
     if (!ops) throw new Error(`no services for kind "${name}"`)
     return ops
-}
-
-/** A success result carrying both the JSON text and the structured value. */
-function success(data: object): CallToolResult {
-    return {
-        content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
-        structuredContent: data as Record<string, unknown>,
-    }
-}
-
-async function toolResult(fn: () => Promise<object>): Promise<CallToolResult> {
-    try {
-        return success(await fn())
-    } catch (error) {
-        return createErrorResult(error)
-    }
 }
 
 export function defineResourceKind<

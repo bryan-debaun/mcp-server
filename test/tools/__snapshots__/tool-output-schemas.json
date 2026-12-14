@@ -1,0 +1,5766 @@
+[
+  {
+    "name": "add-review",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The kind of thing reviewed: \"book\", \"author\", ..."
+        },
+        "subjectId": {
+          "type": "number",
+          "description": "The reviewed thing's id"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "subjectId",
+        "rating",
+        "body",
+        "reviewedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "approve-resume-download-request",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "userEmail": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "fulfilled",
+            "expired"
+          ]
+        },
+        "adminNote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloadCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "status",
+        "downloadCount",
+        "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "bet-analytics",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "overall": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "pending": {
+              "type": "number"
+            },
+            "settled": {
+              "type": "number"
+            },
+            "wins": {
+              "type": "number"
+            },
+            "losses": {
+              "type": "number"
+            },
+            "pushes": {
+              "type": "number"
+            },
+            "voids": {
+              "type": "number"
+            },
+            "hitRate": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "staked": {
+              "type": "number"
+            },
+            "profit": {
+              "type": "number"
+            },
+            "roi": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "units": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "clvCount": {
+              "type": "number"
+            },
+            "avgClvPct": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "count",
+            "pending",
+            "settled",
+            "wins",
+            "losses",
+            "pushes",
+            "voids",
+            "hitRate",
+            "staked",
+            "profit",
+            "roi",
+            "units",
+            "clvCount",
+            "avgClvPct"
+          ],
+          "additionalProperties": false
+        },
+        "bySource": {
+          "type": "object",
+          "properties": {
+            "INTUITION": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "number"
+                },
+                "pending": {
+                  "type": "number"
+                },
+                "settled": {
+                  "type": "number"
+                },
+                "wins": {
+                  "type": "number"
+                },
+                "losses": {
+                  "type": "number"
+                },
+                "pushes": {
+                  "type": "number"
+                },
+                "voids": {
+                  "type": "number"
+                },
+                "hitRate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "staked": {
+                  "type": "number"
+                },
+                "profit": {
+                  "type": "number"
+                },
+                "roi": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "units": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "clvCount": {
+                  "type": "number"
+                },
+                "avgClvPct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "count",
+                "pending",
+                "settled",
+                "wins",
+                "losses",
+                "pushes",
+                "voids",
+                "hitRate",
+                "staked",
+                "profit",
+                "roi",
+                "units",
+                "clvCount",
+                "avgClvPct"
+              ],
+              "additionalProperties": false
+            },
+            "AI_ASSISTED": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "number"
+                },
+                "pending": {
+                  "type": "number"
+                },
+                "settled": {
+                  "type": "number"
+                },
+                "wins": {
+                  "type": "number"
+                },
+                "losses": {
+                  "type": "number"
+                },
+                "pushes": {
+                  "type": "number"
+                },
+                "voids": {
+                  "type": "number"
+                },
+                "hitRate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "staked": {
+                  "type": "number"
+                },
+                "profit": {
+                  "type": "number"
+                },
+                "roi": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "units": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "clvCount": {
+                  "type": "number"
+                },
+                "avgClvPct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "count",
+                "pending",
+                "settled",
+                "wins",
+                "losses",
+                "pushes",
+                "voids",
+                "hitRate",
+                "staked",
+                "profit",
+                "roi",
+                "units",
+                "clvCount",
+                "avgClvPct"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "INTUITION",
+            "AI_ASSISTED"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "overall",
+        "bySource"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-album",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "albumType": {
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "EP",
+            "SINGLE",
+            "COMPILATION",
+            "LIVE"
+          ]
+        },
+        "spotifyId": {
+          "type": "string"
+        },
+        "upc": {
+          "description": "The release's barcode",
+          "type": "string"
+        },
+        "musicbrainzId": {
+          "description": "The MusicBrainz release group",
+          "type": "string"
+        },
+        "coverUrl": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "rating": {
+          "description": "The newest rating given in its reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in its reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "albumType",
+        "status",
+        "rating",
+        "review",
+        "ratedAt",
+        "artists",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-article",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "body",
+        "status",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-artist",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "spotifyId": {
+          "type": "string"
+        },
+        "rating": {
+          "description": "The newest rating given in their reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in their reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "albums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Albums crediting the artist, by title"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "rating",
+        "review",
+        "ratedAt",
+        "albums",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-author",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-bet",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "sport": {
+          "type": "string"
+        },
+        "league": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string",
+          "enum": [
+            "moneyline",
+            "spread",
+            "total",
+            "prop",
+            "parlay"
+          ]
+        },
+        "selection": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "oddsAmerican": {
+          "type": "number"
+        },
+        "stake": {
+          "type": "number"
+        },
+        "book": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "WON",
+            "LOST",
+            "PUSH",
+            "VOID"
+          ]
+        },
+        "settledAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payout": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "INTUITION",
+            "AI_ASSISTED"
+          ]
+        },
+        "aiModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiRationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiEstProb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "aiEV": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingLine": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingOddsAmerican": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "legs": {},
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "placedAt",
+        "sport",
+        "event",
+        "market",
+        "selection",
+        "oddsAmerican",
+        "stake",
+        "book",
+        "status",
+        "source",
+        "legs",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-book",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isbn": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-content-creator",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-movie",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "iasn": {
+          "type": "string"
+        },
+        "imdbId": {
+          "type": "string"
+        },
+        "tmdbId": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-resume-download-request",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "userEmail": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "fulfilled",
+            "expired"
+          ]
+        },
+        "adminNote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloadCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "status",
+        "downloadCount",
+        "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-series",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "rating": {
+          "description": "The newest rating given in its reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in its reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "rating",
+        "review",
+        "ratedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "create-videogame",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "igdbId": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "platform",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "delete-album",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "album": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "albumType": {
+              "type": "string",
+              "enum": [
+                "ALBUM",
+                "EP",
+                "SINGLE",
+                "COMPILATION",
+                "LIVE"
+              ]
+            },
+            "spotifyId": {
+              "type": "string"
+            },
+            "upc": {
+              "description": "The release's barcode",
+              "type": "string"
+            },
+            "musicbrainzId": {
+              "description": "The MusicBrainz release group",
+              "type": "string"
+            },
+            "coverUrl": {
+              "type": "string"
+            },
+            "releasedAt": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "NOT_STARTED",
+                "IN_PROGRESS",
+                "COMPLETED"
+              ]
+            },
+            "rating": {
+              "description": "The newest rating given in its reviews",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review": {
+              "description": "The newest text written in its reviews",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ratedAt": {
+              "description": "When that rating was given",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "artists": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "albumType",
+            "status",
+            "rating",
+            "review",
+            "ratedAt",
+            "artists",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "album"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-article",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "article": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "body": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "publishedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "title",
+            "body",
+            "status",
+            "tags",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "article"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-artist",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "artist": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string"
+            },
+            "bio": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "imageUrl": {
+              "type": "string"
+            },
+            "spotifyId": {
+              "type": "string"
+            },
+            "rating": {
+              "description": "The newest rating given in their reviews",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review": {
+              "description": "The newest text written in their reviews",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ratedAt": {
+              "description": "When that rating was given",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "albums": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Albums crediting the artist, by title"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "rating",
+            "review",
+            "ratedAt",
+            "albums",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "artist"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-author",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "author": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string"
+            },
+            "bio": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "author"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-bet",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "bet": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "placedAt": {
+              "type": "string"
+            },
+            "sport": {
+              "type": "string"
+            },
+            "league": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "event": {
+              "type": "string"
+            },
+            "market": {
+              "type": "string",
+              "enum": [
+                "moneyline",
+                "spread",
+                "total",
+                "prop",
+                "parlay"
+              ]
+            },
+            "selection": {
+              "type": "string"
+            },
+            "line": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "oddsAmerican": {
+              "type": "number"
+            },
+            "stake": {
+              "type": "number"
+            },
+            "book": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "WON",
+                "LOST",
+                "PUSH",
+                "VOID"
+              ]
+            },
+            "settledAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "payout": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "INTUITION",
+                "AI_ASSISTED"
+              ]
+            },
+            "aiModel": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "aiRationale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "aiEstProb": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "aiEV": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "closingLine": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "closingOddsAmerican": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "legs": {},
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "placedAt",
+            "sport",
+            "event",
+            "market",
+            "selection",
+            "oddsAmerican",
+            "stake",
+            "book",
+            "status",
+            "source",
+            "legs",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "bet"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-book",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "book": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "isbn": {
+              "type": "string"
+            },
+            "publishedAt": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "NOT_STARTED",
+                "IN_PROGRESS",
+                "COMPLETED"
+              ]
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ratedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "seriesId": {
+              "description": "The series this entry belongs to",
+              "type": "number"
+            },
+            "seriesPosition": {
+              "description": "Its place in the series, from 1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "book"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-content-creator",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "cc": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "cc"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-movie",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "movie": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "iasn": {
+              "type": "string"
+            },
+            "imdbId": {
+              "type": "string"
+            },
+            "tmdbId": {
+              "type": "string"
+            },
+            "releasedAt": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ratedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "seriesId": {
+              "description": "The series this entry belongs to",
+              "type": "number"
+            },
+            "seriesPosition": {
+              "description": "Its place in the series, from 1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "movie"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-review",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "subject": {
+              "type": "string",
+              "description": "The kind of thing reviewed: \"book\", \"author\", ..."
+            },
+            "subjectId": {
+              "type": "number",
+              "description": "The reviewed thing's id"
+            },
+            "rating": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "body": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reviewedAt": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "subject",
+            "subjectId",
+            "rating",
+            "body",
+            "reviewedAt",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "review"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-series",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "series": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "book",
+                "movie",
+                "videogame"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "rating": {
+              "description": "The newest rating given in its reviews",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review": {
+              "description": "The newest text written in its reviews",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ratedAt": {
+              "description": "When that rating was given",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "title",
+            "rating",
+            "review",
+            "ratedAt",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "series"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete-videogame",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "game": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "igdbId": {
+              "type": "string"
+            },
+            "releasedAt": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "rating": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "review": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ratedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "seriesId": {
+              "description": "The series this entry belongs to",
+              "type": "number"
+            },
+            "seriesPosition": {
+              "description": "Its place in the series, from 1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "platform",
+            "createdAt",
+            "updatedAt"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "message",
+        "game"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "deny-resume-download-request",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "userEmail": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "fulfilled",
+            "expired"
+          ]
+        },
+        "adminNote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloadCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "status",
+        "downloadCount",
+        "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-album",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "albumType": {
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "EP",
+            "SINGLE",
+            "COMPILATION",
+            "LIVE"
+          ]
+        },
+        "spotifyId": {
+          "type": "string"
+        },
+        "upc": {
+          "description": "The release's barcode",
+          "type": "string"
+        },
+        "musicbrainzId": {
+          "description": "The MusicBrainz release group",
+          "type": "string"
+        },
+        "coverUrl": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "rating": {
+          "description": "The newest rating given in its reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in its reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "disc": {
+                "type": "number",
+                "description": "Which disc (medium), from 1"
+              },
+              "position": {
+                "type": "number",
+                "description": "Its place on that disc, from 1"
+              },
+              "number": {
+                "type": "string",
+                "description": "As printed: \"3\", or \"A3\" on vinyl"
+              },
+              "title": {
+                "type": "string"
+              },
+              "lengthMs": {
+                "description": "Length in milliseconds",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "isrc": {
+                "description": "The recording's ISRC",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "disc",
+              "position",
+              "number",
+              "title",
+              "lengthMs",
+              "isrc"
+            ],
+            "additionalProperties": false
+          },
+          "description": "In disc then position order, from MusicBrainz. Empty until the album has a MusicBrainz id and its tracks are fetched"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "albumType",
+        "status",
+        "rating",
+        "review",
+        "ratedAt",
+        "artists",
+        "createdAt",
+        "updatedAt",
+        "tracks"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-article",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "body",
+        "status",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-artist",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "spotifyId": {
+          "type": "string"
+        },
+        "rating": {
+          "description": "The newest rating given in their reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in their reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "albums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Albums crediting the artist, by title"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "rating",
+        "review",
+        "ratedAt",
+        "albums",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-author",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "books": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-bet",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "sport": {
+          "type": "string"
+        },
+        "league": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string",
+          "enum": [
+            "moneyline",
+            "spread",
+            "total",
+            "prop",
+            "parlay"
+          ]
+        },
+        "selection": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "oddsAmerican": {
+          "type": "number"
+        },
+        "stake": {
+          "type": "number"
+        },
+        "book": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "WON",
+            "LOST",
+            "PUSH",
+            "VOID"
+          ]
+        },
+        "settledAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payout": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "INTUITION",
+            "AI_ASSISTED"
+          ]
+        },
+        "aiModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiRationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiEstProb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "aiEV": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingLine": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingOddsAmerican": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "legs": {},
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "placedAt",
+        "sport",
+        "event",
+        "market",
+        "selection",
+        "oddsAmerican",
+        "stake",
+        "book",
+        "status",
+        "source",
+        "legs",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-book",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isbn": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-content-creator",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-movie",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "iasn": {
+          "type": "string"
+        },
+        "imdbId": {
+          "type": "string"
+        },
+        "tmdbId": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-resume",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "object",
+          "properties": {
+            "basics": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "privateContact": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": {}
+            },
+            "work": {
+              "type": "array",
+              "items": {}
+            },
+            "education": {
+              "type": "array",
+              "items": {}
+            },
+            "skills": {
+              "type": "array",
+              "items": {}
+            },
+            "projects": {
+              "type": "array",
+              "items": {}
+            }
+          },
+          "required": [
+            "basics"
+          ],
+          "additionalProperties": {}
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "document",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-resume-download-request",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "userEmail": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "fulfilled",
+            "expired"
+          ]
+        },
+        "adminNote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloadCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "status",
+        "downloadCount",
+        "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-series",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "rating": {
+          "description": "The newest rating given in its reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in its reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "rating",
+        "review",
+        "ratedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-user",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "isAdmin": {
+          "type": "boolean"
+        },
+        "issuer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "externalId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "isAdmin",
+        "issuer",
+        "externalId",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-videogame",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "igdbId": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "platform",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "list-albums",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "albums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "albumType": {
+                "type": "string",
+                "enum": [
+                  "ALBUM",
+                  "EP",
+                  "SINGLE",
+                  "COMPILATION",
+                  "LIVE"
+                ]
+              },
+              "spotifyId": {
+                "type": "string"
+              },
+              "upc": {
+                "description": "The release's barcode",
+                "type": "string"
+              },
+              "musicbrainzId": {
+                "description": "The MusicBrainz release group",
+                "type": "string"
+              },
+              "coverUrl": {
+                "type": "string"
+              },
+              "releasedAt": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "NOT_STARTED",
+                  "IN_PROGRESS",
+                  "COMPLETED"
+                ]
+              },
+              "rating": {
+                "description": "The newest rating given in its reviews",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "review": {
+                "description": "The newest text written in its reviews",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ratedAt": {
+                "description": "When that rating was given",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "artists": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "albumType",
+              "status",
+              "rating",
+              "review",
+              "ratedAt",
+              "artists",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "albums",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-articles",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "articles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "published"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "publishedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "title",
+              "body",
+              "status",
+              "tags",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "articles",
+        "total",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "list-artists",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "artists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "bio": {
+                "type": "string"
+              },
+              "website": {
+                "type": "string"
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "spotifyId": {
+                "type": "string"
+              },
+              "rating": {
+                "description": "The newest rating given in their reviews",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "review": {
+                "description": "The newest text written in their reviews",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ratedAt": {
+                "description": "When that rating was given",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "albums": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Albums crediting the artist, by title"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "rating",
+              "review",
+              "ratedAt",
+              "albums",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "artists",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-authors",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "bio": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "books": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "authors",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-bets",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "bets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "placedAt": {
+                "type": "string"
+              },
+              "sport": {
+                "type": "string"
+              },
+              "league": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "event": {
+                "type": "string"
+              },
+              "market": {
+                "type": "string",
+                "enum": [
+                  "moneyline",
+                  "spread",
+                  "total",
+                  "prop",
+                  "parlay"
+                ]
+              },
+              "selection": {
+                "type": "string"
+              },
+              "line": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "oddsAmerican": {
+                "type": "number"
+              },
+              "stake": {
+                "type": "number"
+              },
+              "book": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "WON",
+                  "LOST",
+                  "PUSH",
+                  "VOID"
+                ]
+              },
+              "settledAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "payout": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "INTUITION",
+                  "AI_ASSISTED"
+                ]
+              },
+              "aiModel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "aiRationale": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "aiEstProb": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "aiEV": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "closingLine": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "closingOddsAmerican": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "legs": {},
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "placedAt",
+              "sport",
+              "event",
+              "market",
+              "selection",
+              "oddsAmerican",
+              "stake",
+              "book",
+              "status",
+              "source",
+              "legs",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "bets",
+        "total",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "list-books",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "books": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "isbn": {
+                "type": "string"
+              },
+              "publishedAt": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "NOT_STARTED",
+                  "IN_PROGRESS",
+                  "COMPLETED"
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "rating": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "review": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ratedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seriesId": {
+                "description": "The series this entry belongs to",
+                "type": "number"
+              },
+              "seriesPosition": {
+                "description": "Its place in the series, from 1",
+                "type": "number"
+              },
+              "authors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "status",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "books",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-content-creators",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "creators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "website": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "creators",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-movies",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "movies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "iasn": {
+                "type": "string"
+              },
+              "imdbId": {
+                "type": "string"
+              },
+              "tmdbId": {
+                "type": "string"
+              },
+              "releasedAt": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "rating": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "review": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ratedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seriesId": {
+                "description": "The series this entry belongs to",
+                "type": "number"
+              },
+              "seriesPosition": {
+                "description": "Its place in the series, from 1",
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "status",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "movies",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-resume-download-requests",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "approved",
+                  "denied",
+                  "fulfilled",
+                  "expired"
+                ]
+              },
+              "adminNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "downloadCount": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "approvedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "userId",
+              "userEmail",
+              "status",
+              "downloadCount",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "requests",
+        "total",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "list-reviews",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "subject": {
+                "type": "string",
+                "description": "The kind of thing reviewed: \"book\", \"author\", ..."
+              },
+              "subjectId": {
+                "type": "number",
+                "description": "The reviewed thing's id"
+              },
+              "rating": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "body": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reviewedAt": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "subject",
+              "subjectId",
+              "rating",
+              "body",
+              "reviewedAt",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "reviews",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-series",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "book",
+                  "movie",
+                  "videogame"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "rating": {
+                "description": "The newest rating given in its reviews",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "review": {
+                "description": "The newest text written in its reviews",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ratedAt": {
+                "description": "When that rating was given",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "rating",
+              "review",
+              "ratedAt",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "series",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-users",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isAdmin": {
+                "type": "boolean"
+              },
+              "issuer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "externalId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "email",
+              "name",
+              "isAdmin",
+              "issuer",
+              "externalId",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "users"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-videogames",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "videoGames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string"
+              },
+              "igdbId": {
+                "type": "string"
+              },
+              "releasedAt": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "rating": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "review": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ratedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seriesId": {
+                "description": "The series this entry belongs to",
+                "type": "number"
+              },
+              "seriesPosition": {
+                "description": "Its place in the series, from 1",
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "status",
+              "platform",
+              "createdAt",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many entries this page holds (not the number of matches)"
+        },
+        "count": {
+          "type": "number",
+          "description": "How many entries match the filter, across every page"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "videoGames",
+        "total",
+        "count",
+        "limit",
+        "offset"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "record-resume-download",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "userEmail": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "fulfilled",
+            "expired"
+          ]
+        },
+        "adminNote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloadCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "status",
+        "downloadCount",
+        "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "settle-bet",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "sport": {
+          "type": "string"
+        },
+        "league": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string",
+          "enum": [
+            "moneyline",
+            "spread",
+            "total",
+            "prop",
+            "parlay"
+          ]
+        },
+        "selection": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "oddsAmerican": {
+          "type": "number"
+        },
+        "stake": {
+          "type": "number"
+        },
+        "book": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "WON",
+            "LOST",
+            "PUSH",
+            "VOID"
+          ]
+        },
+        "settledAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payout": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "INTUITION",
+            "AI_ASSISTED"
+          ]
+        },
+        "aiModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiRationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiEstProb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "aiEV": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingLine": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingOddsAmerican": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "legs": {},
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "placedAt",
+        "sport",
+        "event",
+        "market",
+        "selection",
+        "oddsAmerican",
+        "stake",
+        "book",
+        "status",
+        "source",
+        "legs",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "suggest-titles",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lookupId": {
+                "type": "string",
+                "description": "What to pass to the kind's lookup: an ISBN, a TMDB id, an IGDB id or a MusicBrainz release-group id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "year": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "credit": {
+                "description": "Author, developer or artist, when the catalog says",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "imageUrl": {
+                "description": "A small cover or poster. Album covers may be missing (a 404).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "Open Library",
+                      "TMDB",
+                      "IGDB",
+                      "MusicBrainz"
+                    ],
+                    "description": "The catalog. Credit it wherever its data is shown."
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "The catalog's own id for the work"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "The work's page at the catalog"
+                  }
+                },
+                "required": [
+                  "name",
+                  "id",
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "lookupId",
+              "title",
+              "year",
+              "credit",
+              "imageUrl",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "suggestions"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-album",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "albumType": {
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "EP",
+            "SINGLE",
+            "COMPILATION",
+            "LIVE"
+          ]
+        },
+        "spotifyId": {
+          "type": "string"
+        },
+        "upc": {
+          "description": "The release's barcode",
+          "type": "string"
+        },
+        "musicbrainzId": {
+          "description": "The MusicBrainz release group",
+          "type": "string"
+        },
+        "coverUrl": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "rating": {
+          "description": "The newest rating given in its reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in its reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "albumType",
+        "status",
+        "rating",
+        "review",
+        "ratedAt",
+        "artists",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-article",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "body",
+        "status",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-artist",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "spotifyId": {
+          "type": "string"
+        },
+        "rating": {
+          "description": "The newest rating given in their reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in their reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "albums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Albums crediting the artist, by title"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "rating",
+        "review",
+        "ratedAt",
+        "albums",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-author",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-bet",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "sport": {
+          "type": "string"
+        },
+        "league": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string",
+          "enum": [
+            "moneyline",
+            "spread",
+            "total",
+            "prop",
+            "parlay"
+          ]
+        },
+        "selection": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "oddsAmerican": {
+          "type": "number"
+        },
+        "stake": {
+          "type": "number"
+        },
+        "book": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "WON",
+            "LOST",
+            "PUSH",
+            "VOID"
+          ]
+        },
+        "settledAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payout": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "INTUITION",
+            "AI_ASSISTED"
+          ]
+        },
+        "aiModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiRationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aiEstProb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "aiEV": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingLine": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "closingOddsAmerican": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "legs": {},
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "placedAt",
+        "sport",
+        "event",
+        "market",
+        "selection",
+        "oddsAmerican",
+        "stake",
+        "book",
+        "status",
+        "source",
+        "legs",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-book",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isbn": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NOT_STARTED",
+            "IN_PROGRESS",
+            "COMPLETED"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-content-creator",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-movie",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "iasn": {
+          "type": "string"
+        },
+        "imdbId": {
+          "type": "string"
+        },
+        "tmdbId": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-resume",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "object",
+          "properties": {
+            "basics": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "privateContact": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": {}
+            },
+            "work": {
+              "type": "array",
+              "items": {}
+            },
+            "education": {
+              "type": "array",
+              "items": {}
+            },
+            "skills": {
+              "type": "array",
+              "items": {}
+            },
+            "projects": {
+              "type": "array",
+              "items": {}
+            }
+          },
+          "required": [
+            "basics"
+          ],
+          "additionalProperties": {}
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "document",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-review",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The kind of thing reviewed: \"book\", \"author\", ..."
+        },
+        "subjectId": {
+          "type": "number",
+          "description": "The reviewed thing's id"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "subjectId",
+        "rating",
+        "body",
+        "reviewedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-series",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "book",
+            "movie",
+            "videogame"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "rating": {
+          "description": "The newest rating given in its reviews",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "description": "The newest text written in its reviews",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "description": "When that rating was given",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "rating",
+        "review",
+        "ratedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "update-videogame",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "igdbId": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "rating": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "review": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ratedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesId": {
+          "description": "The series this entry belongs to",
+          "type": "number"
+        },
+        "seriesPosition": {
+          "description": "Its place in the series, from 1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "platform",
+        "createdAt",
+        "updatedAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  }
+]
