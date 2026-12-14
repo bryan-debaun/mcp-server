@@ -21,15 +21,19 @@ export function errorCodeOf(error: unknown): ToolErrorCode {
 
 /**
  * Creates an error tool result. The text is for people; the code, in
- * `structuredContent.error.code`, is for clients to branch on, so they never
- * have to read the message (#208). The SDK skips output-schema validation
- * for error results, so this shape is the same for every tool.
+ * `_meta.error.code`, is for clients to branch on, so they never have to read
+ * the message (#208).
+ *
+ * Not in `structuredContent`: the SDK's client checks structured content
+ * against the tool's output schema even on an error result, so an error shape
+ * there fails every tool that declares one, and the caller sees "Structured
+ * content does not match" in place of the error. `_meta` is never checked.
  */
 export function createErrorResult(error: unknown): CallToolResult {
     const message = error instanceof Error ? error.message : String(error)
     return {
         content: [{ type: 'text', text: `Error: ${message}` }],
-        structuredContent: { error: { code: errorCodeOf(error), message } },
+        _meta: { error: { code: errorCodeOf(error), message } },
         isError: true,
     }
 }
