@@ -5,17 +5,7 @@
 
 import type { Application, Request } from 'express'
 import type { Services } from '../composition'
-import {
-    ConflictError,
-    DomainError,
-    ExpiredError,
-    InvalidStateError,
-    NotFoundError,
-    QuotaExceededError,
-    SourceUnavailableError,
-    UnavailableError,
-    ValidationError,
-} from '../domain/errors'
+import { DomainError, type ErrorCode } from '../domain/errors'
 import { httpError } from './http-error'
 
 export function installServices(app: Application, services: Services): void {
@@ -31,23 +21,26 @@ export function servicesOf(req: Request): Services {
 }
 
 /**
- * Translate a domain error into an HTTP error. Anything else passes through
- * to the global handler unchanged.
- *
- * A conflict is 400, not 409, because the books contract has always answered
- * a duplicate ISBN with 400; changing it would be a contract change.
+ * The HTTP status for each error code: the one table (#208). A `Record`, so a
+ * new code doesn't compile until it has a status. A conflict stays 400 as the
+ * routes have always answered it; a state that forbids the action is 409.
+ */
+export const HTTP_STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
+    VALIDATION: 400,
+    NOT_FOUND: 404,
+    CONFLICT: 400,
+    INVALID_STATE: 409,
+    EXPIRED: 410,
+    QUOTA_EXCEEDED: 429,
+    SOURCE_UNAVAILABLE: 503,
+    UNAVAILABLE: 503,
+}
+
+/**
+ * Translate a domain error into an HTTP error, by its code. Anything else
+ * passes through to the global handler unchanged.
  */
 export function toHttpError(err: unknown): unknown {
     if (!(err instanceof DomainError)) return err
-    if (err instanceof ValidationError) return httpError(400, err.message)
-    if (err instanceof NotFoundError) return httpError(404, err.message)
-    if (err instanceof ConflictError) return httpError(400, err.message)
-    if (err instanceof InvalidStateError) return httpError(409, err.message)
-    if (err instanceof ExpiredError) return httpError(410, err.message)
-    if (err instanceof QuotaExceededError) return httpError(429, err.message)
-    if (err instanceof UnavailableError) return httpError(503, err.message)
-    if (err instanceof SourceUnavailableError) {
-        return httpError(503, err.message)
-    }
-    return err
+    return httpError(HTTP_STATUS_BY_CODE[err.code], err.message)
 }

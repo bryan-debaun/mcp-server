@@ -261,5 +261,20 @@ describe('Music over the MCP tools', () => {
         expect(await call('get-artist', { id: artist.id })).toMatchObject({
             name: 'Burial',
         })
+
+        // A failure carries its code for clients to branch on (#208).
+        const missing = await client.callTool({
+            name: 'get-album',
+            arguments: { id: 9999 },
+        })
+        expect(missing.isError).toBe(true)
+        expect(missing.structuredContent).toEqual({
+            error: { code: 'NOT_FOUND', message: 'Album not found' },
+        })
+        const invalid = await client.callTool({
+            name: 'create-album',
+            arguments: { title: 'Again', upc: '634904032464' },
+        })
+        expect((invalid.structuredContent as any).error.code).toBe('VALIDATION')
     })
 })

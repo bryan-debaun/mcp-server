@@ -22,9 +22,7 @@ export function registerOddsTool(
             try {
                 return createSuccessResult(await run(args))
             } catch (error) {
-                const message =
-                    error instanceof Error ? error.message : String(error)
-                return createErrorResult(message)
+                return createErrorResult(error)
             }
         },
     )

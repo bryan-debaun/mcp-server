@@ -13,9 +13,7 @@ async function result(fn: () => Promise<unknown>): Promise<CallToolResult> {
     try {
         return createSuccessResult(await fn())
     } catch (error) {
-        return createErrorResult(
-            error instanceof Error ? error.message : String(error),
-        )
+        return createErrorResult(error)
     }
 }
 

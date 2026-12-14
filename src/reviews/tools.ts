@@ -23,9 +23,7 @@ async function result(fn: () => Promise<object>): Promise<CallToolResult> {
             structuredContent: data as Record<string, unknown>,
         }
     } catch (error) {
-        return createErrorResult(
-            error instanceof Error ? error.message : String(error),
-        )
+        return createErrorResult(error)
     }
 }
 

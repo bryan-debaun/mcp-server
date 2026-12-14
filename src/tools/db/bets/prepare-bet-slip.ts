@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { ValidationError } from '../../../domain/errors'
 import {
     americanToDecimal,
     buildParlay,
@@ -69,7 +70,9 @@ export function registerPrepareBetSlipTool(server: McpServer): void {
                     // provided combined price (#137). Legs are descriptive.
                     if (typeof oddsAmerican !== 'number') {
                         return createErrorResult(
-                            'For a same-game parlay (legs without odds), provide the combined oddsAmerican.',
+                            new ValidationError(
+                                'Invalid input: for a same-game parlay (legs without odds), provide the combined oddsAmerican.',
+                            ),
                         )
                     }
                     effectiveOdds = oddsAmerican
@@ -78,7 +81,9 @@ export function registerPrepareBetSlipTool(server: McpServer): void {
                 } else {
                     if (typeof oddsAmerican !== 'number') {
                         return createErrorResult(
-                            'oddsAmerican is required for a single bet (or provide 2+ legs for a parlay)',
+                            new ValidationError(
+                                'Invalid input: oddsAmerican is required for a single bet (or provide 2+ legs for a parlay)',
+                            ),
                         )
                     }
                     effectiveOdds = oddsAmerican
@@ -145,9 +150,7 @@ export function registerPrepareBetSlipTool(server: McpServer): void {
                     note: 'No bet was placed. DraftKings has no public pre-filled bet-slip link, so the deep link is a navigation aid — place the bet yourself, then log it with create-bet.',
                 })
             } catch (error) {
-                const message =
-                    error instanceof Error ? error.message : String(error)
-                return createErrorResult(message)
+                return createErrorResult(error)
             }
         },
     )

@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { createErrorResult, createSuccessResult } from '../../src/tools/results'
+import {
+    ConflictError,
+    ExpiredError,
+    InvalidStateError,
+    NotFoundError,
+    QuotaExceededError,
+    SourceUnavailableError,
+    UnavailableError,
+    ValidationError,
+} from '../../src/domain/errors'
+import {
+    createErrorResult,
+    createSuccessResult,
+    errorCodeOf,
+} from '../../src/tools/results'
 
 describe('results', () => {
     describe('createSuccessResult', () => {
@@ -26,16 +40,44 @@ describe('results', () => {
         })
     })
 
-    describe('createErrorResult', () => {
-        it('should create error result with message', () => {
-            const result = createErrorResult('Something went wrong')
+    describe('createErrorResult (#208)', () => {
+        it('says the message in text and the code in structured content', () => {
+            const result = createErrorResult(new NotFoundError('Book', 7))
+            expect(result).toEqual({
+                content: [{ type: 'text', text: 'Error: Book not found' }],
+                structuredContent: {
+                    error: { code: 'NOT_FOUND', message: 'Book not found' },
+                },
+                isError: true,
+            })
+        })
 
-            expect(result.content).toHaveLength(1)
+        it.each([
+            [new ValidationError('Invalid x'), 'VALIDATION'],
+            [new NotFoundError('Book', 1), 'NOT_FOUND'],
+            [new ConflictError('taken'), 'CONFLICT'],
+            [new InvalidStateError('no'), 'INVALID_STATE'],
+            [new ExpiredError('late'), 'EXPIRED'],
+            [new QuotaExceededError('spent'), 'QUOTA_EXCEEDED'],
+            [new SourceUnavailableError('down'), 'SOURCE_UNAVAILABLE'],
+            [new UnavailableError('down'), 'UNAVAILABLE'],
+        ])('codes %s as %s', (error, code) => {
+            expect(errorCodeOf(error)).toBe(code)
+            expect(
+                (createErrorResult(error).structuredContent as any).error.code,
+            ).toBe(code)
+        })
+
+        it('codes anything else INTERNAL, whatever it says', () => {
+            expect(errorCodeOf(new Error('Book not found'))).toBe('INTERNAL')
+            const result = createErrorResult('Something went wrong')
             expect(result.content[0]).toEqual({
                 type: 'text',
                 text: 'Error: Something went wrong',
             })
-            expect(result.isError).toBe(true)
+            expect(result.structuredContent).toEqual({
+                error: { code: 'INTERNAL', message: 'Something went wrong' },
+            })
         })
     })
 })
