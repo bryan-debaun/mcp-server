@@ -776,6 +776,90 @@
 					"source"
 				]
 			},
+			"InstagramRecentResponse": {
+				"type": "object",
+				"properties": {
+					"posts": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/InstagramPost"
+						}
+					}
+				},
+				"required": [
+					"posts"
+				],
+				"additionalProperties": false
+			},
+			"InstagramPost": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"permalink": {
+						"type": "string",
+						"description": "The post on Instagram"
+					},
+					"mediaType": {
+						"type": "string",
+						"description": "Instagram's: IMAGE, VIDEO, REELS or CAROUSEL_ALBUM"
+					},
+					"imageUrl": {
+						"type": "string",
+						"description": "The post's first still image (a video's poster frame). A signed CDN link that expires: don't store it."
+					},
+					"alt": {
+						"type": "string",
+						"description": "Instagram's alt text for the post, or empty. Never derived from the caption."
+					},
+					"caption": {
+						"type": "string",
+						"description": "The caption without a trailing block of hashtags, or empty"
+					},
+					"takenAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"permalink",
+					"mediaType",
+					"imageUrl",
+					"alt",
+					"caption",
+					"takenAt"
+				],
+				"additionalProperties": false
+			},
+			"InstagramTokenStatus": {
+				"type": "object",
+				"properties": {
+					"refreshed": {
+						"type": "boolean",
+						"description": "Whether this call refreshed the token"
+					},
+					"obtainedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"expiresAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"daysLeft": {
+						"type": "integer"
+					}
+				},
+				"required": [
+					"refreshed",
+					"obtainedAt",
+					"expiresAt",
+					"daysLeft"
+				],
+				"additionalProperties": false
+			},
 			"Review": {
 				"type": "object",
 				"properties": {
@@ -4547,6 +4631,82 @@
 					},
 					"503": {
 						"description": "MusicBrainz is unavailable or not configured"
+					}
+				}
+			}
+		},
+		"/api/instagram/recent": {
+			"get": {
+				"operationId": "ListRecentInstagramPosts",
+				"description": "The newest posts with a still image, newest first. Cached for 15 minutes.",
+				"tags": [
+					"Instagram"
+				],
+				"security": [
+					{
+						"api_key": []
+					}
+				],
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 12
+						},
+						"required": false,
+						"description": "How many posts, 1-12 (default 6)",
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Recent posts",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/InstagramRecentResponse"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Instagram is not configured, rejected the token, or is unavailable"
+					}
+				}
+			}
+		},
+		"/api/admin/instagram/refresh": {
+			"post": {
+				"operationId": "RefreshInstagramToken",
+				"description": "Refresh the Instagram access token if it is due (a day after it was set, then weekly). Fails if the refresh does.",
+				"tags": [
+					"Instagram"
+				],
+				"security": [
+					{
+						"api_key": []
+					},
+					{
+						"jwt": [
+							"admin"
+						]
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The token's state",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/InstagramTokenStatus"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Instagram is not configured, rejected the token, or is unavailable"
 					}
 				}
 			}

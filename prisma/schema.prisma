@@ -458,6 +458,21 @@ model Resume {
   updatedAt DateTime @updatedAt
 }
 
+// Credentials for outside accounts the server reads (#286), one row per
+// provider. `accessToken` is encrypted (AES-256-GCM, TOKEN_ENCRYPTION_KEY):
+// the read policy is open (docs/rls.md). `seedHash` is a SHA-256 of the
+// token configured in the environment when this one was adopted, so a token
+// re-issued by hand replaces it.
+model IntegrationToken {
+  provider    String    @id
+  accessToken String
+  seedHash    String
+  obtainedAt  DateTime
+  expiresAt   DateTime
+  refreshedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
 // Personal sports-betting tracker. Core purpose: compare bets made on intuition
 // vs. with AI assistance, graded on closing-line value (CLV) + ROI. See #127/#128.
 // Private data — admin-only at the RLS layer.

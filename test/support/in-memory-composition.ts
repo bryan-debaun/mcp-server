@@ -15,6 +15,12 @@ import {
 } from '../../src/betting/operations'
 import type * as Composition from '../../src/composition'
 import type { Clock } from '../../src/domain/catalog-repository'
+import { createInstagramGraph } from '../../src/integrations/instagram/graph'
+import {
+    createInstagramOperations,
+    type InstagramOperations,
+} from '../../src/integrations/instagram/operations'
+import { createMemoryTokenRepository } from '../../src/integrations/token-memory-repository'
 import { kinds } from '../../src/kinds/index'
 import type { AnyRepository } from '../../src/kinds/resource-kind'
 import { createMemoryArticleRepository } from '../../src/publishing/articles/memory-repository'
@@ -92,6 +98,21 @@ export function memoryDownloadRequestOperations(
     )
 }
 
+/**
+ * Instagram not configured (#286): every call is a 503, and nothing reaches
+ * Instagram or a database, whatever the environment says.
+ */
+export function unconfiguredInstagram(clock: Clock): InstagramOperations {
+    return createInstagramOperations({
+        settings: null,
+        tokens: createMemoryTokenRepository(),
+        graph: createInstagramGraph({
+            fetch: () => Promise.reject(new Error('no network in tests')),
+        }),
+        clock,
+    })
+}
+
 /** Bet use cases over a fresh in-memory store (#242). */
 export function memoryBetOperations(clock: Clock): BetOperations {
     return createBetOperations(createMemoryBetRepository(clock), clock)
@@ -116,6 +137,10 @@ export async function withInMemoryRepositories(
                     resume: createMemoryResumeRepository(clock),
                     downloadRequests:
                         createMemoryDownloadRequestRepository(clock),
+                    instagram: {
+                        settings: null,
+                        tokens: createMemoryTokenRepository(),
+                    },
                 },
             )
         },

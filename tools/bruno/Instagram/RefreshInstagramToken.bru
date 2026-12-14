@@ -1,0 +1,98 @@
+meta {
+  name: RefreshInstagramToken
+  type: http
+  seq: 2
+  tags: [
+    Instagram
+  ]
+}
+
+post {
+  url: {{baseUrl}}/api/admin/instagram/refresh
+  body: none
+  auth: apikey
+}
+
+headers {
+  @description("MCP gateway key. Required on DB-backed routes when MCP_API_KEY is configured. May also be presented as 'Authorization: Bearer <MCP_API_KEY>' by pure MCP clients.")
+  X-Mcp-Api-Key: {{apiKey}}
+}
+
+auth:apikey {
+  key: X-Mcp-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  Refresh the Instagram access token if it is due (a day after it was set, then weekly). Fails if the refresh does.
+}
+
+example {
+  name: 200 Response
+  description: The token's state
+  
+  request: {
+    url: {{baseUrl}}/api/admin/instagram/refresh
+    method: POST
+    mode: none
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    headers: {
+      Content-Type: application/json
+    }
+  
+    status: {
+      code: 200
+      text: OK
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "refreshed": false,
+          "obtainedAt": "",
+          "expiresAt": "",
+          "daysLeft": 0
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: 503 Response
+  description: Instagram is not configured, rejected the token, or is unavailable
+  
+  request: {
+    url: {{baseUrl}}/api/admin/instagram/refresh
+    method: POST
+    mode: none
+    headers: {
+      X-Mcp-Api-Key: {{apiKey}}
+    }
+  }
+  
+  response: {
+    status: {
+      code: 503
+      text: Service Unavailable
+    }
+  
+    body: {
+      type: text
+      content: '''
+  
+      '''
+    }
+  }
+}

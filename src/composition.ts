@@ -11,12 +11,26 @@ import {
     createCatalogLookupOperations,
     productionCatalogSources,
 } from './catalog-lookup/operations'
+import { config } from './config'
 import type { BetRepository } from './domain/betting/repository'
 import { type Clock, systemClock } from './domain/catalog-repository'
+import type { IntegrationTokenRepository } from './domain/integrations/token-repository'
 import type { ArticleRepository } from './domain/publishing/article-repository'
 import type { DownloadRequestRepository } from './domain/publishing/download-request-repository'
 import type { ResumeRepository } from './domain/publishing/resume-repository'
 import type { ReviewRepository } from './domain/review'
+import {
+    createInstagramGraph,
+    type InstagramGraph,
+} from './integrations/instagram/graph'
+import {
+    createInstagramOperations,
+    type InstagramOperations,
+    type InstagramSettings,
+} from './integrations/instagram/operations'
+import { createTokenCipher } from './integrations/token-cipher'
+import { createMemoryTokenRepository } from './integrations/token-memory-repository'
+import { createPrismaTokenRepository } from './integrations/token-prisma-repository'
 import { withAlbumDetails } from './kinds/albums/details'
 import { albums } from './kinds/albums/index'
 import { kinds } from './kinds/index'
@@ -62,6 +76,16 @@ export interface Dependencies {
     downloadRequests?: DownloadRequestRepository
     /** The outside catalogs (#285). Defaults to the real ones. */
     catalogSources?: CatalogSources
+    /**
+     * Instagram (#286): its settings (null: not configured), the token store
+     * and the Graph API. Each defaults to production's: the environment, the
+     * encrypted Prisma store and the real API.
+     */
+    instagram?: {
+        settings?: InstagramSettings | null
+        tokens?: IntegrationTokenRepository
+        graph?: InstagramGraph
+    }
 }
 
 /** The use cases built on them, shared by tools and routes. */
@@ -80,6 +104,8 @@ export interface Services {
     downloadRequests: DownloadRequestOperations
     /** Suggestions and drafts from outside catalogs (#285). */
     catalog: CatalogLookupOperations
+    /** Recent Instagram posts and the token behind them (#286). */
+    instagram: InstagramOperations
 }
 
 /** Production wiring: Prisma-backed repositories and the system clock. */
@@ -130,5 +156,36 @@ export function createServices(
             deps.clock,
         ),
         catalog,
+        instagram: createInstagramOperations({
+            ...instagramDependencies(deps.instagram),
+            clock: deps.clock,
+        }),
+    }
+}
+
+/** Instagram's settings and adapters: the given ones, else production's. */
+function instagramDependencies(given: Dependencies['instagram'] = {}) {
+    const { instagram } = config
+    const settings =
+        given.settings !== undefined
+            ? given.settings
+            : instagram.enabled
+              ? {
+                    seedToken: instagram.seedToken as string,
+                    userId: instagram.userId as string,
+                }
+              : null
+    // Unconfigured, nothing is ever stored, and there may be no key.
+    const tokens =
+        given.tokens ??
+        (settings && instagram.encryptionKey
+            ? createPrismaTokenRepository(
+                  createTokenCipher(instagram.encryptionKey),
+              )
+            : createMemoryTokenRepository())
+    return {
+        settings,
+        tokens,
+        graph: given.graph ?? createInstagramGraph(),
     }
 }

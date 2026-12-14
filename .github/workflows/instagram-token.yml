@@ -1,0 +1,67 @@
+name: Instagram token refresh
+
+# Keeps the Instagram access token alive (#286). A long-lived token expires
+# 60 days after it was issued or last refreshed, and an expired one can't be
+# refreshed: it has to be issued again by hand (docs/runbooks/instagram.md).
+#
+# The server also refreshes on reads (the website's, hourly), so this is the
+# backstop for a quiet site, and the place a failure turns red: GitHub emails
+# the failure. The route refreshes only when it's due (a day after a token is
+# set, then weekly) and answers 503 when the refresh fails.
+#
+# Off until Instagram is set up: set the repository variable
+# INSTAGRAM_TOKEN_REFRESH to `true` (Settings → Secrets and variables →
+# Actions → Variables). Before that, the route would answer 503 every week.
+#
+# Known limit (see uptime-monitor.yml): GitHub disables scheduled workflows
+# after 60 days without repo activity. The refresh-on-read still runs.
+
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays, 09:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: instagram-token
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: vars.INSTAGRAM_TOKEN_REFRESH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE: https://bad-mcp.onrender.com
+    steps:
+      - name: Refresh the token if due
+        env:
+          MCP_API_KEY: ${{ secrets.MCP_API_KEY }}
+        run: |
+          # Wake a spun-down instance first (Render's free tier; a cold start
+          # can take over 150s), then make the call that decides.
+          curl -s -o /dev/null --max-time 240 "$BASE/healthz" || true
+
+          body=$(mktemp)
+          code=$(curl -s -o "$body" -w '%{http_code}' --max-time 120 \
+            -X POST "$BASE/api/admin/instagram/refresh" \
+            -H "X-Mcp-Api-Key: $MCP_API_KEY") || code=000
+
+          echo "### Instagram token" >> "$GITHUB_STEP_SUMMARY"
+          echo "HTTP \`$code\`" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          head -c 1000 "$body" >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$code" != "200" ]; then
+            echo "::error::Instagram token refresh returned $code: $(head -c 300 "$body")"
+            echo "See docs/runbooks/instagram.md"
+            exit 1
+          fi
+
+          days=$(jq -r '.daysLeft' "$body")
+          if [ "$days" -lt 7 ]; then
+            echo "::error::The Instagram token expires in $days days. See docs/runbooks/instagram.md"
+            exit 1
+          fi
+          echo "OK: $(cat "$body")"

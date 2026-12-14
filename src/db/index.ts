@@ -42,6 +42,7 @@ export const MODEL_NAMES = [
     'resumeDownloadRequest',
     'bet',
     'rating',
+    'integrationToken',
 ] as const
 
 /** Every model to forward or stub: `MODEL_NAMES` plus those kinds registered. */

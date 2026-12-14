@@ -45,6 +45,7 @@ import {
     memoryDownloadRequestOperations,
     memoryResumeOperations,
     memoryReviewOperations,
+    unconfiguredInstagram,
 } from '../support/in-memory-composition'
 
 interface Widget {
@@ -152,6 +153,7 @@ function servicesFor(kind: ResourceKind, repository: WidgetRepo): Services {
         resume: memoryResumeOperations(clock),
         downloadRequests: memoryDownloadRequestOperations(clock),
         catalog: offlineCatalogOperations(),
+        instagram: unconfiguredInstagram(clock),
     }
 }
 
