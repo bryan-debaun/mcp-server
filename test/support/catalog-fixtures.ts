@@ -84,7 +84,13 @@ export function offlineCatalogSources(): CatalogSources {
             throw new NotFoundError('Work', id)
         },
     }
-    return { book: none, movie: none, videogame: none, album: none }
+    const album = {
+        ...none,
+        details: async (id: string): Promise<never> => {
+            throw new NotFoundError('Album', id)
+        },
+    }
+    return { book: none, movie: none, videogame: none, album }
 }
 
 /** Catalog use cases over `offlineCatalogSources`. */

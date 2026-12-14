@@ -289,16 +289,36 @@ enum AlbumType {
 // in Work, LibraryEntry and Review. `kind` is always ALBUM (a CHECK in the
 // migration says so). Its artists are ARTIST contributions.
 model Album {
-  id        Int       @id @default(autoincrement())
-  albumType AlbumType @default(ALBUM)
-  spotifyId String?   @unique
-  coverUrl  String?
+  id            Int          @id @default(autoincrement())
+  albumType     AlbumType    @default(ALBUM)
+  spotifyId     String?      @unique
+  coverUrl      String?
+  // The barcode (UPC-A or EAN-13) and the MusicBrainz release group (#284).
+  upc           String?      @unique
+  musicbrainzId String?      @unique
+  tracks        AlbumTrack[]
 
   workId Int
   kind   WorkKind @default(ALBUM)
   work   Work     @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
 
   @@unique([workId, kind])
+}
+
+// An album's track list, as MusicBrainz has it for one representative release
+// of the group. Replaced whole whenever the album's MusicBrainz id changes.
+model AlbumTrack {
+  id       Int     @id @default(autoincrement())
+  albumId  Int
+  album    Album   @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  disc     Int
+  position Int
+  number   String
+  title    String
+  lengthMs Int?
+  isrc     String?
+
+  @@unique([albumId, disc, position])
 }
 
 model VideoGamePlatform {

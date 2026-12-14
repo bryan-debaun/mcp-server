@@ -415,6 +415,8 @@ describe('MusicBrainz albums (#285)', () => {
             albumType: 'ALBUM',
             releasedAt: '2007-10-10',
             musicbrainzId: IN_RAINBOWS,
+            upc: null,
+            spotifyId: null,
             artists: ['Radiohead'],
             coverUrl: `https://coverartarchive.org/release-group/${IN_RAINBOWS}/front-500`,
             source: {

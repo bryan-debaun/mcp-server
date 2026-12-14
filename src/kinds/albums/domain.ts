@@ -4,10 +4,16 @@
 // An album is a work like a book: its status and rating live in
 // `LibraryEntry` and the latest `Review`, its artists are creators credited
 // on it. Albums don't join series; they group by artist (`artistId`).
+//
+// An album may name its MusicBrainz release group and its barcode (#284).
+// Its track list comes from MusicBrainz and is stored with it, so reading
+// an album never calls MusicBrainz (see `./details.ts`).
 
+import { barcodeOf } from '../../domain/barcode'
 import type { CatalogRepository } from '../../domain/catalog-repository'
 import { ValidationError } from '../../domain/errors'
 import type { ItemStatus } from '../../domain/item-status'
+import { musicBrainzId } from '../../domain/musicbrainz-id'
 import { type Rating, ratingChange } from '../../domain/rating'
 import { toReleaseDate } from '../../domain/release-date'
 import { spotifyId } from '../../domain/spotify'
@@ -29,13 +35,30 @@ export interface ArtistSummary {
     name: string
 }
 
-/** An album as read: the row plus its artists. */
+/** One song on an album, as its release lists it. */
+export interface AlbumTrack {
+    /** Which disc (medium), from 1. */
+    disc: number
+    /** Its place on that disc, from 1. */
+    position: number
+    /** As printed: "3", or "A3" on vinyl. */
+    number: string
+    title: string
+    lengthMs: number | null
+    isrc: string | null
+}
+
+/** An album as read: the row plus its artists and tracks. */
 export interface Album {
     id: number
     title: string
     description: string | null
     albumType: AlbumType
     spotifyId: string | null
+    /** The release's barcode: a UPC-A or EAN-13. */
+    upc: string | null
+    /** The MusicBrainz release group. */
+    musicbrainzId: string | null
     coverUrl: string | null
     releasedAt: Date | null
     status: ItemStatus
@@ -45,6 +68,8 @@ export interface Album {
     createdAt: Date
     updatedAt: Date
     artists: ArtistSummary[]
+    /** In disc then position order; empty until fetched. */
+    tracks: AlbumTrack[]
 }
 
 /** Everything needed to store a new album, already validated. */
@@ -53,6 +78,8 @@ export interface AlbumDraft {
     description: string | null
     albumType: AlbumType
     spotifyId: string | null
+    upc: string | null
+    musicbrainzId: string | null
     coverUrl: string | null
     releasedAt: Date | null
     status: ItemStatus
@@ -60,9 +87,11 @@ export interface AlbumDraft {
     ratedAt: Date | null
     review: string | null
     artistIds: number[]
+    /** Replaces the set. Written from MusicBrainz, never from callers. */
+    tracks: AlbumTrack[]
 }
 
-/** A validated change. Absent fields are left alone; `artistIds` replaces the set. */
+/** A validated change. Absent fields are left alone; `artistIds` and `tracks` replace their sets. */
 export type AlbumPatch = Partial<AlbumDraft>
 
 export interface AlbumFilter {
@@ -87,6 +116,8 @@ export interface NewAlbum {
     description?: string | null
     albumType?: string
     spotifyId?: string | null
+    upc?: string | null
+    musicbrainzId?: string | null
     coverUrl?: string | null
     releasedAt?: Date | null
     status?: ItemStatus
@@ -98,8 +129,9 @@ export interface NewAlbum {
 /** What a caller may supply when changing an album (before validation). */
 export type AlbumChanges = Partial<NewAlbum>
 
-/** The message for a Spotify id another album already has. */
-export const ALBUM_SPOTIFY_ID_TAKEN = 'An album with that Spotify id exists'
+/** The message for an id another album already has. */
+export const ALBUM_ID_TAKEN =
+    'An album with that Spotify id, UPC or MusicBrainz id exists'
 
 function checkTitle(title: string): string {
     if (title.trim() === '') {
@@ -122,6 +154,9 @@ const spotify = (value: string | null) =>
     value === null ? null : spotifyId(value, 'album')
 const cover = (value: string | null) =>
     value === null ? null : webUrl('coverUrl', value)
+const upc = (value: string | null) => (value === null ? null : barcodeOf(value))
+const releaseGroup = (value: string | null) =>
+    value === null ? null : musicBrainzId('musicbrainzId', value)
 
 /** Validate a new album. A rating stamps `ratedAt` with `now`. */
 export function draftAlbum(input: NewAlbum, now: Date): AlbumDraft {
@@ -134,6 +169,8 @@ export function draftAlbum(input: NewAlbum, now: Date): AlbumDraft {
                 ? 'ALBUM'
                 : albumType(input.albumType),
         spotifyId: spotify(input.spotifyId ?? null),
+        upc: upc(input.upc ?? null),
+        musicbrainzId: releaseGroup(input.musicbrainzId ?? null),
         coverUrl: cover(input.coverUrl ?? null),
         releasedAt: toReleaseDate(input.releasedAt),
         status: input.status ?? 'NOT_STARTED',
@@ -141,6 +178,7 @@ export function draftAlbum(input: NewAlbum, now: Date): AlbumDraft {
         ratedAt: rated.ratedAt ?? null,
         review: input.review ?? null,
         artistIds: input.artistIds ?? [],
+        tracks: [],
     }
 }
 
@@ -154,6 +192,10 @@ export function patchAlbum(input: AlbumChanges, now: Date): AlbumPatch {
     }
     if (input.spotifyId !== undefined) {
         patch.spotifyId = spotify(input.spotifyId)
+    }
+    if (input.upc !== undefined) patch.upc = upc(input.upc)
+    if (input.musicbrainzId !== undefined) {
+        patch.musicbrainzId = releaseGroup(input.musicbrainzId)
     }
     if (input.coverUrl !== undefined) patch.coverUrl = cover(input.coverUrl)
     if (input.releasedAt !== undefined) {

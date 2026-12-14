@@ -157,6 +157,12 @@ export interface ResourceKindDefinition<
     toResource(view: View): Resource
     /** A domain view → the `detail` representation. */
     toDetail?(view: View): object
+    /**
+     * Whether `list` publishes the detail too. False keeps lists to the
+     * resource, for a detail too heavy to repeat on every row (an album's
+     * tracks). Defaults to true.
+     */
+    detailInLists?: boolean
 
     repositories: {
         /** The Prisma adapter. */
@@ -254,6 +260,8 @@ export function defineResourceKind<
         throw new Error(`kind "${def.name}": schemas.detail needs toDetail`)
     }
     const detailSchema = def.schemas.detail ?? def.schemas.resource
+    const listsDetail = def.detailInLists !== false
+    const listedSchema = listsDetail ? detailSchema : def.schemas.resource
 
     // -- use cases ----------------------------------------------------------
 
@@ -274,7 +282,9 @@ export function defineResourceKind<
                     repository.list(filter, { limit, offset }),
                     repository.count(filter),
                 ])
-                const resources = found.map(publishDetail)
+                const resources = found.map(
+                    listsDetail ? publishDetail : publish,
+                )
                 // `total` is the page's size, as it has always been; `count`
                 // is every match, for paging (#275).
                 return {
@@ -325,7 +335,7 @@ export function defineResourceKind<
         def.http?.listResponse ??
         z
             .object({
-                [listKey]: z.array(detailSchema),
+                [listKey]: z.array(listedSchema),
                 total: pageTotal,
                 count: pageCount,
             })
@@ -450,6 +460,7 @@ export function defineResourceKind<
     // accepts the extra fields a resource carries (`statusLabel`).
     const output = def.schemas.resource.loose()
     const detailOutput = detailSchema.loose()
+    const listedOutput = listedSchema.loose()
     const descriptions: Record<Action, string> = {
         create: `Create a new ${noun} (admin only)`,
         get: `Get a ${noun} by ID (public)`,
@@ -537,7 +548,7 @@ export function defineResourceKind<
                         .describe('Number of results to skip (default 0)'),
                 },
                 outputSchema: z.object({
-                    [listKey]: z.array(detailOutput),
+                    [listKey]: z.array(listedOutput),
                     total: pageTotal,
                     count: pageCount,
                     limit: z.number(),

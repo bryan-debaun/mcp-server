@@ -4,7 +4,7 @@
 // caller edits before saving.
 
 import { ValidationError } from '../domain/errors'
-import type { AlbumType } from '../kinds/albums/domain'
+import type { AlbumTrack, AlbumType } from '../kinds/albums/domain'
 
 /** The kinds that can be looked up, by their kind name. */
 export const LOOKUP_KINDS = ['book', 'movie', 'videogame', 'album'] as const
@@ -80,10 +80,24 @@ export interface AlbumDraft {
     albumType: AlbumType
     releasedAt: string | null
     musicbrainzId: string
+    /** The barcode looked up by, when it was one (#284). */
+    upc: string | null
+    /** The Spotify album looked up by, when it was one (#284). */
+    spotifyId: string | null
     /** By name: the caller matches them to artists in the library. */
     artists: string[]
     coverUrl: string | null
     source: SourceRef
+}
+
+/** What MusicBrainz knows of an album beyond its draft (#284). */
+export interface AlbumDetails {
+    /** From one representative release of the group. */
+    tracks: AlbumTrack[]
+    /** That release's barcode, when it has a valid one. */
+    barcode: string | null
+    /** The group's front cover, when the Cover Art Archive has one. */
+    coverUrl: string | null
 }
 
 export interface DraftsByKind {
@@ -98,6 +112,12 @@ export interface CatalogSource<D> {
     suggest(query: string): Promise<Suggestion[]>
     /** The work with this id. Throws `NotFoundError` when there is none. */
     lookup(id: string): Promise<D>
+}
+
+/** The album source, which also fetches an album's track list. */
+export interface AlbumCatalogSource extends CatalogSource<AlbumDraft> {
+    /** The release group's details. `NotFoundError` when there is no such group. */
+    details(musicbrainzId: string): Promise<AlbumDetails>
 }
 
 /** The most suggestions any source returns. */

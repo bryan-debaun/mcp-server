@@ -357,7 +357,9 @@ CRUD tools for video games. `create-videogame` requires `platform` (PlayStation|
 
 ### `list-albums`, `get-album`, `create-album`, `update-album`, `delete-album`
 
-CRUD tools for albums (also EPs, singles, compilations and live records). An album has `title`, `albumType` (`ALBUM|EP|SINGLE|COMPILATION|LIVE`, default `ALBUM`), `status`, `description`, `releasedAt`, `spotifyId` (an id, `spotify:album:` URI or open.spotify.com link, stored as the id; unique), `coverUrl` (http or https), the shared rating fields, and `artistIds` (the credited artists; replaces the set on update). `list-albums` filters by `artistId`, `albumType`, `status`, `minRating` and `search`.
+CRUD tools for albums (also EPs, singles, compilations and live records). An album has `title`, `albumType` (`ALBUM|EP|SINGLE|COMPILATION|LIVE`, default `ALBUM`), `status`, `description`, `releasedAt`, `spotifyId` (an id, `spotify:album:` URI or open.spotify.com link, stored as the id; unique), `coverUrl` (http or https), `upc` (the barcode: a UPC-A or EAN-13 with a valid check digit; unique), `musicbrainzId` (the MusicBrainz release group, a UUID; unique), the shared rating fields, and `artistIds` (the credited artists; replaces the set on update). `list-albums` filters by `artistId`, `albumType`, `status`, `minRating` and `search`.
+
+`get-album` also returns the album's `tracks` (#284): `disc`, `position`, `number` (as printed), `title`, `lengthMs` and `isrc`, in disc then position order. Lists leave them out. They come from MusicBrainz, never from callers: when a create or update leaves an album with a new `musicbrainzId` (or one whose tracks were never fetched), the server fetches the release group's track list from one representative release (official, earliest, fewest discs) and stores it, filling `coverUrl` and `upc` too when they are empty. A typed cover or barcode wins. Clearing `musicbrainzId` clears the tracks. If MusicBrainz is down the save still succeeds, without tracks, and the next save tries again.
 
 ### `list-artists`, `get-artist`, `create-artist`, `update-artist`, `delete-artist`
 
@@ -377,7 +379,7 @@ Returns up to 8 `suggestions`, each with `lookupId`, `title`, `year`, `credit` (
 ### `lookup-title`
 
 - `kind` (required)
-- `id` (string, required): a suggestion's `lookupId`, or an ISBN-10/13 typed by hand
+- `id` (string, required): a suggestion's `lookupId`, or an ISBN-10/13 typed by hand. For an album, also a barcode (UPC or EAN) or a Spotify album id, URI or link: the barcode (Spotify's, for a link) is matched to its MusicBrainz release group, and the draft carries `upc` (and `spotifyId`). A barcode MusicBrainz doesn't know is not found.
 
 Returns a draft: the create input's fields (title, description, dates, `isbn`/`tmdbId`/`imdbId`/`igdbId`, album type), credits by name (`authors`, `directors`, `developers`, `artists`) to match against the library, a cover or poster URL, and `source`. A book's `publishedAt` is its first publication year when Open Library knows it. A game's `platforms` keep only PlayStation, Xbox and PC. An album's cover is offered only when the Cover Art Archive has one.
 

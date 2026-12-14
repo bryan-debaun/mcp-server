@@ -77,7 +77,7 @@ Access Swagger UI for interactive API exploration:
 - `PATCH /api/reviews/:reviewId` - Edit a review
 - `DELETE /api/reviews/:reviewId` - Delete a review
 - `GET /api/{books,movies,videogames,albums}/suggest?q=` - Title suggestions from Open Library, TMDB, IGDB or MusicBrainz (#285)
-- `GET /api/books/lookup?isbn=`, `/api/movies/lookup?tmdbId=`, `/api/videogames/lookup?igdbId=`, `/api/albums/lookup?musicbrainzId=` - One work as a draft of the create input; nothing is saved
+- `GET /api/books/lookup?isbn=`, `/api/movies/lookup?tmdbId=`, `/api/videogames/lookup?igdbId=`, `/api/albums/lookup?musicbrainzId=|upc=|spotifyId=` - One work as a draft of the create input; nothing is saved. An album is found by its release group, its barcode, or its Spotify link (#284)
 
 ### OpenAPI Specification
 

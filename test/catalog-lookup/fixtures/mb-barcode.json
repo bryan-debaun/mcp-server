@@ -1,0 +1,151 @@
+{
+    "created": "2026-12-14T20:03:57.535Z",
+    "count": 2,
+    "offset": 0,
+    "releases": [
+        {
+            "id": "f6efda86-9dd8-427a-b564-53ce1e7489e6",
+            "score": 100,
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "packaging-id": "e724a489-a7e8-30a1-a17c-30dfd6831202",
+            "artist-credit-id": "021661c1-84c5-30d7-9bb2-f0766affb734",
+            "count": 1,
+            "title": "In Rainbows",
+            "status": "Official",
+            "packaging": "Gatefold Cover",
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "artist-credit": [
+                {
+                    "name": "Radiohead",
+                    "artist": {
+                        "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+                        "name": "Radiohead",
+                        "sort-name": "Radiohead"
+                    }
+                }
+            ],
+            "release-group": {
+                "id": "6e335887-60ba-38f0-95af-fae7774336bf",
+                "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+                "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+                "title": "In Rainbows",
+                "primary-type": "Album"
+            },
+            "date": "",
+            "country": "US",
+            "release-events": [
+                {
+                    "date": "",
+                    "area": {
+                        "id": "489ce91b-6658-3307-9877-795b68554c98",
+                        "name": "United States",
+                        "sort-name": "United States",
+                        "iso-3166-1-codes": ["US"]
+                    }
+                }
+            ],
+            "barcode": "634904032425",
+            "label-info": [
+                {
+                    "catalog-number": "XLCD 324",
+                    "label": {
+                        "id": "14221f01-8939-4ea0-b8f1-b5a21beae80a",
+                        "name": "XL Recordings"
+                    }
+                }
+            ],
+            "track-count": 10,
+            "media": [
+                {
+                    "id": "f3143b74-2b4c-404b-b82f-67e18259fef3",
+                    "format": "CD",
+                    "disc-count": 1,
+                    "track-count": 10
+                }
+            ]
+        },
+        {
+            "id": "e9b0f69e-ee3d-36ed-8c12-f8ee65f87e45",
+            "score": 100,
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "artist-credit-id": "021661c1-84c5-30d7-9bb2-f0766affb734",
+            "count": 1,
+            "title": "In Rainbows",
+            "status": "Official",
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "artist-credit": [
+                {
+                    "name": "Radiohead",
+                    "artist": {
+                        "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+                        "name": "Radiohead",
+                        "sort-name": "Radiohead"
+                    }
+                }
+            ],
+            "release-group": {
+                "id": "6e335887-60ba-38f0-95af-fae7774336bf",
+                "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+                "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+                "title": "In Rainbows",
+                "primary-type": "Album"
+            },
+            "date": "2007-12-31",
+            "country": "GB",
+            "release-events": [
+                {
+                    "date": "2007-12-31",
+                    "area": {
+                        "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                        "name": "United Kingdom",
+                        "sort-name": "United Kingdom",
+                        "iso-3166-1-codes": ["GB"]
+                    }
+                },
+                {
+                    "date": "2007-12-31",
+                    "area": {
+                        "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+                        "name": "Europe",
+                        "sort-name": "Europe",
+                        "iso-3166-1-codes": ["XE"]
+                    }
+                }
+            ],
+            "barcode": "634904032425",
+            "asin": "B000YIXBVI",
+            "label-info": [
+                {
+                    "catalog-number": "XLCD 324",
+                    "label": {
+                        "id": "14221f01-8939-4ea0-b8f1-b5a21beae80a",
+                        "name": "XL Recordings"
+                    }
+                },
+                {
+                    "catalog-number": "XLCD324",
+                    "label": {
+                        "id": "14221f01-8939-4ea0-b8f1-b5a21beae80a",
+                        "name": "XL Recordings"
+                    }
+                }
+            ],
+            "track-count": 10,
+            "media": [
+                {
+                    "id": "33259638-3698-3a2c-98fd-745c4385bd74",
+                    "format": "CD",
+                    "disc-count": 8,
+                    "track-count": 10
+                }
+            ],
+            "tags": [
+                { "count": 1, "name": "rock" },
+                { "count": 1, "name": "electronic" },
+                { "count": 1, "name": "alternative rock" },
+                { "count": 1, "name": "experimental" },
+                { "count": 1, "name": "art rock" }
+            ]
+        }
+    ]
+}

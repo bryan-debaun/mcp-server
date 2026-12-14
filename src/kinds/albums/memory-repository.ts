@@ -9,7 +9,7 @@ import {
     ValidationError,
 } from '../../domain/errors'
 import {
-    ALBUM_SPOTIFY_ID_TAKEN,
+    ALBUM_ID_TAKEN,
     type Album,
     type AlbumDraft,
     type AlbumFilter,
@@ -33,8 +33,9 @@ export function createMemoryAlbumRepository(
     let nextAlbumId = 1
     let nextArtistId = 1
 
-    const view = ({ artistIds, ...rest }: StoredAlbum): Album => ({
+    const view = ({ artistIds, tracks, ...rest }: StoredAlbum): Album => ({
         ...rest,
+        tracks: tracks.map((t) => ({ ...t })),
         artists: artistIds
             .map((id) => artists.get(id))
             .filter((a): a is ArtistSummary => a !== undefined)
@@ -57,11 +58,18 @@ export function createMemoryAlbumRepository(
         }
     }
 
-    const checkSpotifyId = (id: string | null | undefined, selfId?: number) => {
-        if (id === null || id === undefined) return
-        for (const other of albums.values()) {
-            if (other.spotifyId === id && other.id !== selfId) {
-                throw new ConflictError(ALBUM_SPOTIFY_ID_TAKEN)
+    /** Spotify id, UPC and MusicBrainz id are each unique. */
+    const checkUnique = (
+        change: Partial<Pick<Album, 'spotifyId' | 'upc' | 'musicbrainzId'>>,
+        selfId?: number,
+    ) => {
+        for (const field of ['spotifyId', 'upc', 'musicbrainzId'] as const) {
+            const value = change[field]
+            if (value === null || value === undefined) continue
+            for (const other of albums.values()) {
+                if (other[field] === value && other.id !== selfId) {
+                    throw new ConflictError(ALBUM_ID_TAKEN)
+                }
             }
         }
     }
@@ -94,6 +102,10 @@ export function createMemoryAlbumRepository(
     }
 
     const unique = (ids: number[]) => [...new Set(ids)]
+    const sortTracks = (tracks: Album['tracks']) =>
+        [...tracks]
+            .sort((a, b) => a.disc - b.disc || a.position - b.position)
+            .map((t) => ({ ...t }))
 
     return {
         addArtist(name) {
@@ -124,13 +136,14 @@ export function createMemoryAlbumRepository(
 
         async create(draft: AlbumDraft) {
             checkArtists(draft.artistIds)
-            checkSpotifyId(draft.spotifyId)
+            checkUnique(draft)
             const now = clock()
             const id = nextAlbumId++
             const { artistIds, ...fields } = draft
             const stored: StoredAlbum = {
                 id,
                 ...fields,
+                tracks: sortTracks(fields.tracks),
                 createdAt: now,
                 updatedAt: now,
                 artistIds: unique(artistIds),
@@ -142,11 +155,12 @@ export function createMemoryAlbumRepository(
         async update(id, patch: AlbumPatch) {
             const current = find(id)
             if (patch.artistIds) checkArtists(patch.artistIds)
-            checkSpotifyId(patch.spotifyId, id)
+            checkUnique(patch, id)
             const { artistIds, ...fields } = patch
             const next: StoredAlbum = {
                 ...current,
                 ...fields,
+                tracks: sortTracks(fields.tracks ?? current.tracks),
                 artistIds: artistIds ? unique(artistIds) : current.artistIds,
                 updatedAt: clock(),
             }

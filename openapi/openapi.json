@@ -738,6 +738,16 @@
 						"type": "string",
 						"description": "The release group"
 					},
+					"upc": {
+						"type": "string",
+						"nullable": true,
+						"description": "The barcode looked up by, when the lookup was by barcode or Spotify link"
+					},
+					"spotifyId": {
+						"type": "string",
+						"nullable": true,
+						"description": "The Spotify album looked up by, when the lookup was by Spotify link"
+					},
 					"artists": {
 						"type": "array",
 						"items": {
@@ -759,6 +769,8 @@
 					"albumType",
 					"releasedAt",
 					"musicbrainzId",
+					"upc",
+					"spotifyId",
 					"artists",
 					"coverUrl",
 					"source"
@@ -881,6 +893,14 @@
 					"spotifyId": {
 						"type": "string"
 					},
+					"upc": {
+						"type": "string",
+						"description": "The release's barcode"
+					},
+					"musicbrainzId": {
+						"type": "string",
+						"description": "The MusicBrainz release group"
+					},
 					"coverUrl": {
 						"type": "string"
 					},
@@ -986,6 +1006,14 @@
 						"type": "string",
 						"description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique"
 					},
+					"upc": {
+						"type": "string",
+						"description": "The release's barcode: a UPC-A (12 digits) or EAN-13 (13 digits). Unique"
+					},
+					"musicbrainzId": {
+						"type": "string",
+						"description": "MusicBrainz release group id (a UUID). Unique. Setting it fetches the track list, and a cover if the album has none"
+					},
 					"coverUrl": {
 						"type": "string",
 						"description": "Cover image URL (http or https)"
@@ -1017,6 +1045,149 @@
 				],
 				"additionalProperties": false
 			},
+			"AlbumWithTracks": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"albumType": {
+						"$ref": "#/components/schemas/AlbumType"
+					},
+					"spotifyId": {
+						"type": "string"
+					},
+					"upc": {
+						"type": "string",
+						"description": "The release's barcode"
+					},
+					"musicbrainzId": {
+						"type": "string",
+						"description": "The MusicBrainz release group"
+					},
+					"coverUrl": {
+						"type": "string"
+					},
+					"releasedAt": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ItemStatus"
+					},
+					"rating": {
+						"type": "number",
+						"nullable": true,
+						"description": "The newest rating given in its reviews",
+						"format": "double"
+					},
+					"review": {
+						"type": "string",
+						"nullable": true,
+						"description": "The newest text written in its reviews"
+					},
+					"ratedAt": {
+						"type": "string",
+						"nullable": true,
+						"description": "When that rating was given"
+					},
+					"artists": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "number",
+									"format": "double"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"name"
+							]
+						}
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"tracks": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/AlbumTrack"
+						},
+						"description": "In disc then position order, from MusicBrainz. Empty until the album has a MusicBrainz id and its tracks are fetched"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"albumType",
+					"status",
+					"rating",
+					"review",
+					"ratedAt",
+					"artists",
+					"createdAt",
+					"updatedAt",
+					"tracks"
+				],
+				"description": "An album with its artists and track list",
+				"additionalProperties": false
+			},
+			"AlbumTrack": {
+				"type": "object",
+				"properties": {
+					"disc": {
+						"type": "number",
+						"description": "Which disc (medium), from 1",
+						"format": "double"
+					},
+					"position": {
+						"type": "number",
+						"description": "Its place on that disc, from 1",
+						"format": "double"
+					},
+					"number": {
+						"type": "string",
+						"description": "As printed: \"3\", or \"A3\" on vinyl"
+					},
+					"title": {
+						"type": "string"
+					},
+					"lengthMs": {
+						"type": "number",
+						"nullable": true,
+						"description": "Length in milliseconds",
+						"format": "double"
+					},
+					"isrc": {
+						"type": "string",
+						"nullable": true,
+						"description": "The recording's ISRC"
+					}
+				},
+				"required": [
+					"disc",
+					"position",
+					"number",
+					"title",
+					"lengthMs",
+					"isrc"
+				],
+				"additionalProperties": false
+			},
 			"UpdateAlbumRequest": {
 				"type": "object",
 				"properties": {
@@ -1039,6 +1210,16 @@
 						"type": "string",
 						"nullable": true,
 						"description": "Spotify album id, `spotify:album:` URI or open.spotify.com link; stored as the id. Unique. Null clears it"
+					},
+					"upc": {
+						"type": "string",
+						"nullable": true,
+						"description": "The release's barcode: a UPC-A (12 digits) or EAN-13 (13 digits). Unique. Null clears it"
+					},
+					"musicbrainzId": {
+						"type": "string",
+						"nullable": true,
+						"description": "MusicBrainz release group id (a UUID). Unique. Setting it fetches the track list, and a cover if the album has none. Null clears it and the track list"
 					},
 					"coverUrl": {
 						"type": "string",
@@ -4323,9 +4504,27 @@
 						"schema": {
 							"type": "string"
 						},
-						"required": true,
-						"description": "MusicBrainz release-group id",
+						"required": false,
+						"description": "MusicBrainz release-group id. Give exactly one of musicbrainzId, upc, spotifyId",
 						"name": "musicbrainzId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Barcode: a UPC-A (12 digits) or EAN-13 (13 digits), matched to its release group. Give exactly one of musicbrainzId, upc, spotifyId",
+						"name": "upc",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": false,
+						"description": "Spotify album id, URI or link, matched to its release group by barcode. Give exactly one of musicbrainzId, upc, spotifyId",
+						"name": "spotifyId",
 						"in": "query"
 					}
 				],
@@ -4609,7 +4808,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/Album"
+									"$ref": "#/components/schemas/AlbumWithTracks"
 								}
 							}
 						}

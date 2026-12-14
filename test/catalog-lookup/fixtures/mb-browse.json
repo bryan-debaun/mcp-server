@@ -1,0 +1,889 @@
+{
+    "release-offset": 0,
+    "release-count": 18,
+    "releases": [
+        {
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "date": "2016-05-06",
+            "status": "Official",
+            "barcode": "634904032463",
+            "quality": "normal",
+            "packaging": "None",
+            "disambiguation": "",
+            "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+            "asin": "B01F0MEAM6",
+            "id": "1a33443c-3fff-450f-8298-efbc65659d32",
+            "cover-art-archive": {
+                "count": 1,
+                "artwork": true,
+                "back": false,
+                "front": true,
+                "darkened": false
+            },
+            "country": "XW",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "media": [
+                {
+                    "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+                    "position": 1,
+                    "format": "Digital Media",
+                    "track-count": 10,
+                    "id": "1368b105-a8ff-3423-b6c9-dce1e0d338aa",
+                    "title": ""
+                }
+            ],
+            "title": "In Rainbows",
+            "release-events": [
+                {
+                    "date": "2016-05-06",
+                    "area": {
+                        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                        "type-id": null,
+                        "name": "[Worldwide]",
+                        "sort-name": "[Worldwide]",
+                        "disambiguation": "",
+                        "type": null,
+                        "iso-3166-1-codes": ["XW"]
+                    }
+                }
+            ]
+        },
+        {
+            "media": [
+                {
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "position": 1,
+                    "format": "CD",
+                    "id": "eccc6ffc-82ae-3539-81b8-5215d84a2f78",
+                    "track-count": 10,
+                    "title": ""
+                }
+            ],
+            "title": "In Rainbows",
+            "release-events": [
+                {
+                    "area": {
+                        "type-id": null,
+                        "id": "71bbafaa-e825-3e15-8ca9-017dcad1748b",
+                        "name": "Canada",
+                        "disambiguation": "",
+                        "type": null,
+                        "sort-name": "Canada",
+                        "iso-3166-1-codes": ["CA"]
+                    },
+                    "date": "2008-01-01"
+                }
+            ],
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "CA",
+            "asin": null,
+            "id": "200f0a5a-41c4-49f3-b997-1ef5f975f060",
+            "cover-art-archive": {
+                "back": true,
+                "darkened": false,
+                "front": true,
+                "artwork": true,
+                "count": 13
+            },
+            "packaging-id": null,
+            "disambiguation": "",
+            "packaging": null,
+            "quality": "normal",
+            "barcode": "880882162221",
+            "status": "Official",
+            "date": "2008-01-01",
+            "text-representation": { "language": "eng", "script": "Latn" }
+        },
+        {
+            "status": "Official",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "2008-01-01",
+            "disambiguation": "rainbo pressing",
+            "packaging-id": null,
+            "packaging": null,
+            "quality": "normal",
+            "barcode": "880882162313",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "id": "219e7d7c-806c-44b3-9972-cdb3614b3411",
+            "asin": null,
+            "cover-art-archive": {
+                "count": 6,
+                "artwork": true,
+                "back": true,
+                "darkened": false,
+                "front": true
+            },
+            "country": "US",
+            "title": "In Rainbows",
+            "media": [
+                {
+                    "title": "",
+                    "format": "12\" Vinyl",
+                    "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+                    "position": 1,
+                    "track-count": 10,
+                    "id": "027ffd68-9dec-390a-b996-8e3b033fa430"
+                }
+            ],
+            "release-events": [
+                {
+                    "area": {
+                        "iso-3166-1-codes": ["US"],
+                        "type": null,
+                        "disambiguation": "",
+                        "sort-name": "United States",
+                        "name": "United States",
+                        "id": "489ce91b-6658-3307-9877-795b68554c98",
+                        "type-id": null
+                    },
+                    "date": "2008-01-01"
+                }
+            ]
+        },
+        {
+            "title": "In Rainbows",
+            "media": [
+                {
+                    "title": "",
+                    "track-count": 10,
+                    "id": "11ab19c1-9dc9-34fb-9225-aa2289820ffa",
+                    "format-id": "fb8e91c7-16e3-3e29-98be-1dda0a473146",
+                    "position": 1,
+                    "format": "HQCD"
+                },
+                {
+                    "position": 2,
+                    "format-id": "fb8e91c7-16e3-3e29-98be-1dda0a473146",
+                    "format": "HQCD",
+                    "id": "ece0ae10-78ec-3726-bdc7-a1f29bb25a5b",
+                    "track-count": 8,
+                    "title": ""
+                }
+            ],
+            "release-events": [
+                {
+                    "area": {
+                        "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                        "type-id": null,
+                        "name": "Japan",
+                        "disambiguation": "",
+                        "sort-name": "Japan",
+                        "type": null,
+                        "iso-3166-1-codes": ["JP"]
+                    },
+                    "date": "2023-02-24"
+                }
+            ],
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "JP",
+            "cover-art-archive": {
+                "back": true,
+                "darkened": false,
+                "front": true,
+                "count": 35,
+                "artwork": true
+            },
+            "id": "2ea2402a-1c7a-4d11-a250-afdf7067d81a",
+            "asin": "B0BSJN9ZDW",
+            "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+            "disambiguation": "Japanese expanded edition",
+            "packaging": "Cardboard/Paper Sleeve",
+            "quality": "normal",
+            "barcode": "4580211855539",
+            "status": "Official",
+            "date": "2023-02-24",
+            "text-representation": { "script": "Latn", "language": "eng" }
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "id": "3b408cb5-7d51-4188-b07c-fabcf308cda3",
+            "asin": "B000YY68MG",
+            "cover-art-archive": {
+                "artwork": true,
+                "count": 8,
+                "front": true,
+                "back": true,
+                "darkened": false
+            },
+            "country": "JP",
+            "release-events": [
+                {
+                    "area": {
+                        "iso-3166-1-codes": ["JP"],
+                        "type": null,
+                        "sort-name": "Japan",
+                        "disambiguation": "",
+                        "name": "Japan",
+                        "type-id": null,
+                        "id": "2db42837-c832-3c27-b4a3-08198f75693c"
+                    },
+                    "date": "2007-12-26"
+                }
+            ],
+            "media": [
+                {
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "position": 1,
+                    "format": "CD",
+                    "id": "2e68a77e-39fd-325f-9198-67556fc9ab9f",
+                    "track-count": 10,
+                    "title": ""
+                }
+            ],
+            "title": "In Rainbows",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "2007-12-26",
+            "status": "Official",
+            "barcode": "4582214502663",
+            "quality": "normal",
+            "disambiguation": "",
+            "packaging-id": "815b7785-8284-3926-8f04-e48bc6c4d102",
+            "packaging": "Other"
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "XW",
+            "asin": null,
+            "id": "55bd8c9d-1230-423e-bf26-77e8d542c5e2",
+            "cover-art-archive": {
+                "front": true,
+                "back": false,
+                "darkened": false,
+                "count": 1,
+                "artwork": true
+            },
+            "title": "In Rainbows",
+            "media": [
+                {
+                    "id": "b35cc4d6-7dfc-32df-ae59-2970dab92ae3",
+                    "track-count": 10,
+                    "position": 1,
+                    "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+                    "format": "Digital Media",
+                    "title": ""
+                }
+            ],
+            "release-events": [
+                {
+                    "area": {
+                        "disambiguation": "",
+                        "sort-name": "[Worldwide]",
+                        "type": null,
+                        "iso-3166-1-codes": ["XW"],
+                        "type-id": null,
+                        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                        "name": "[Worldwide]"
+                    },
+                    "date": "2016-05-06"
+                }
+            ],
+            "status": "Official",
+            "date": "2016-05-06",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+            "disambiguation": "24‐bit",
+            "packaging": "None",
+            "barcode": "634904032432",
+            "quality": "normal"
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "id": "68e18fe3-1c1c-406f-83b0-26ae08642f19",
+            "cover-art-archive": {
+                "back": false,
+                "front": true,
+                "darkened": false,
+                "artwork": true,
+                "count": 2
+            },
+            "asin": "B003E33RDW",
+            "country": "JP",
+            "release-events": [
+                {
+                    "area": {
+                        "iso-3166-1-codes": ["JP"],
+                        "disambiguation": "",
+                        "type": null,
+                        "sort-name": "Japan",
+                        "name": "Japan",
+                        "type-id": null,
+                        "id": "2db42837-c832-3c27-b4a3-08198f75693c"
+                    },
+                    "date": "2010-05-26"
+                }
+            ],
+            "media": [
+                {
+                    "title": "",
+                    "track-count": 10,
+                    "id": "5d446a1f-1107-3c20-9b74-26c3bed55863",
+                    "position": 1,
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "format": "CD"
+                },
+                {
+                    "format": "CD",
+                    "position": 2,
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "track-count": 8,
+                    "id": "84d62bbe-2396-3a49-b16d-a93149c9d4a2",
+                    "title": ""
+                }
+            ],
+            "title": "In Rainbows",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "2010-05-26",
+            "status": "Official",
+            "barcode": "4582214505978",
+            "quality": "normal",
+            "disambiguation": "",
+            "packaging-id": "815b7785-8284-3926-8f04-e48bc6c4d102",
+            "packaging": "Other"
+        },
+        {
+            "media": [
+                {
+                    "title": "",
+                    "format-id": "f5e6e254-8f39-331c-936b-9c69d686dc47",
+                    "position": 2,
+                    "format": "Cassette",
+                    "track-count": 10,
+                    "id": "48d9d0ff-b339-3a17-8a58-59c5861377ff"
+                }
+            ],
+            "release-events": [
+                {
+                    "date": "2007",
+                    "area": {
+                        "id": "d3a68bd0-7419-3f99-a5bd-204d6e057089",
+                        "type-id": null,
+                        "name": "Indonesia",
+                        "sort-name": "Indonesia",
+                        "type": null,
+                        "disambiguation": "",
+                        "iso-3166-1-codes": ["ID"]
+                    }
+                }
+            ],
+            "title": "In Rainbows",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "ID",
+            "id": "90cf3f7e-a93a-45e0-8391-8863635ae0d5",
+            "cover-art-archive": {
+                "count": 3,
+                "artwork": true,
+                "front": true,
+                "back": true,
+                "darkened": false
+            },
+            "asin": null,
+            "quality": "normal",
+            "barcode": "634904030766",
+            "packaging-id": "c70b737a-0114-39a9-88f7-82843e54f906",
+            "disambiguation": "",
+            "packaging": "Cassette Case",
+            "date": "2007",
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "status": "Official"
+        },
+        {
+            "date": "2007-12-31",
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "status": "Official",
+            "quality": "normal",
+            "barcode": "634904032418",
+            "packaging-id": null,
+            "disambiguation": "",
+            "packaging": null,
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "GB",
+            "cover-art-archive": {
+                "count": 6,
+                "artwork": true,
+                "back": true,
+                "darkened": false,
+                "front": true
+            },
+            "id": "a58f4eb2-9829-37d5-b46c-e8163038e0f5",
+            "asin": "B000YIXBV8",
+            "title": "In Rainbows",
+            "media": [
+                {
+                    "id": "0b3e07d5-5695-3e93-997b-5cf77a029f80",
+                    "track-count": 10,
+                    "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+                    "position": 1,
+                    "format": "12\" Vinyl",
+                    "title": ""
+                }
+            ],
+            "release-events": [
+                {
+                    "date": "2007-12-31",
+                    "area": {
+                        "type-id": null,
+                        "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                        "name": "United Kingdom",
+                        "disambiguation": "",
+                        "type": null,
+                        "sort-name": "United Kingdom",
+                        "iso-3166-1-codes": ["GB"]
+                    }
+                }
+            ]
+        },
+        {
+            "country": "XW",
+            "cover-art-archive": {
+                "count": 1,
+                "artwork": true,
+                "darkened": false,
+                "back": false,
+                "front": true
+            },
+            "id": "cb05d8c5-f86f-4fe5-a7a0-37ac339a492d",
+            "asin": null,
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "media": [
+                {
+                    "title": "In Rainbows",
+                    "id": "72eece79-8c32-314f-b8cd-f71d3200dc8d",
+                    "track-count": 10,
+                    "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+                    "position": 1,
+                    "format": "Digital Media"
+                },
+                {
+                    "title": "In Rainbows Disk 2",
+                    "track-count": 8,
+                    "id": "f1a341a6-79f8-3b6c-a6b9-c188d1ded0b4",
+                    "format": "Digital Media",
+                    "position": 2,
+                    "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794"
+                }
+            ],
+            "title": "In Rainbows",
+            "release-events": [
+                {
+                    "area": {
+                        "name": "[Worldwide]",
+                        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                        "type-id": null,
+                        "iso-3166-1-codes": ["XW"],
+                        "sort-name": "[Worldwide]",
+                        "disambiguation": "",
+                        "type": null
+                    },
+                    "date": "2009-06-09"
+                }
+            ],
+            "status": "Official",
+            "date": "2009-06-09",
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "packaging": "None",
+            "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+            "disambiguation": "",
+            "barcode": null,
+            "quality": "normal"
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "id": "cba282c5-dd83-3157-afb6-9af6a5af7709",
+            "asin": "B000YXMMAE",
+            "cover-art-archive": {
+                "artwork": true,
+                "count": 17,
+                "front": true,
+                "back": true,
+                "darkened": false
+            },
+            "country": "US",
+            "title": "In Rainbows",
+            "media": [
+                {
+                    "title": "",
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "position": 1,
+                    "format": "CD",
+                    "id": "a0081e6f-e923-38d7-9c16-2d9a2f74e0d8",
+                    "track-count": 10
+                }
+            ],
+            "release-events": [
+                {
+                    "date": "2008-01-01",
+                    "area": {
+                        "iso-3166-1-codes": ["US"],
+                        "type": null,
+                        "disambiguation": "",
+                        "sort-name": "United States",
+                        "name": "United States",
+                        "type-id": null,
+                        "id": "489ce91b-6658-3307-9877-795b68554c98"
+                    }
+                }
+            ],
+            "status": "Official",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "2008-01-01",
+            "disambiguation": "",
+            "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+            "packaging": "Cardboard/Paper Sleeve",
+            "barcode": "880882162221",
+            "quality": "normal"
+        },
+        {
+            "country": "US",
+            "id": "cd061329-348f-46f7-b6c1-7460a88e5edb",
+            "cover-art-archive": {
+                "back": true,
+                "darkened": false,
+                "front": true,
+                "artwork": true,
+                "count": 6
+            },
+            "asin": null,
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "release-events": [
+                {
+                    "area": {
+                        "disambiguation": "",
+                        "type": null,
+                        "sort-name": "United States",
+                        "iso-3166-1-codes": ["US"],
+                        "type-id": null,
+                        "id": "489ce91b-6658-3307-9877-795b68554c98",
+                        "name": "United States"
+                    },
+                    "date": "2008-01-01"
+                }
+            ],
+            "media": [
+                {
+                    "id": "a0ae0c85-b407-3b10-b95a-c520ea07bf4b",
+                    "track-count": 10,
+                    "format": "12\" Vinyl",
+                    "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+                    "position": 1,
+                    "title": ""
+                }
+            ],
+            "title": "In Rainbows",
+            "date": "2008-01-01",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "status": "Official",
+            "quality": "normal",
+            "barcode": "880882162313",
+            "packaging": null,
+            "packaging-id": null,
+            "disambiguation": "united pressing"
+        },
+        {
+            "quality": "normal",
+            "barcode": "",
+            "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+            "disambiguation": "inrainbows.com download",
+            "packaging": "None",
+            "date": "2007-10-10",
+            "text-representation": { "language": "eng", "script": "Latn" },
+            "status": "Official",
+            "media": [
+                {
+                    "title": "",
+                    "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+                    "position": 1,
+                    "format": "Digital Media",
+                    "track-count": 10,
+                    "id": "ab22ffe8-61cf-34ec-8333-3dc0a10ea9c4"
+                }
+            ],
+            "release-events": [
+                {
+                    "area": {
+                        "name": "[Worldwide]",
+                        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                        "type-id": null,
+                        "iso-3166-1-codes": ["XW"],
+                        "type": null,
+                        "sort-name": "[Worldwide]",
+                        "disambiguation": ""
+                    },
+                    "date": "2007-10-10"
+                }
+            ],
+            "title": "In Rainbows",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "XW",
+            "id": "d4e08a8b-375d-474d-b960-9aaad7c04d30",
+            "cover-art-archive": {
+                "count": 0,
+                "artwork": false,
+                "back": false,
+                "front": false,
+                "darkened": false
+            },
+            "asin": null
+        },
+        {
+            "title": "In Rainbows",
+            "media": [
+                {
+                    "title": "",
+                    "position": 1,
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "format": "CD",
+                    "id": "33259638-3698-3a2c-98fd-745c4385bd74",
+                    "track-count": 10
+                }
+            ],
+            "release-events": [
+                {
+                    "date": "2007-12-31",
+                    "area": {
+                        "type-id": null,
+                        "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+                        "name": "Europe",
+                        "sort-name": "Europe",
+                        "disambiguation": "",
+                        "type": null,
+                        "iso-3166-1-codes": ["XE"]
+                    }
+                },
+                {
+                    "date": "2007-12-31",
+                    "area": {
+                        "type-id": null,
+                        "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                        "name": "United Kingdom",
+                        "sort-name": "United Kingdom",
+                        "disambiguation": "",
+                        "type": null,
+                        "iso-3166-1-codes": ["GB"]
+                    }
+                }
+            ],
+            "asin": "B000YIXBVI",
+            "id": "e9b0f69e-ee3d-36ed-8c12-f8ee65f87e45",
+            "cover-art-archive": {
+                "back": true,
+                "front": true,
+                "darkened": false,
+                "artwork": true,
+                "count": 3
+            },
+            "country": "XE",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "packaging": null,
+            "disambiguation": "",
+            "packaging-id": null,
+            "quality": "normal",
+            "barcode": "634904032425",
+            "status": "Official",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "2007-12-31"
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "GB",
+            "id": "ea92a194-2d60-35c7-9d56-0e1dba20cd45",
+            "cover-art-archive": {
+                "back": true,
+                "darkened": false,
+                "front": true,
+                "count": 23,
+                "artwork": true
+            },
+            "asin": null,
+            "media": [
+                {
+                    "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+                    "position": 1,
+                    "format": "12\" Vinyl",
+                    "id": "9a116a07-fe15-3090-8003-6b509e8b1eb0",
+                    "track-count": 6,
+                    "title": ""
+                },
+                {
+                    "title": "",
+                    "format": "12\" Vinyl",
+                    "position": 2,
+                    "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+                    "track-count": 4,
+                    "id": "d4804188-ad8d-3f2d-9ac9-76e4613e3330"
+                },
+                {
+                    "id": "5b59757e-f5a2-3c66-8bea-0968f8288315",
+                    "track-count": 10,
+                    "format": "CD",
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "position": 3,
+                    "title": ""
+                },
+                {
+                    "id": "14dea14c-5c50-3b33-87d6-1fe71cde783a",
+                    "track-count": 8,
+                    "format": "Enhanced CD",
+                    "position": 4,
+                    "format-id": "8a08dc62-1aa2-34de-a904-fa467c53052c",
+                    "title": "Disk 2"
+                }
+            ],
+            "release-events": [
+                {
+                    "date": "2007-12-03",
+                    "area": {
+                        "name": "United Kingdom",
+                        "type-id": null,
+                        "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                        "iso-3166-1-codes": ["GB"],
+                        "sort-name": "United Kingdom",
+                        "type": null,
+                        "disambiguation": ""
+                    }
+                }
+            ],
+            "title": "In Rainbows",
+            "status": "Official",
+            "date": "2007-12-03",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "packaging-id": "d60b6157-79fe-3913-ab8b-23b32de8690d",
+            "disambiguation": "discbox",
+            "packaging": "Book",
+            "barcode": null,
+            "quality": "normal"
+        },
+        {
+            "disambiguation": "Rough Trade exclusive clear recyclable vinyl",
+            "packaging-id": null,
+            "packaging": null,
+            "barcode": null,
+            "quality": "normal",
+            "status": "Official",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "2026-08-28",
+            "release-events": [{ "date": "2026-08-28", "area": null }],
+            "media": [
+                {
+                    "title": "",
+                    "track-count": 10,
+                    "id": "c0bd23ba-5510-4ac5-9028-c4d176279077",
+                    "format": "12\" Vinyl",
+                    "format-id": "3e9080b0-5e6c-34ab-bd15-f526b6306a64",
+                    "position": 1
+                }
+            ],
+            "title": "In Rainbows",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "asin": null,
+            "id": "ec6ee773-fdda-4d4a-a152-5d5768fe2d99",
+            "cover-art-archive": {
+                "artwork": true,
+                "count": 1,
+                "front": true,
+                "back": false,
+                "darkened": false
+            },
+            "country": null
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "asin": null,
+            "id": "f6efda86-9dd8-427a-b564-53ce1e7489e6",
+            "cover-art-archive": {
+                "count": 1,
+                "artwork": true,
+                "darkened": false,
+                "back": false,
+                "front": true
+            },
+            "country": "US",
+            "media": [
+                {
+                    "track-count": 10,
+                    "id": "f3143b74-2b4c-404b-b82f-67e18259fef3",
+                    "position": 1,
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "format": "CD",
+                    "title": ""
+                }
+            ],
+            "title": "In Rainbows",
+            "release-events": [
+                {
+                    "area": {
+                        "name": "United States",
+                        "id": "489ce91b-6658-3307-9877-795b68554c98",
+                        "type-id": null,
+                        "iso-3166-1-codes": ["US"],
+                        "sort-name": "United States",
+                        "disambiguation": "",
+                        "type": null
+                    },
+                    "date": ""
+                }
+            ],
+            "status": "Official",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "date": "",
+            "disambiguation": "",
+            "packaging-id": "e724a489-a7e8-30a1-a17c-30dfd6831202",
+            "packaging": "Gatefold Cover",
+            "quality": "normal",
+            "barcode": "634904032425"
+        },
+        {
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "country": "JP",
+            "id": "fdaed873-1acf-3cbd-b340-964fb5f6b193",
+            "cover-art-archive": {
+                "count": 2,
+                "artwork": true,
+                "darkened": false,
+                "back": false,
+                "front": true
+            },
+            "asin": "B001HUHC4E",
+            "media": [
+                {
+                    "id": "a3d82b0e-5464-3fc2-a7d0-bbb3fd12c357",
+                    "track-count": 10,
+                    "position": 1,
+                    "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+                    "format": "CD",
+                    "title": ""
+                },
+                {
+                    "track-count": 7,
+                    "id": "26e9f485-8b3f-3446-a2fc-cd2635af3453",
+                    "format": "DVD",
+                    "format-id": "2875c583-4580-3a90-b723-ba1b39921e23",
+                    "position": 2,
+                    "title": "From the Basement"
+                }
+            ],
+            "release-events": [
+                {
+                    "area": {
+                        "name": "Japan",
+                        "type-id": null,
+                        "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                        "iso-3166-1-codes": ["JP"],
+                        "sort-name": "Japan",
+                        "disambiguation": "",
+                        "type": null
+                    },
+                    "date": "2008-10-01"
+                }
+            ],
+            "title": "In Rainbows",
+            "status": "Official",
+            "date": "2008-10-01",
+            "text-representation": { "script": "Latn", "language": "eng" },
+            "packaging-id": null,
+            "disambiguation": "",
+            "packaging": null,
+            "quality": "normal",
+            "barcode": "4582214503721"
+        }
+    ]
+}

@@ -4,7 +4,8 @@
 // An album is a Work of kind ALBUM with an `Album` detail row. The row was
 // born after the expand migration, so it holds only the album's own fields
 // (`oldShape: false`); the title, status and reviews live in the new shape
-// only. Its artists are ARTIST contributions.
+// only. Its artists are ARTIST contributions; its tracks are `AlbumTrack`
+// rows, replaced whole when a change carries them (#284).
 
 import { ValidationError } from '../../domain/errors'
 import type { PrismaClientSource } from '../prisma-support'
@@ -15,7 +16,7 @@ import {
     workWhere,
 } from '../prisma-works'
 import {
-    ALBUM_SPOTIFY_ID_TAKEN,
+    ALBUM_ID_TAKEN,
     type Album,
     type AlbumDraft,
     type AlbumFilter,
@@ -25,6 +26,9 @@ import {
 
 /** The Prisma model this kind owns. */
 export const ALBUM_MODEL = 'album'
+
+/** The child model holding an album's tracks. */
+export const ALBUM_TRACK_MODEL = 'albumTrack'
 
 /** Where the review adapter files an album's reviews. */
 export const albumReviewTargets = () =>
@@ -38,6 +42,30 @@ function albumColumns(change: Partial<AlbumDraft>): object {
         ...(change.albumType !== undefined && { albumType: change.albumType }),
         ...(change.spotifyId !== undefined && { spotifyId: change.spotifyId }),
         ...(change.coverUrl !== undefined && { coverUrl: change.coverUrl }),
+        ...(change.upc !== undefined && { upc: change.upc }),
+        ...(change.musicbrainzId !== undefined && {
+            musicbrainzId: change.musicbrainzId,
+        }),
+    }
+}
+
+/** The album's columns and, when `change` carries them, its whole track list. */
+function albumData(change: Partial<AlbumDraft>, creating: boolean): object {
+    return {
+        ...albumColumns(change),
+        ...(change.tracks !== undefined && {
+            tracks: {
+                ...(!creating && { deleteMany: {} }),
+                create: change.tracks.map((t) => ({
+                    disc: t.disc,
+                    position: t.position,
+                    number: t.number,
+                    title: t.title,
+                    lengthMs: t.lengthMs,
+                    isrc: t.isrc,
+                })),
+            },
+        }),
     }
 }
 
@@ -72,12 +100,16 @@ export function createPrismaAlbumRepository(
     >(
         {
             model: ALBUM_MODEL,
+            models: [ALBUM_TRACK_MODEL],
             kind: 'ALBUM',
             oldShape: false,
             releasedField: 'releasedAt',
             entity: 'Album',
-            conflict: ALBUM_SPOTIFY_ID_TAKEN,
+            conflict: ALBUM_ID_TAKEN,
             missingReference: 'Invalid artistIds: an artist does not exist',
+            include: {
+                tracks: { orderBy: [{ disc: 'asc' }, { position: 'asc' }] },
+            },
             workInclude: {
                 contributions: {
                     where: { role: ARTIST },
@@ -91,6 +123,8 @@ export function createPrismaAlbumRepository(
                 description: work.description,
                 albumType: row.albumType,
                 spotifyId: row.spotifyId ?? null,
+                upc: row.upc ?? null,
+                musicbrainzId: row.musicbrainzId ?? null,
                 coverUrl: row.coverUrl ?? null,
                 releasedAt: work.released,
                 status: work.status,
@@ -102,6 +136,14 @@ export function createPrismaAlbumRepository(
                 artists: row.work.contributions.map((c: any) => ({
                     id: c.creator.id,
                     name: c.creator.name,
+                })),
+                tracks: row.tracks.map((t: any) => ({
+                    disc: t.disc,
+                    position: t.position,
+                    number: t.number,
+                    title: t.title,
+                    lengthMs: t.lengthMs ?? null,
+                    isrc: t.isrc ?? null,
                 })),
             }),
             where: (filter: AlbumFilter) => ({
@@ -117,7 +159,7 @@ export function createPrismaAlbumRepository(
                     }),
                 },
             }),
-            detailData: (change) => albumColumns(change),
+            detailData: (change, creating) => albumData(change, creating),
             async writeRelations(tx, workId, { artistIds }, creating) {
                 if (artistIds === undefined) return
                 await checkArtists(tx, artistIds)
