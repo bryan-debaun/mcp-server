@@ -41,11 +41,11 @@ describe('results', () => {
     })
 
     describe('createErrorResult (#208)', () => {
-        it('says the message in text and the code in structured content', () => {
+        it('says the message in text and the code in _meta', () => {
             const result = createErrorResult(new NotFoundError('Book', 7))
             expect(result).toEqual({
                 content: [{ type: 'text', text: 'Error: Book not found' }],
-                structuredContent: {
+                _meta: {
                     error: { code: 'NOT_FOUND', message: 'Book not found' },
                 },
                 isError: true,
@@ -63,9 +63,9 @@ describe('results', () => {
             [new UnavailableError('down'), 'UNAVAILABLE'],
         ])('codes %s as %s', (error, code) => {
             expect(errorCodeOf(error)).toBe(code)
-            expect(
-                (createErrorResult(error).structuredContent as any).error.code,
-            ).toBe(code)
+            expect((createErrorResult(error)._meta as any).error.code).toBe(
+                code,
+            )
         })
 
         it('codes anything else INTERNAL, whatever it says', () => {
@@ -75,7 +75,7 @@ describe('results', () => {
                 type: 'text',
                 text: 'Error: Something went wrong',
             })
-            expect(result.structuredContent).toEqual({
+            expect(result._meta).toEqual({
                 error: { code: 'INTERNAL', message: 'Something went wrong' },
             })
         })

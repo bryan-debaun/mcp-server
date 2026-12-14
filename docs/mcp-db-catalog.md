@@ -455,7 +455,7 @@ Delete a rating. Users can only delete their own ratings unless they're an admin
 
 ## Error Handling
 
-A tool that fails returns an error result (`isError: true`): the message as text (`Error: Book not found`), and a stable code in `structuredContent.error.code` for clients to branch on (#208). Never match on the message; it may be reworded.
+A tool that fails returns an error result (`isError: true`): the message as text (`Error: Book not found`), and a stable code in `_meta.error.code` for clients to branch on (#208). Never match on the message; it may be reworded. The code is not in `structuredContent`: SDK clients check that against the tool's output schema even on an error, and would reject it.
 
 | Code | Meaning | REST status |
 |------|---------|-------------|

@@ -239,6 +239,9 @@ describe('Music over the MCP tools', () => {
             server.connect(serverSide),
             client.connect(clientSide),
         ])
+        // As a real client does: listing makes the client check every
+        // result against the tool's advertised output schema.
+        await client.listTools()
         const call = async (name: string, args: object) =>
             (await client.callTool({ name, arguments: args as any }))
                 .structuredContent as any
@@ -262,19 +265,22 @@ describe('Music over the MCP tools', () => {
             name: 'Burial',
         })
 
-        // A failure carries its code for clients to branch on (#208).
+        // A failure carries its code for clients to branch on (#208), in
+        // `_meta`: structured content would be checked against the album
+        // schema, and the client would throw instead of returning the error.
         const missing = await client.callTool({
             name: 'get-album',
             arguments: { id: 9999 },
         })
         expect(missing.isError).toBe(true)
-        expect(missing.structuredContent).toEqual({
+        expect(missing.structuredContent).toBeUndefined()
+        expect(missing._meta).toEqual({
             error: { code: 'NOT_FOUND', message: 'Album not found' },
         })
         const invalid = await client.callTool({
             name: 'create-album',
             arguments: { title: 'Again', upc: '634904032464' },
         })
-        expect((invalid.structuredContent as any).error.code).toBe('VALIDATION')
+        expect((invalid._meta as any).error.code).toBe('VALIDATION')
     })
 })
