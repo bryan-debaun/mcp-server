@@ -182,6 +182,7 @@ describe('Spotify routes (#219)', () => {
                 title: 'Teardrop',
                 artists: ['Massive Attack'],
                 album: 'Mezzanine',
+                albumId: '49MNmJhZQewjt06rpwp6QR',
                 playedAt: '2026-12-13T11:42:00.000Z',
             },
         ]

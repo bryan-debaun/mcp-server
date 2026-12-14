@@ -86,7 +86,7 @@ const TRACK_PAYLOAD = {
         id: 'track-1',
         name: 'Test Track',
         artists: [{ name: 'Artist A' }, { name: 'Artist B' }],
-        album: { name: 'Test Album' },
+        album: { id: '1DFixLWuPkv3KT3TnV35m3', name: 'Test Album' },
         duration_ms: 200000,
     },
     device: { id: 'dev-1', name: 'My Speaker', volume_percent: 80 },
@@ -179,6 +179,7 @@ describe('fetchCurrentlyPlaying', () => {
             title: 'Test Track',
             artists: ['Artist A', 'Artist B'],
             album: 'Test Album',
+            albumId: '1DFixLWuPkv3KT3TnV35m3',
             duration_ms: 200000,
         })
         expect(state.device).toEqual({
@@ -343,7 +344,7 @@ describe('startSpotifyAdapter', () => {
 const played = (
     name: string,
     playedAt: string,
-    album: any = { name: 'LP' },
+    album: any = { id: '1DFixLWuPkv3KT3TnV35m3', name: 'LP' },
 ) => ({
     played_at: playedAt,
     context: { type: 'playlist', uri: 'spotify:playlist:secret' },
@@ -377,6 +378,7 @@ describe('getRecentlyPlayed', () => {
                 title: 'Newest',
                 artists: ['Artist A', 'Artist B'],
                 album: 'LP',
+                albumId: '1DFixLWuPkv3KT3TnV35m3',
                 playedAt: '2026-12-13T12:00:00.000Z',
             },
             {
@@ -384,6 +386,7 @@ describe('getRecentlyPlayed', () => {
                 title: 'Older',
                 artists: ['Artist A', 'Artist B'],
                 album: null,
+                albumId: null,
                 playedAt: '2026-12-13T10:00:00.000Z',
             },
         ])
@@ -462,5 +465,27 @@ describe('getRecentlyPlayed', () => {
         await expect(getRecentlyPlayed(5)).rejects.toBeInstanceOf(
             SpotifyNotConfiguredError,
         )
+    })
+})
+
+describe('album ids (#219 on the website)', () => {
+    it('leaves out an album id that is not a Spotify id', async () => {
+        const fetch = makeFetch('me/player/recently-played', {
+            ok: true,
+            status: 200,
+            body: {
+                items: [
+                    played('Odd', '2026-12-13T12:00:00.000Z', {
+                        id: 'not an id',
+                        name: 'LP',
+                    }),
+                ],
+            },
+        })
+        vi.stubGlobal('fetch', fetch)
+        clearRecentlyPlayedCache()
+        const [track] = await getRecentlyPlayed(1)
+        expect(track.album).toBe('LP')
+        expect(track.albumId).toBeNull()
     })
 })

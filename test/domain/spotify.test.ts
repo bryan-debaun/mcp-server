@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ValidationError } from '../../src/domain/errors'
-import { spotifyId } from '../../src/domain/spotify'
+import { bareSpotifyId, spotifyId } from '../../src/domain/spotify'
 
 const ID = '1fhAXPDvXHfjXJsMoWD4Wn'
 
@@ -42,5 +42,27 @@ describe('spotifyId', () => {
         expect(
             spotifyId(`https://open.spotify.com/artist/${ID}`, 'artist'),
         ).toBe(ID)
+    })
+})
+
+describe('bareSpotifyId', () => {
+    it('keeps an id exactly as Spotify sends it', () => {
+        expect(bareSpotifyId('1DFixLWuPkv3KT3TnV35m3')).toBe(
+            '1DFixLWuPkv3KT3TnV35m3',
+        )
+    })
+
+    it('is null for anything else, rather than an error', () => {
+        for (const value of [
+            undefined,
+            null,
+            42,
+            '',
+            'spotify:album:1DFixLWuPkv3KT3TnV35m3',
+            'short',
+            '1DFixLWuPkv3KT3TnV35m3/../x',
+        ]) {
+            expect(bareSpotifyId(value)).toBeNull()
+        }
     })
 })

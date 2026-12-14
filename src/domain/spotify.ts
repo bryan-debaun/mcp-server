@@ -10,6 +10,15 @@ export type SpotifyType = 'album' | 'artist'
 const ID = '[0-9A-Za-z]{22}'
 const BARE = new RegExp(`^${ID}$`)
 
+/**
+ * A Spotify id exactly as Spotify sends it, or `null`: for ids read from
+ * Spotify's own responses (#219 on the website), where a missing or odd value
+ * means "none" rather than an error.
+ */
+export function bareSpotifyId(value: unknown): string | null {
+    return typeof value === 'string' && BARE.test(value) ? value : null
+}
+
 /** The bare id in `value`, or a `ValidationError`. */
 export function spotifyId(value: string, type: SpotifyType): string {
     const text = value.trim()

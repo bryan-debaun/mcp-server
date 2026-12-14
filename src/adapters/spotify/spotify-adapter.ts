@@ -1,4 +1,5 @@
 import { config } from '../../config'
+import { bareSpotifyId } from '../../domain/spotify'
 import { setPlayback } from '../../http/playback-store'
 import { logger } from '../../logger'
 
@@ -143,6 +144,7 @@ async function fetchCurrentlyPlaying(): Promise<void> {
                   title: item.name,
                   artists: item.artists.map((a: any) => a.name),
                   album: item.album?.name ?? null,
+                  albumId: bareSpotifyId(item.album?.id),
                   duration_ms: item.duration_ms,
               }
             : null
@@ -201,6 +203,8 @@ export interface RecentlyPlayedTrack {
     title: string
     artists: string[]
     album: string | null
+    /** Spotify's id for the album, to match one in the library; null when it has none. */
+    albumId: string | null
     playedAt: string
 }
 
@@ -215,7 +219,8 @@ let recentlyPlayedCache: { at: number; tracks: RecentlyPlayedTrack[] } | null =
 
 /**
  * The tracks played most recently, newest first (#258). Only the id, title,
- * artists, album and play time leave this function: no context, no device.
+ * artists, album (name and id) and play time leave this function: no
+ * context, no device.
  *
  * One fetch of Spotify's full page is cached for a minute and sliced per
  * request, so every `limit` shares it. Throws {@link SpotifyNotConfiguredError}
@@ -247,6 +252,7 @@ export async function getRecentlyPlayed(
                     title: i.track.name,
                     artists: (i.track.artists ?? []).map((a: any) => a.name),
                     album: i.track.album?.name ?? null,
+                    albumId: bareSpotifyId(i.track.album?.id),
                     playedAt: i.played_at,
                 }),
             )

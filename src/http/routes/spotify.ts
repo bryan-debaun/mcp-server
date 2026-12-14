@@ -23,6 +23,10 @@ const TrackSchema = z
         title: z.string(),
         artists: z.array(z.string()),
         album: z.string().nullable().optional(),
+        albumId: z.string().nullable().optional().openapi({
+            description:
+                "Spotify's id for the album, to match one in the library; null when it has none",
+        }),
         duration_ms: z.number(),
     })
     .openapi('Track')
@@ -60,7 +64,10 @@ const LikedTrackItemSchema = z
             name: z.string(),
             artists: z.array(z.object({ name: z.string() })),
             album: z
-                .object({ name: z.string().optional() })
+                .object({
+                    id: z.string().optional(),
+                    name: z.string().optional(),
+                })
                 .nullable()
                 .optional(),
             duration_ms: z.number(),
@@ -104,6 +111,10 @@ const RecentTrackSchema = z
         title: z.string(),
         artists: z.array(z.string()),
         album: z.string().nullable(),
+        albumId: z.string().nullable().openapi({
+            description:
+                "Spotify's id for the album, to match one in the library; null when it has none",
+        }),
         playedAt: z.string().openapi({ format: 'date-time' }),
     })
     .openapi('RecentTrack', { additionalProperties: false })
