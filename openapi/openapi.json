@@ -3306,6 +3306,11 @@
 						"type": "string",
 						"nullable": true
 					},
+					"albumId": {
+						"type": "string",
+						"nullable": true,
+						"description": "Spotify's id for the album, to match one in the library; null when it has none"
+					},
 					"duration_ms": {
 						"type": "number",
 						"format": "double"
@@ -3369,6 +3374,11 @@
 						"type": "string",
 						"nullable": true
 					},
+					"albumId": {
+						"type": "string",
+						"nullable": true,
+						"description": "Spotify's id for the album, to match one in the library; null when it has none"
+					},
 					"playedAt": {
 						"type": "string",
 						"format": "date-time"
@@ -3379,6 +3389,7 @@
 					"title",
 					"artists",
 					"album",
+					"albumId",
 					"playedAt"
 				],
 				"additionalProperties": false
@@ -3446,6 +3457,9 @@
 								"type": "object",
 								"nullable": true,
 								"properties": {
+									"id": {
+										"type": "string"
+									},
 									"name": {
 										"type": "string"
 									}

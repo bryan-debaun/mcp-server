@@ -3,6 +3,8 @@ export type Track = {
     title: string
     artists: string[]
     album?: string | null
+    /** Spotify's id for the album, to match one in the library; null when it has none */
+    albumId?: string | null
     duration_ms: number
 }
 
