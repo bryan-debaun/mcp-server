@@ -1285,10 +1285,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "description": "User id",
-          "type": "integer",
-          "minimum": -9007199254740991,
-          "maximum": 9007199254740991
+          "description": "User (profile) id",
+          "type": "string"
         },
         "email": {
           "description": "User email",

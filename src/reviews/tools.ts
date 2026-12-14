@@ -3,29 +3,16 @@
 // `{ subject: 'book', id: 12 }`; the list of names comes from the registry.
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import type { Services } from '../composition'
 import { registerTool } from '../tools/registration'
-import { createErrorResult } from '../tools/results'
+import { toolResult as result } from '../tools/results'
 import {
     LimitField,
     OffsetField,
     ReviewInputFields,
     ReviewSchema,
 } from './definition'
-
-async function result(fn: () => Promise<object>): Promise<CallToolResult> {
-    try {
-        const data = await fn()
-        return {
-            content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
-            structuredContent: data as Record<string, unknown>,
-        }
-    } catch (error) {
-        return createErrorResult(error)
-    }
-}
 
 /** `kinds`: every registered kind's name; any of them can be reviewed. */
 export function registerReviewTools(

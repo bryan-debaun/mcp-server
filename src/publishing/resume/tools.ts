@@ -2,22 +2,17 @@
 // database client. Names, inputs and output shapes are as they were.
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { Services } from '../../composition'
 import {
     GetResumeInputSchema,
     UpdateResumeInputSchema,
 } from '../../tools/db/resume/schemas'
 import { registerTool } from '../../tools/registration'
-import { createErrorResult, createSuccessResult } from '../../tools/results'
+import { toolResult as result } from '../../tools/results'
+import { ResumeResponseSchema } from './definition'
 
-async function result(fn: () => Promise<unknown>): Promise<CallToolResult> {
-    try {
-        return createSuccessResult(await fn())
-    } catch (error) {
-        return createErrorResult(error)
-    }
-}
+// The REST contract's schema, loose like the kinds' outputs (#206).
+const output = ResumeResponseSchema.loose()
 
 export function registerResumeTools(
     server: McpServer,
@@ -34,6 +29,7 @@ export function registerResumeTools(
                 'Get the singleton résumé document. Public reads omit basics.privateContact; ' +
                 'pass includePrivate=true (admin / server-to-server) to include it.',
             inputSchema: GetResumeInputSchema,
+            outputSchema: output,
         },
         ({ includePrivate }) =>
             result(() =>
@@ -49,6 +45,7 @@ export function registerResumeTools(
                 'Replace the singleton résumé document (admin). Validates the top-level ' +
                 'JSON Resume shape (basics + work/education/skills/projects).',
             inputSchema: UpdateResumeInputSchema,
+            outputSchema: output,
         },
         ({ document }) => result(() => resume().replace(document)),
     )

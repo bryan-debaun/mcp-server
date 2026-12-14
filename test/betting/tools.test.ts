@@ -2,37 +2,25 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryBetRepository } from '../../src/betting/memory-repository'
 import { registerBetTools } from '../../src/betting/tools'
 import { createServices } from '../../src/composition'
+import { type CallTool, connectTools } from '../support/tool-harness'
 
 // The bet tools (#128) over the bet use cases (#242), on an in-memory store:
 // what they used to do against the database, plus settling once.
 const NOW = new Date('2026-12-12T20:00:00.000Z')
 
-type Handler = (args: any) => Promise<any>
-let handlers: Map<string, Handler>
+let call: CallTool
 
-beforeEach(() => {
-    handlers = new Map()
-    const server: any = {
-        registerTool: (name: string, _cfg: unknown, handler: Handler) =>
-            handlers.set(name, handler),
-    }
-    registerBetTools(
-        server,
-        createServices({
-            clock: () => NOW,
-            bets: createMemoryBetRepository(() => NOW),
-        }),
+beforeEach(async () => {
+    call = await connectTools((server) =>
+        registerBetTools(
+            server,
+            createServices({
+                clock: () => NOW,
+                bets: createMemoryBetRepository(() => NOW),
+            }),
+        ),
     )
 })
-
-async function call(name: string, args: object) {
-    const res = await handlers.get(name)!(args)
-    const text: string = res.content[0].text
-    return {
-        isError: !!res.isError,
-        data: res.isError ? text : JSON.parse(text),
-    }
-}
 
 const celtics = {
     sport: 'NBA',

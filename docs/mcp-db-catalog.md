@@ -453,6 +453,12 @@ Delete a rating. Users can only delete their own ratings unless they're an admin
 - **Authenticated Write**: Create/update/delete ratings (users can only modify their own)
 - **Admin**: Full CRUD on books and authors, can delete any rating
 
+## Results
+
+A tool that succeeds returns its value twice: as JSON text, and as `structuredContent` matching the tool's advertised `outputSchema` (#206). Every tool declares one except the odds tools, `prepare-bet-slip` and `lookup-title` (whose draft is a different object for each kind). The schemas are the REST contract's response schemas, open to added fields.
+
+`list-users` returns `{ users: [...] }` (structured content is an object), and `get-user` takes the profile's string `id` or an `email`.
+
 ## Error Handling
 
 A tool that fails returns an error result (`isError: true`): the message as text (`Error: Book not found`), and a stable code in `_meta.error.code` for clients to branch on (#208). Never match on the message; it may be reworded. The code is not in `structuredContent`: SDK clients check that against the tool's output schema even on an error, and would reject it.

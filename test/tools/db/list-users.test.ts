@@ -1,25 +1,45 @@
 import { describe, expect, it, vi } from 'vitest'
 
-// Mock prisma user.findMany
+const at = new Date('2026-12-01T10:00:00.000Z')
 vi.mock('../../../src/db/index', () => ({
     prisma: {
-        profile: { findMany: async () => [{ id: 1, email: 'u1@example.com' }] },
+        profile: {
+            findMany: async () => [
+                {
+                    id: 'p_1',
+                    issuer: null,
+                    externalId: null,
+                    email: 'u1@example.com',
+                    name: null,
+                    isAdmin: true,
+                    createdAt: at,
+                    updatedAt: at,
+                },
+            ],
+        },
     },
 }))
 
 import { registerListUsersTool } from '../../../src/tools/db/list-users'
+import { connectTools } from '../../support/tool-harness'
 
 describe('db list-users tool', () => {
-    it('returns users', async () => {
-        const fake: any = {}
-        fake.registerTool = (_name: string, _cfg: any, handler: any) => {
-            fake.handler = handler
-        }
-
-        registerListUsersTool(fake)
-
-        const result = await fake.handler({})
-        expect(result.content).toHaveLength(1)
-        expect(result.content[0].text).toContain('u1@example.com')
+    it('returns the profiles as an object, dates as ISO strings', async () => {
+        const call = await connectTools(registerListUsersTool)
+        const res = await call('list-users')
+        expect(res.structured).toEqual({
+            users: [
+                {
+                    id: 'p_1',
+                    issuer: null,
+                    externalId: null,
+                    email: 'u1@example.com',
+                    name: null,
+                    isAdmin: true,
+                    createdAt: at.toISOString(),
+                    updatedAt: at.toISOString(),
+                },
+            ],
+        })
     })
 })

@@ -4,7 +4,7 @@
 // gateway key.
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 import type { Services } from '../../composition'
 import {
     CreateArticleInputSchema,
@@ -14,15 +14,12 @@ import {
     UpdateArticleInputSchema,
 } from '../../tools/db/articles/schemas'
 import { registerTool } from '../../tools/registration'
-import { createErrorResult, createSuccessResult } from '../../tools/results'
+import { toolResult as result } from '../../tools/results'
+import { ArticleSchema, ListArticlesResponseSchema } from './definition'
 
-async function result(fn: () => Promise<unknown>): Promise<CallToolResult> {
-    try {
-        return createSuccessResult(await fn())
-    } catch (error) {
-        return createErrorResult(error)
-    }
-}
+// The REST contract's schemas, loose so a client checking results against
+// them accepts a field the contract doesn't name yet (#206).
+const article = ArticleSchema.loose()
 
 export function registerArticleTools(
     server: McpServer,
@@ -37,6 +34,7 @@ export function registerArticleTools(
             title: 'Create Article',
             description: 'Create a new article (admin only)',
             inputSchema: CreateArticleInputSchema,
+            outputSchema: article,
         },
         (args) => result(() => articles().create(args)),
     )
@@ -47,6 +45,7 @@ export function registerArticleTools(
             title: 'Update Article',
             description: 'Update an existing article by slug (admin only)',
             inputSchema: UpdateArticleInputSchema,
+            outputSchema: article,
         },
         ({ slug, ...fields }) => result(() => articles().update(slug, fields)),
     )
@@ -57,6 +56,7 @@ export function registerArticleTools(
             title: 'Delete Article',
             description: 'Delete an article by slug (admin only)',
             inputSchema: DeleteArticleInputSchema,
+            outputSchema: z.object({ message: z.string(), article }),
         },
         ({ slug }) =>
             result(async () => ({
@@ -72,6 +72,7 @@ export function registerArticleTools(
             description:
                 'Get an article by slug. Returns only published unless an admin context requests drafts.',
             inputSchema: GetArticleInputSchema,
+            outputSchema: article,
         },
         ({ slug, status }) => result(() => articles().get(slug, status)),
     )
@@ -83,6 +84,11 @@ export function registerArticleTools(
             description:
                 'List articles. Returns only published unless an admin context requests drafts.',
             inputSchema: ListArticlesInputSchema,
+            outputSchema: ListArticlesResponseSchema.extend({
+                articles: z.array(article),
+                limit: z.number(),
+                offset: z.number(),
+            }).loose(),
         },
         (args) => result(() => articles().list(args)),
     )

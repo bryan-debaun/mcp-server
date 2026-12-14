@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createServices } from '../../../src/composition'
 import { createMemoryDownloadRequestRepository } from '../../../src/publishing/download-requests/memory-repository'
 import { registerDownloadRequestTools } from '../../../src/publishing/download-requests/tools'
+import { type CallTool, connectTools } from '../../support/tool-harness'
 
 // The résumé download-request tools (#139, #145) over the use cases (#243),
 // on an in-memory store and a clock the tests move: what they used to do
@@ -10,34 +11,21 @@ const START = new Date('2026-12-12T20:00:00.000Z')
 const HOUR = 60 * 60 * 1000
 let now: Date
 
-type Handler = (args: any) => Promise<any>
-let handlers: Map<string, Handler>
+let call: CallTool
 
-beforeEach(() => {
+beforeEach(async () => {
     now = START
     const clock = () => now
-    handlers = new Map()
-    const server: any = {
-        registerTool: (name: string, _cfg: unknown, handler: Handler) =>
-            handlers.set(name, handler),
-    }
-    registerDownloadRequestTools(
-        server,
-        createServices({
-            clock,
-            downloadRequests: createMemoryDownloadRequestRepository(clock),
-        }),
+    call = await connectTools((server) =>
+        registerDownloadRequestTools(
+            server,
+            createServices({
+                clock,
+                downloadRequests: createMemoryDownloadRequestRepository(clock),
+            }),
+        ),
     )
 })
-
-async function call(name: string, args: object) {
-    const res = await handlers.get(name)!(args)
-    const text: string = res.content[0].text
-    return {
-        isError: !!res.isError,
-        data: res.isError ? text : JSON.parse(text),
-    }
-}
 
 const user = { userId: 'u1', userEmail: 'u1@example.test' }
 
@@ -70,7 +58,9 @@ describe('create (quota)', () => {
                 (await call('create-resume-download-request', user)).isError,
             ).toBe(false)
         }
-        expect(await call('create-resume-download-request', user)).toEqual({
+        expect(
+            await call('create-resume-download-request', user),
+        ).toMatchObject({
             isError: true,
             data: 'Error: Quota exceeded: at most 3 résumé-download requests per 30 days',
         })
@@ -118,7 +108,7 @@ describe('list and get (lazy expiry)', () => {
     it('get does not find a missing request', async () => {
         expect(
             await call('get-resume-download-request', { id: 'nope' }),
-        ).toEqual({
+        ).toMatchObject({
             isError: true,
             data: 'Error: Resume download request not found',
         })
@@ -145,7 +135,9 @@ describe('approve and deny', () => {
 
     it('decides only a pending request', async () => {
         const id = await approvedRequest()
-        expect(await call('approve-resume-download-request', { id })).toEqual({
+        expect(
+            await call('approve-resume-download-request', { id }),
+        ).toMatchObject({
             isError: true,
             data: 'Error: Cannot approve a request that is approved',
         })
@@ -179,7 +171,7 @@ describe('record-download (cap #145)', () => {
             [2, 'approved'],
             [3, 'fulfilled'],
         ])
-        expect(await call('record-resume-download', { id })).toEqual({
+        expect(await call('record-resume-download', { id })).toMatchObject({
             isError: true,
             data: 'Error: Download cap reached',
         })
@@ -188,14 +180,16 @@ describe('record-download (cap #145)', () => {
     it('refuses once the window has closed', async () => {
         const id = await approvedRequest()
         now = new Date(START.getTime() + 72 * HOUR)
-        expect(await call('record-resume-download', { id })).toEqual({
+        expect(await call('record-resume-download', { id })).toMatchObject({
             isError: true,
             data: 'Error: Download window has expired',
         })
     })
 
     it('refuses a missing request', async () => {
-        expect(await call('record-resume-download', { id: 'nope' })).toEqual({
+        expect(
+            await call('record-resume-download', { id: 'nope' }),
+        ).toMatchObject({
             isError: true,
             data: 'Error: Resume download request not found',
         })
