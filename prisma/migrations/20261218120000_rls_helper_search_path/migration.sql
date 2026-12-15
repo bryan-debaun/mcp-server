@@ -1,0 +1,11 @@
+-- Pin apply_standard_rls's search_path (Supabase advisor 0011,
+-- function_search_path_mutable).
+--
+-- Not an open hole: the function isn't SECURITY DEFINER, EXECUTE is revoked
+-- from PUBLIC, and anon/authenticated have no USAGE on this schema. Pinning it
+-- keeps the advisor quiet so a real finding doesn't hide among known ones.
+--
+-- An empty search_path is safe here: pg_class resolves from pg_catalog, which
+-- is always searched, and the regclass argument then prints schema-qualified
+-- (`public."Work"`) in the statements the function builds.
+ALTER FUNCTION public.apply_standard_rls(regclass) SET search_path = '';
