@@ -22,8 +22,9 @@ ALTER TABLE "BookAuthor" DROP CONSTRAINT "BookAuthor_bookId_fkey";
 -- DropIndex
 DROP INDEX "Book_rating_idx";
 
--- DropIndex
-DROP INDEX "Book_status_idx";
+-- DropIndex. Production never had this one (it drifted from the
+-- migrations; checked 2026-12-15), so only if it exists.
+DROP INDEX IF EXISTS "Book_status_idx";
 
 -- DropIndex
 DROP INDEX "Book_title_idx";
