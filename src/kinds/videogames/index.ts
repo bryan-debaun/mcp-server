@@ -48,6 +48,9 @@ function changesFrom(input: KindInput): VideoGameChanges {
             changes[field] = input[field] as string
         }
     }
+    if (input.platforms !== undefined) {
+        changes.platforms = input.platforms as string[]
+    }
     const releasedAt = parseDate('releasedAt', input.releasedAt)
     if (releasedAt !== undefined) changes.releasedAt = releasedAt
     // An unrecognised status is ignored, as it always has been.
@@ -71,6 +74,7 @@ function toVideoGameResource(game: VideoGame) {
         status: game.status,
         statusLabel: itemStatusLabel(game.status),
         ...(game.description !== null && { description: game.description }),
+        platforms: game.platforms,
         platform: game.platform,
         ...(game.igdbId !== null && { igdbId: game.igdbId }),
         ...(game.releasedAt !== null && {
@@ -106,7 +110,9 @@ export const videoGames = defineResourceKind({
     draft: (input, now) => draftVideoGame(changesFrom(input), now),
     patch: (input, now) => patchVideoGame(changesFrom(input), now),
     filter: (input): VideoGameFilter => ({
-        // An empty `?platform=` means no filter, as it always has.
+        // Games on this platform, among others. An empty `?platform=` means
+        // no filter, as it always has. Not deprecated: it reads as well
+        // against a set as against one (#233).
         platform: input.platform
             ? toPlatform(input.platform as string)
             : undefined,

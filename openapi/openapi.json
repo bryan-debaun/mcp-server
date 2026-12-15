@@ -2439,8 +2439,22 @@
 					"description": {
 						"type": "string"
 					},
+					"platforms": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"PlayStation",
+								"Xbox",
+								"PC"
+							]
+						},
+						"description": "Where the game is played, in PlayStation, Xbox, PC order; never empty."
+					},
 					"platform": {
-						"type": "string"
+						"type": "string",
+						"deprecated": true,
+						"description": "The first of `platforms`. Deprecated: use `platforms`. Removed in the next major release (#233)."
 					},
 					"igdbId": {
 						"type": "string"
@@ -2482,6 +2496,7 @@
 					"id",
 					"title",
 					"status",
+					"platforms",
 					"platform",
 					"createdAt",
 					"updatedAt"
@@ -2494,8 +2509,23 @@
 					"title": {
 						"type": "string"
 					},
+					"platforms": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"PlayStation",
+								"Xbox",
+								"PC"
+							]
+						},
+						"minItems": 1,
+						"description": "Where the game is played (one or more). Required unless `platform` is given."
+					},
 					"platform": {
-						"type": "string"
+						"type": "string",
+						"deprecated": true,
+						"description": "One platform, merged into `platforms`. Deprecated: use `platforms`. Removed in the next major release (#233)."
 					},
 					"description": {
 						"type": "string"
@@ -2530,8 +2560,7 @@
 					}
 				},
 				"required": [
-					"title",
-					"platform"
+					"title"
 				],
 				"additionalProperties": false
 			},
@@ -2545,8 +2574,23 @@
 					"title": {
 						"type": "string"
 					},
+					"platforms": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"PlayStation",
+								"Xbox",
+								"PC"
+							]
+						},
+						"minItems": 1,
+						"description": "Replaces the platforms the game is played on."
+					},
 					"platform": {
-						"type": "string"
+						"type": "string",
+						"deprecated": true,
+						"description": "Replaces the platforms with this one. Deprecated: use `platforms`. Removed in the next major release (#233)."
 					},
 					"description": {
 						"type": "string"

@@ -28,7 +28,7 @@ export function createMemoryVideoGameRepository(
             conflict: VIDEO_GAME_CONFLICT_MESSAGE,
             matches: (game, filter) =>
                 (filter.platform === undefined ||
-                    game.platform === filter.platform) &&
+                    game.platforms.includes(filter.platform)) &&
                 (filter.minRating === undefined ||
                     (game.rating !== null &&
                         game.rating >= filter.minRating)) &&
