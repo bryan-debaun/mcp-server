@@ -3,8 +3,7 @@
 //
 // A content creator is a `Creator` with the CONTENT_CREATOR role, addressed by
 // the creator's id since the contract change (#233). The old `ContentCreator`
-// table, whose ids the API used until then, is no longer written; the
-// creators keep those ids as `legacyContentCreatorId` until the drop.
+// table, whose ids the API used until then, is gone.
 
 import type { Page } from '../../domain/catalog-repository'
 import { NotFoundError } from '../../domain/errors'

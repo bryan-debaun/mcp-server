@@ -80,13 +80,9 @@ model Profile {
   @@index([isAdmin])
 }
 
-// The detail rows of a Work (ADR 0011). Only the kind's own columns are
-// mapped. Since #233 step 3 nothing reads or writes the old shape's columns
-// (title, status, description, dates, rating/review/ratedAt, createdAt,
-// updatedAt, VideoGame.platform), and their NOT NULLs are relaxed. They,
-// their indexes, and the Author and BookAuthor tables stay in the database
-// until the drop migration, so a revision still serving during a deploy
-// keeps working.
+// The detail rows of a Work (ADR 0011): only the kind's own columns. Their
+// old per-kind fields, and the Author, BookAuthor and ContentCreator tables,
+// were dropped in #233 (`20261220120000_drop_legacy_catalog`).
 
 model Book {
   id   Int     @id @default(autoincrement())
@@ -136,11 +132,6 @@ model VideoGame {
 
   @@unique([workId, kind])
 }
-
-// The old `ContentCreator` table is unmapped too since #233 step 4: content
-// creators are `Creator`s, addressed by the creator's id. It stays in the
-// database until the drop migration, with `Creator.legacyContentCreatorId`,
-// for the revision still serving during the deploy.
 
 // ---------------------------------------------------------------------------
 // The normalised catalog and library (ADR 0011). Added by the expand migration
