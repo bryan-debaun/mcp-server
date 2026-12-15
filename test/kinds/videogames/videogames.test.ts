@@ -89,6 +89,7 @@ describe('Video games over REST', () => {
         expect(res.body).toEqual({
             id: 1,
             title: 'Outer Wilds',
+            platforms: ['PC'],
             platform: 'PC',
             status: 'COMPLETED',
             statusLabel: 'Completed',
@@ -105,6 +106,63 @@ describe('Video games over REST', () => {
         const unknown = await create({ title: 'Outer Wilds', platform: 'Wii' })
         expect(unknown.status).toBe(400)
         expect(unknown.body.error).toMatch(/Invalid platform/)
+    })
+
+    describe('platforms (#233)', () => {
+        it('takes the set, in a fixed order, and shows the first as platform', async () => {
+            const res = await create({
+                title: 'Hades',
+                platforms: ['PC', 'PlayStation'],
+            })
+            expect(res.status, JSON.stringify(res.body)).toBe(201)
+            expect(res.body).toMatchObject({
+                platforms: ['PlayStation', 'PC'],
+                platform: 'PlayStation',
+            })
+        })
+
+        it('merges the deprecated platform into platforms, without repeats', async () => {
+            const res = await create({
+                title: 'Hades',
+                platform: 'pc',
+                platforms: ['Xbox', 'PC'],
+            })
+            expect(res.body.platforms).toEqual(['Xbox', 'PC'])
+        })
+
+        it('refuses an empty set or an unknown platform in it', async () => {
+            expect(
+                (await create({ title: 'Hades', platforms: [] })).status,
+            ).toBe(400)
+            expect(
+                (await create({ title: 'Hades', platforms: ['Wii'] })).status,
+            ).toBe(400)
+        })
+
+        it('replaces the set on update, from either field', async () => {
+            const { body: game } = await create({
+                title: 'Hades',
+                platforms: ['PlayStation', 'PC'],
+            })
+            const both = await update(game.id, { platforms: ['Xbox', 'PC'] })
+            expect(both.body.platforms).toEqual(['Xbox', 'PC'])
+            const one = await update(game.id, { platform: 'PlayStation' })
+            expect(one.body).toMatchObject({
+                platforms: ['PlayStation'],
+                platform: 'PlayStation',
+            })
+            const untouched = await update(game.id, { title: 'Hades II' })
+            expect(untouched.body.platforms).toEqual(['PlayStation'])
+        })
+
+        it('still filters by one platform, among several', async () => {
+            await create({ title: 'Hades', platforms: ['PlayStation', 'PC'] })
+            await create({ title: 'Halo', platforms: ['Xbox'] })
+            const res = await read('/api/videogames?platform=PC')
+            expect(
+                res.body.videoGames.map((g: { title: string }) => g.title),
+            ).toEqual(['Hades'])
+        })
     })
 
     it.each([0, 11, 2.5])(

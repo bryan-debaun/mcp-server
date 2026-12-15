@@ -2,9 +2,9 @@
 // in the adapter: callers see domain types and domain errors only (ADR 0011).
 //
 // Writes go to both shapes and reads come from the new one (#232): see
-// `../prisma-works`. A game's platform is `VideoGame.platform` in the old
-// shape and a `VideoGamePlatform` row in the new, which allows several; the
-// API shows the first until it offers the set.
+// `../prisma-works`. A game's platforms are `VideoGamePlatform` rows; the old
+// shape's single `VideoGame.platform` column gets the first of them until
+// #233 drops it.
 
 import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
 import {
@@ -52,6 +52,9 @@ export function createPrismaVideoGameRepository(
                 id: row.id,
                 title: work.title,
                 description: work.description,
+                platforms: row.platforms.map(
+                    (p: { platform: Platform }) => p.platform,
+                ),
                 platform: row.platforms[0]?.platform as Platform,
                 igdbId: row.igdbId ?? null,
                 releasedAt: work.released,
@@ -70,13 +73,16 @@ export function createPrismaVideoGameRepository(
                 }),
                 work: workWhere(filter),
             }),
-            // The column and the set, in the same statement.
-            detailData: (change, creating) => ({
+            // The column and the set, in the same statement. The domain
+            // keeps `platform` as `platforms[0]`, so they always agree.
+            detailData: ({ platforms, ...change }, creating) => ({
                 ...change,
-                ...(change.platform !== undefined && {
+                ...(platforms !== undefined && {
                     platforms: {
                         ...(!creating && { deleteMany: {} }),
-                        create: [{ platform: change.platform }],
+                        create: platforms.map((platform: Platform) => ({
+                            platform,
+                        })),
                     },
                 }),
             }),

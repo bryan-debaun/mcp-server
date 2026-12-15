@@ -343,13 +343,13 @@ List video games with optional filters (platform, search).
 
 **Parameters:**
 
-- `platform` (string, optional): Filter by `PlayStation`, `Xbox`, `PC`
+- `platform` (string, optional): Games on `PlayStation`, `Xbox` or `PC`, among their others
 - `search` (string, optional)
 - `limit`, `offset` (pagination)
 
 ### `get-videogame`, `create-videogame`, `update-videogame`, `delete-videogame`
 
-CRUD tools for video games. `create-videogame` requires `platform` (PlayStation|Xbox|PC) and supports `igdbId`.
+CRUD tools for video games. A game has one or more `platforms` (PlayStation|Xbox|PC), returned in that order; `create-videogame` needs at least one, and `update-videogame` replaces the set. The singular `platform` is deprecated (#233, [api-deprecation.md](api-deprecation.md)): it is still accepted, merged into `platforms`, and returned as the first of them, until the next major release. Both support `igdbId`.
 
 ---
 

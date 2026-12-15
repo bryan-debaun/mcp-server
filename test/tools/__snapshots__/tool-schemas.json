@@ -681,14 +681,27 @@
           "type": "string",
           "description": "Video game title"
         },
+        "platforms": {
+          "description": "Platforms the game is played on (one or more; required unless `platform` is given)",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "PlayStation",
+              "Xbox",
+              "PC"
+            ]
+          }
+        },
         "platform": {
+          "description": "One platform (PlayStation, Xbox, PC). Deprecated: use `platforms`. Removed in the next major release (#233).",
           "type": "string",
           "enum": [
             "PlayStation",
             "Xbox",
             "PC"
-          ],
-          "description": "Platform (PlayStation, Xbox, PC)"
+          ]
         },
         "status": {
           "description": "Status",
@@ -729,8 +742,7 @@
         }
       },
       "required": [
-        "title",
-        "platform"
+        "title"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -2712,8 +2724,21 @@
           "description": "Game description",
           "type": "string"
         },
+        "platforms": {
+          "description": "Replace the platforms the game is played on",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "PlayStation",
+              "Xbox",
+              "PC"
+            ]
+          }
+        },
         "platform": {
-          "description": "Platform (PlayStation, Xbox, PC)",
+          "description": "One platform (PlayStation, Xbox, PC). Deprecated: use `platforms`. Removed in the next major release (#233).",
           "type": "string",
           "enum": [
             "PlayStation",
