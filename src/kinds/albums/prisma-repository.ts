@@ -2,15 +2,14 @@
 // in this file: callers see domain types and domain errors only.
 //
 // An album is a Work of kind ALBUM with an `Album` detail row. The row was
-// born after the expand migration, so it holds only the album's own fields
-// (`oldShape: false`); the title, status and reviews live in the new shape
-// only. Its artists are ARTIST contributions; its tracks are `AlbumTrack`
+// born after the expand migration, so it never had the old shape: it holds
+// only the album's own fields; the title, status and reviews live in the work. Its artists are ARTIST contributions; its tracks are `AlbumTrack`
 // rows, replaced whole when a change carries them (#284).
 
-import { ValidationError } from '../../domain/errors'
 import type { PrismaClientSource } from '../prisma-support'
 import { sharedPrismaClient } from '../prisma-support'
 import {
+    checkCreatorRole,
     createPrismaWorkRepository,
     workReviewTargets,
     workWhere,
@@ -31,8 +30,7 @@ export const ALBUM_MODEL = 'album'
 export const ALBUM_TRACK_MODEL = 'albumTrack'
 
 /** Where the review adapter files an album's reviews. */
-export const albumReviewTargets = () =>
-    workReviewTargets(ALBUM_MODEL, 'Album', false)
+export const albumReviewTargets = () => workReviewTargets(ALBUM_MODEL, 'Album')
 
 const ARTIST = 'ARTIST'
 
@@ -69,25 +67,9 @@ function albumData(change: Partial<AlbumDraft>, creating: boolean): object {
     }
 }
 
-/**
- * Refuse ids that aren't artists. The contribution's key only says a creator
- * exists, so without this an author's id would pass as an artist.
- */
-async function checkArtists(tx: any, ids: number[]): Promise<void> {
-    const unique = [...new Set(ids)]
-    if (unique.length === 0) return
-    const found = await tx.creator.findMany({
-        where: { id: { in: unique }, roles: { some: { role: ARTIST } } },
-        select: { id: true },
-    })
-    const known = new Set(found.map((c: { id: number }) => c.id))
-    const missing = unique.filter((id) => !known.has(id))
-    if (missing.length > 0) {
-        throw new ValidationError(
-            `Invalid artistIds: no artist with id ${missing.join(', ')}`,
-        )
-    }
-}
+/** Refuse ids that aren't artists (see `checkCreatorRole`). */
+const checkArtists = (tx: any, ids: number[]) =>
+    checkCreatorRole(tx, ids, ARTIST, 'artistIds', 'artist')
 
 export function createPrismaAlbumRepository(
     client: PrismaClientSource = sharedPrismaClient,
@@ -102,7 +84,6 @@ export function createPrismaAlbumRepository(
             model: ALBUM_MODEL,
             models: [ALBUM_TRACK_MODEL],
             kind: 'ALBUM',
-            oldShape: false,
             releasedField: 'releasedAt',
             entity: 'Album',
             conflict: ALBUM_ID_TAKEN,

@@ -83,7 +83,7 @@ export interface VideoGameDraft extends SeriesPlacement {
     title: string
     description: string | null
     platforms: Platform[]
-    /** Always `platforms[0]`: the old shape's column still needs it (#233). */
+    /** Always `platforms[0]`, for the deprecated API field (#233). */
     platform: Platform
     igdbId: string | null
     releasedAt: Date | null

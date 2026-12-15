@@ -80,54 +80,26 @@ model Profile {
   @@index([isAdmin])
 }
 
-model Author {
-  id        Int          @id @default(autoincrement())
-  name      String
-  bio       String?
-  website   String?
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-  books     BookAuthor[]
-
-  @@index([name])
-}
+// The detail rows of a Work (ADR 0011). Only the kind's own columns are
+// mapped. Since #233 step 3 nothing reads or writes the old shape's columns
+// (title, status, description, dates, rating/review/ratedAt, createdAt,
+// updatedAt, VideoGame.platform), and their NOT NULLs are relaxed. They,
+// their indexes, and the Author and BookAuthor tables stay in the database
+// until the drop migration, so a revision still serving during a deploy
+// keeps working.
 
 model Book {
-  id          Int          @id @default(autoincrement())
-  title       String
-  status      ItemStatus   @default(NOT_STARTED)
-  description String?
-  isbn        String?      @unique
-  publishedAt DateTime?
-  rating      Int? // 1-10 scale rating
-  review      String? // Optional review text
-  ratedAt     DateTime? // When rated
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  authors     BookAuthor[]
+  id   Int     @id @default(autoincrement())
+  isbn String? @unique
 
-  // The detail row of a Work (ADR 0011, #232). `kind` is always BOOK: a
-  // CHECK in the migration says so, and the composite key means the Work
-  // it points at is a BOOK too.
+  // `kind` is always BOOK: a CHECK in the migration says so, and the
+  // composite key means the Work it points at is a BOOK too.
   workId Int
   kind   WorkKind @default(BOOK)
   work   Work     @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
 
   @@unique([workId, kind])
-  @@index([title])
   @@index([isbn])
-  @@index([status])
-  @@index([rating])
-}
-
-model BookAuthor {
-  bookId   Int
-  authorId Int
-  book     Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  author   Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
-
-  @@id([bookId, authorId])
-  @@index([authorId])
 }
 
 enum Platform {
@@ -137,56 +109,32 @@ enum Platform {
 }
 
 model Movie {
-  id          Int        @id @default(autoincrement())
-  title       String
-  status      ItemStatus @default(NOT_STARTED)
-  description String?
-  iasn        String?    @unique
-  imdbId      String?    @unique @map("imdb_id")
+  id     Int     @id @default(autoincrement())
+  iasn   String? @unique
+  imdbId String? @unique @map("imdb_id")
   // TMDB's id (#285), from a catalog lookup.
-  tmdbId      String?    @unique @map("tmdb_id")
-  releasedAt  DateTime?
-  rating      Int? // 1-10 scale rating
-  review      String? // Optional review text
-  ratedAt     DateTime? // When rated
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  tmdbId String? @unique @map("tmdb_id")
 
-  // The detail row of a Work (ADR 0011, #232); see Book.
+  // The detail row of a Work; see Book.
   workId Int
   kind   WorkKind @default(MOVIE)
   work   Work     @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
 
   @@unique([workId, kind])
-  @@index([title])
   @@index([iasn])
-  @@index([rating])
 }
 
 model VideoGame {
-  id          Int        @id @default(autoincrement())
-  title       String
-  status      ItemStatus @default(NOT_STARTED)
-  description String?
-  platform    Platform
-  igdbId      String?    @unique @map("igdb_id")
-  releasedAt  DateTime?
-  rating      Int? // 1-10 scale rating
-  review      String? // Optional review text
-  ratedAt     DateTime? // When rated
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id     Int     @id @default(autoincrement())
+  igdbId String? @unique @map("igdb_id")
 
-  // The detail row of a Work (ADR 0011, #232); see Book.
+  // The detail row of a Work; see Book.
   workId    Int
   kind      WorkKind            @default(VIDEO_GAME)
   work      Work                @relation(fields: [workId, kind], references: [id, kind], onDelete: Cascade)
   platforms VideoGamePlatform[]
 
   @@unique([workId, kind])
-  @@index([title])
-  @@index([platform])
-  @@index([rating])
 }
 
 model ContentCreator {

@@ -1,12 +1,12 @@
 // MovieRepository backed by Prisma. Prisma's types and error codes stay in
 // the adapter: callers see domain types and domain errors only (ADR 0011).
 //
-// Writes go to both shapes and reads come from the new one (#232): see
-// `../prisma-works`.
+// See `../prisma-works` for the shape.
 
 import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
 import {
     createPrismaWorkRepository,
+    ownColumns,
     workReviewTargets,
     workWhere,
 } from '../prisma-works'
@@ -58,7 +58,8 @@ export function createPrismaMovieRepository(
                 updatedAt: work.updatedAt,
             }),
             where: (filter: MovieFilter) => ({ work: workWhere(filter) }),
-            detailData: (change) => change,
+            detailData: (change) =>
+                ownColumns(change, ['iasn', 'imdbId', 'tmdbId']),
         },
         client,
     )

@@ -1,9 +1,9 @@
 // AuthorRepository backed by Prisma. Prisma's types and error codes stay in
 // the adapter: callers see domain types and domain errors only.
 //
-// Writes go to both shapes and reads come from the new one (#232). An author
-// is an `Author` row in the old shape and, in the new, the `Creator` with the
-// same id and the AUTHOR role. Its books are its AUTHOR contributions.
+// An author is a `Creator` with the AUTHOR role; its books are its AUTHOR
+// contributions. The old `Author` table (whose ids the creators kept) is no
+// longer written (#233).
 
 import type { Page } from '../../domain/catalog-repository'
 import { NotFoundError } from '../../domain/errors'
@@ -23,9 +23,6 @@ import {
     type AuthorRepository,
     byTitle,
 } from './domain'
-
-/** The Prisma model this kind owns. */
-export const AUTHOR_MODEL = 'author'
 
 const AUTHOR = 'AUTHOR'
 const IS_AUTHOR = { roles: { some: { role: AUTHOR } } }
@@ -83,7 +80,7 @@ const authorWhere = (filter: AuthorFilter) => ({
 export function createPrismaAuthorRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): AuthorRepository {
-    const run = prismaRunner(catalogClient(client, [AUTHOR_MODEL]), {
+    const run = prismaRunner(catalogClient(client, []), {
         entity: 'Author',
         // The table has no unique columns besides the id.
         conflict: 'Author already exists',
@@ -123,18 +120,9 @@ export function createPrismaAuthorRepository(
         create: (draft: AuthorDraft) =>
             run((db) =>
                 inTransaction(db, async (tx) => {
-                    // The creator's sequence hands out the id; the Author row
-                    // takes the same one (it was moved past every author's).
                     const creator = await tx.creator.create({
                         data: { ...draft, roles: { create: { role: AUTHOR } } },
-                        select: { id: true, createdAt: true },
-                    })
-                    await tx.author.create({
-                        data: {
-                            ...draft,
-                            id: creator.id,
-                            createdAt: creator.createdAt,
-                        },
+                        select: { id: true },
                     })
                     return read(tx, creator.id)
                 }),
@@ -145,7 +133,6 @@ export function createPrismaAuthorRepository(
                 (db) =>
                     inTransaction(db, async (tx) => {
                         await read(tx, id)
-                        await tx.author.update({ where: { id }, data: patch })
                         await tx.creator.update({ where: { id }, data: patch })
                         return read(tx, id)
                     }),
@@ -157,9 +144,7 @@ export function createPrismaAuthorRepository(
                 (db) =>
                     inTransaction(db, async (tx) => {
                         const author = await read(tx, id)
-                        // Cascades: BookAuthor from Author; contributions,
-                        // roles and reviews from Creator.
-                        await tx.author.delete({ where: { id } })
+                        // Cascades: contributions, roles and reviews.
                         await tx.creator.delete({ where: { id } })
                         return author
                     }),

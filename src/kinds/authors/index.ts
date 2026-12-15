@@ -26,7 +26,6 @@ import {
 } from './domain'
 import { createMemoryAuthorRepository } from './memory-repository'
 import {
-    AUTHOR_MODEL,
     authorReviewTargets,
     createPrismaAuthorRepository,
 } from './prisma-repository'
@@ -105,5 +104,6 @@ export const authors = defineResourceKind({
         memory: (clock) => createMemoryAuthorRepository(clock),
         reviewTargets: authorReviewTargets,
     },
-    prismaModels: [AUTHOR_MODEL],
+    // Authors are creators, which every work kind shares (`CATALOG_MODELS`).
+    prismaModels: [],
 })

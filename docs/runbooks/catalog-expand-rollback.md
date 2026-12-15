@@ -50,7 +50,9 @@ Production may have drifted in other places that migration was meant to change. 
 
 You only need this if the new shape has to go. For example, if the backfill turned out wrong and you want to start again.
 
-**Nothing is lost.** Until #233, every write also goes to the old tables, and the old tables are complete. The steps below remove only what the migration added.
+**Not after #233 step 3.** From step 3 the old columns and the `Author`/`BookAuthor` tables stop receiving writes, and new books, movies and games leave them empty, so the old code would read a stale or broken catalog. Once step 3 has deployed, don't roll back this way: restore from the snapshot taken before it ([catalog-contract.md](catalog-contract.md)).
+
+**Before step 3, nothing is lost.** Every write also goes to the old tables, and the old tables are complete. The steps below remove only what the migration added.
 
 1. **Redeploy the commit before #232 first.** The current code reads the new tables, so it fails once they are gone. The old code doesn't know they exist.
 2. **Run this as the migration owner**, over the direct connection:

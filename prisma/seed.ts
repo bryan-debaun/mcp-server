@@ -179,7 +179,7 @@ export async function runSeed(
     console.log('Created admin profiles:', { bryanAdmin, admin })
 
     // Sample catalog data, through the kinds' repositories, so it is written
-    // the way the API writes it: both shapes while #232's expand is live.
+    // the way the API writes it.
     const catalog = repositories ?? catalogRepositories(db)
     const now = new Date()
     const added = <T>(what: string, write: Promise<T>) =>
@@ -363,9 +363,6 @@ export async function runSeed(
     // Reset sequences to ensure they're ahead of any manually-inserted IDs (fixes CI test flakes with duplicate key violations)
     // Profile now uses UUID so no sequence to reset
     const sequenceResets = [
-        // Authors take their creator's id (#232), so Author's own sequence
-        // is never used; it is kept level anyway.
-        { table: 'Author', sequence: 'Author_id_seq' },
         { table: 'Movie', sequence: 'Movie_id_seq' },
         { table: 'VideoGame', sequence: 'VideoGame_id_seq' },
         { table: 'ContentCreator', sequence: 'ContentCreator_id_seq' },

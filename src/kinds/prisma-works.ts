@@ -1,16 +1,12 @@
 // What the work kinds' Prisma adapters share (ADR 0011, #232).
 //
-// A book, movie or game is stored twice while the expand/contract migration
-// is in flight:
+// A work is a `Work` (title, description, release date), the kind's detail
+// row pointing at it (the kind's own columns: external ids), a `LibraryEntry`
+// (status) and `Review`s (rating and text). Reads and writes use only that.
 //
-//   - the old shape: one row in the kind's table, with every field on it;
-//   - the new shape: a `Work` (title, description, release date), the kind's
-//     detail row pointing at it, a `LibraryEntry` (status) and `Review`s
-//     (rating and text).
-//
-// Writes go to both, in one transaction. Reads come from the new shape only,
-// so anything the dual write gets wrong shows up in the API at once rather
-// than at the contract migration (#233), which drops the old columns.
+// The old shape, one row per kind with every field on it, was written too
+// until #233 step 3. Its columns stay in the database, unread and unwritten,
+// until the drop migration.
 
 import { registerPrismaModel } from '../db/index'
 import type { Page } from '../domain/catalog-repository'
@@ -415,31 +411,11 @@ export async function worksRatedAtLeast(
 }
 
 /**
- * Copy what a work shows of its reviews onto its old-shape row, and mark the
- * work changed. Until #233 drops those columns they must agree with the new shape
- * (the catalog-integrity test checks), whichever way a review changed: through
- * a kind's fields or the review tools. #233 deletes the copy.
- *
- * `model` is null for a kind with no old shape (albums, #279): there is
- * nothing to copy onto, but the work still changed.
+ * Mark a work changed when its reviews change through the review tools: the
+ * kind's resource shows them. (A change through the kind's own fields goes
+ * through `updateWork`, which does the same.)
  */
-export async function syncShownReview(
-    tx: any,
-    model: string | null,
-    workId: number,
-): Promise<void> {
-    if (model !== null) {
-        const reviews = await tx.review.findMany({
-            where: { workId },
-            orderBy: LATEST_REVIEW_FIRST,
-            select: { rating: true, body: true, reviewedAt: true },
-        })
-        await tx[model].updateMany({
-            where: { workId },
-            data: shownReview(reviews),
-        })
-    }
-    // The kind's resource shows its reviews, so this changes it.
+export async function touchWork(tx: any, workId: number): Promise<void> {
     await tx.work.update({
         where: { id: workId },
         data: { updatedAt: new Date() },
@@ -447,13 +423,51 @@ export async function syncShownReview(
 }
 
 /**
- * How a work kind's ids map onto reviews: through its detail row's work.
- * `oldShape` is false for a kind whose detail row has no review columns.
+ * The kind's own columns of a draft or patch: those named, when present.
+ * Everything else (title, status, rating, ...) lives in the work.
  */
+export function ownColumns(
+    change: Record<string, unknown>,
+    columns: readonly string[],
+): Record<string, unknown> {
+    return Object.fromEntries(
+        columns
+            .filter((c) => change[c] !== undefined)
+            .map((c) => [c, change[c]]),
+    )
+}
+
+/**
+ * Refuse ids that aren't creators with `role`. A contribution's key only says
+ * a creator exists, so without this an author's id would pass as an artist,
+ * and the reverse. The message matches the memory adapters'.
+ */
+export async function checkCreatorRole(
+    tx: any,
+    ids: readonly number[],
+    role: string,
+    field: string,
+    noun: string,
+): Promise<void> {
+    const unique = [...new Set(ids)]
+    if (unique.length === 0) return
+    const found = await tx.creator.findMany({
+        where: { id: { in: unique }, roles: { some: { role } } },
+        select: { id: true },
+    })
+    const known = new Set(found.map((c: { id: number }) => c.id))
+    const missing = unique.filter((id) => !known.has(id))
+    if (missing.length > 0) {
+        throw new ValidationError(
+            `Invalid ${field}: no ${noun} with id ${missing.join(', ')}`,
+        )
+    }
+}
+
+/** How a work kind's ids map onto reviews: through its detail row's work. */
 export function workReviewTargets(
     model: string,
     entity: string,
-    oldShape = true,
 ): ReviewTargets {
     return {
         async resolve(db, id) {
@@ -474,11 +488,7 @@ export function workReviewTargets(
         },
         async reviewsChanged(tx, target) {
             if (target.workId !== undefined) {
-                await syncShownReview(
-                    tx,
-                    oldShape ? model : null,
-                    target.workId,
-                )
+                await touchWork(tx, target.workId)
             }
         },
     }
@@ -488,7 +498,7 @@ export function workReviewTargets(
 export interface PrismaWorkMapping<View, Filter> extends PrismaErrorMessages {
     /** The detail model's accessor: "book". */
     model: string
-    /** Other models the kind owns, registered with it: "bookAuthor". */
+    /** Other models the kind owns, registered with it: "videoGamePlatform". */
     models?: readonly string[]
     kind: WorkKindValue
     /** The kind's name for the release date: "publishedAt". */
@@ -502,17 +512,11 @@ export interface PrismaWorkMapping<View, Filter> extends PrismaErrorMessages {
     /** The filter → a `where` on the detail model. */
     where(filter: Filter): object
     /**
-     * The old-shape write: the draft or patch → the detail row's `data`,
-     * relations included. `creating` tells a create from an update.
+     * The draft or patch → the detail row's `data`: the kind's own columns
+     * (see `ownColumns`) and relations. `creating` tells a create from an
+     * update.
      */
     detailData(change: any, creating: boolean): object
-    /**
-     * False for a kind born after the expand migration (albums, #279): its
-     * detail row has no title, status or review columns, so `detailData`
-     * writes only the kind's own fields and nothing is copied back onto it.
-     * Defaults to true.
-     */
-    oldShape?: boolean
     /** New-shape writes beyond the work's own, e.g. contributions. */
     writeRelations?(
         tx: any,
@@ -523,8 +527,8 @@ export interface PrismaWorkMapping<View, Filter> extends PrismaErrorMessages {
 }
 
 /**
- * A `CatalogRepository` for a work kind, over the old and new shapes (see the
- * top of this file). Lists are newest first, `id` breaking ties.
+ * A `CatalogRepository` for a work kind (see the top of this file). Lists are
+ * newest first, `id` breaking ties.
  */
 export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
     mapping: PrismaWorkMapping<View, Filter>,
@@ -624,7 +628,7 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
             run(
                 (db) =>
                     inTransaction(db, async (tx) => {
-                        // The old shape first: a missing id fails here (P2025).
+                        // The detail row first: a missing id fails here (P2025).
                         const { workId } = await tx[model].update({
                             where: { id },
                             data: mapping.detailData(
@@ -635,15 +639,6 @@ export function createPrismaWorkRepository<View, Draft, Patch, Filter>(
                         })
                         const change = workChange(patch, mapping.releasedField)
                         await updateWork(tx, workId, change)
-                        // A clear can uncover an older rating or text, which
-                        // the old shape must then show too.
-                        if (
-                            mapping.oldShape !== false &&
-                            (change.rating !== undefined ||
-                                change.review !== undefined)
-                        ) {
-                            await syncShownReview(tx, model, workId)
-                        }
                         await mapping.writeRelations?.(tx, workId, patch, false)
                         return toView(await read(tx, id))
                     }),
