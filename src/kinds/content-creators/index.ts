@@ -19,7 +19,6 @@ import {
 } from './domain'
 import { createMemoryContentCreatorRepository } from './memory-repository'
 import {
-    CONTENT_CREATOR_MODEL,
     contentCreatorReviewTargets,
     createPrismaContentCreatorRepository,
 } from './prisma-repository'
@@ -78,5 +77,6 @@ export const contentCreators = defineResourceKind({
         memory: (clock) => createMemoryContentCreatorRepository(clock),
         reviewTargets: contentCreatorReviewTargets,
     },
-    prismaModels: [CONTENT_CREATOR_MODEL],
+    // A content creator is a `Creator`, a table every kind shares (#233).
+    prismaModels: [],
 })

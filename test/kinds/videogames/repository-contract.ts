@@ -29,7 +29,6 @@ const blank = (tag: string): VideoGameDraft => ({
     title: `${tag} Outer Wilds`,
     description: null,
     platforms: ['PC'],
-    platform: 'PC',
     igdbId: null,
     releasedAt: null,
     status: 'NOT_STARTED',
@@ -69,19 +68,17 @@ export function videoGameRepositoryContract(
             const onXbox = await f.repo.create({
                 ...blank(f.tag),
                 platforms: ['Xbox'],
-                platform: 'Xbox',
             })
             await f.repo.create({
                 ...blank(f.tag),
                 platforms: ['PlayStation'],
-                platform: 'PlayStation',
             })
             const found = await f.repo.list(
                 { search: f.tag, platform: 'Xbox' },
                 { limit: 50, offset: 0 },
             )
             expect(found).toEqual([
-                expect.objectContaining({ id: onXbox.id, platform: 'Xbox' }),
+                expect.objectContaining({ id: onXbox.id, platforms: ['Xbox'] }),
             ])
         })
 
@@ -89,11 +86,9 @@ export function videoGameRepositoryContract(
             const everywhere = await f.repo.create({
                 ...blank(f.tag),
                 platforms: ['PlayStation', 'PC'],
-                platform: 'PlayStation',
             })
             expect(everywhere).toMatchObject({
                 platforms: ['PlayStation', 'PC'],
-                platform: 'PlayStation',
             })
             for (const platform of ['PlayStation', 'PC'] as const) {
                 const found = await f.repo.list(
@@ -105,11 +100,9 @@ export function videoGameRepositoryContract(
 
             const moved = await f.repo.update(everywhere.id, {
                 platforms: ['Xbox'],
-                platform: 'Xbox',
             })
             expect(moved).toMatchObject({
                 platforms: ['Xbox'],
-                platform: 'Xbox',
             })
             expect(await f.repo.get(everywhere.id)).toMatchObject({
                 platforms: ['Xbox'],

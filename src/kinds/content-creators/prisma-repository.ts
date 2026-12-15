@@ -1,10 +1,10 @@
 // ContentCreatorRepository backed by Prisma. Prisma's types and error codes
 // stay in the adapter: callers see domain types and domain errors only.
 //
-// Writes go to both shapes and reads come from the new one (#232). A content
-// creator is a `ContentCreator` row in the old shape and, in the new, a
-// `Creator` with the CONTENT_CREATOR role. The API keeps the old id, which the
-// creator holds as `legacyContentCreatorId` until #233.
+// A content creator is a `Creator` with the CONTENT_CREATOR role, addressed by
+// the creator's id since the contract change (#233). The old `ContentCreator`
+// table, whose ids the API used until then, is no longer written; the
+// creators keep those ids as `legacyContentCreatorId` until the drop.
 
 import type { Page } from '../../domain/catalog-repository'
 import { NotFoundError } from '../../domain/errors'
@@ -24,14 +24,12 @@ import type {
     ContentCreatorRepository,
 } from './domain'
 
-/** The Prisma model this kind owns. */
-export const CONTENT_CREATOR_MODEL = 'contentCreator'
-
 const CONTENT_CREATOR = 'CONTENT_CREATOR'
+const IS_CONTENT_CREATOR = { roles: { some: { role: CONTENT_CREATOR } } }
 
 function toContentCreator(creator: any): ContentCreator {
     return {
-        id: creator.legacyContentCreatorId,
+        id: creator.id,
         name: creator.name,
         description: creator.bio ?? null,
         website: creator.website ?? null,
@@ -46,50 +44,43 @@ function creatorData(change: ContentCreatorPatch) {
     return { ...rest, ...(description !== undefined && { bio: description }) }
 }
 
-/**
- * Where the review adapter files a content creator's reviews: their creator,
- * found by the old id the API still uses (#238).
- */
+const contentCreator = (db: any, id: number) =>
+    db.creator.findFirst({ where: { id, ...IS_CONTENT_CREATOR } })
+
+/** Where the review adapter files a content creator's reviews: their creator (#238). */
 export function contentCreatorReviewTargets(): ReviewTargets {
     return {
         async resolve(db, id) {
-            const creator = await db.creator.findUnique({
-                where: { legacyContentCreatorId: id },
-                select: { id: true },
-            })
-            if (!creator) throw new NotFoundError('Content creator', id)
-            return { creatorId: creator.id }
+            if (!(await contentCreator(db, id))) {
+                throw new NotFoundError('Content creator', id)
+            }
+            return { creatorId: id }
         },
         async idOf(db, target) {
             if (target.creatorId === undefined) return null
-            const creator = await db.creator.findUnique({
-                where: { id: target.creatorId },
-                select: { legacyContentCreatorId: true },
-            })
-            return creator?.legacyContentCreatorId ?? null
+            return (await contentCreator(db, target.creatorId))
+                ? target.creatorId
+                : null
         },
     }
 }
 
 const contentCreatorWhere = (filter: ContentCreatorFilter) => ({
-    legacyContentCreatorId: { not: null },
-    roles: { some: { role: CONTENT_CREATOR } },
+    ...IS_CONTENT_CREATOR,
     ...searchClause(filter.search, ['name', 'bio']),
 })
 
 export function createPrismaContentCreatorRepository(
     client: PrismaClientSource = sharedPrismaClient,
 ): ContentCreatorRepository {
-    const run = prismaRunner(catalogClient(client, [CONTENT_CREATOR_MODEL]), {
+    const run = prismaRunner(catalogClient(client, []), {
         entity: 'Content creator',
         // The table has no unique columns besides the id.
         conflict: 'Content creator already exists',
     })
 
     async function read(db: any, id: number): Promise<ContentCreator> {
-        const creator = await db.creator.findUnique({
-            where: { legacyContentCreatorId: id },
-        })
+        const creator = await contentCreator(db, id)
         if (!creator) throw new NotFoundError('Content creator', id)
         return toContentCreator(creator)
     }
@@ -101,11 +92,8 @@ export function createPrismaContentCreatorRepository(
                     where: contentCreatorWhere(filter),
                     take: page.limit,
                     skip: page.offset,
-                    // Newest first, the old id breaking ties as it always has.
-                    orderBy: [
-                        { createdAt: 'desc' },
-                        { legacyContentCreatorId: 'desc' },
-                    ],
+                    // Newest first, as content creators have always been.
+                    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
                 })
                 return rows.map(toContentCreator)
             }),
@@ -120,16 +108,14 @@ export function createPrismaContentCreatorRepository(
         create: (draft: ContentCreatorDraft) =>
             run((db) =>
                 inTransaction(db, async (tx) => {
-                    const old = await tx.contentCreator.create({ data: draft })
-                    await tx.creator.create({
+                    const creator = await tx.creator.create({
                         data: {
                             ...creatorData(draft),
-                            legacyContentCreatorId: old.id,
-                            createdAt: old.createdAt,
                             roles: { create: { role: CONTENT_CREATOR } },
                         },
+                        select: { id: true },
                     })
-                    return read(tx, old.id)
+                    return read(tx, creator.id)
                 }),
             ),
 
@@ -137,13 +123,9 @@ export function createPrismaContentCreatorRepository(
             run(
                 (db) =>
                     inTransaction(db, async (tx) => {
-                        // The old shape first: a missing id fails here (P2025).
-                        await tx.contentCreator.update({
-                            where: { id },
-                            data: patch,
-                        })
+                        await read(tx, id)
                         await tx.creator.update({
-                            where: { legacyContentCreatorId: id },
+                            where: { id },
                             data: creatorData(patch),
                         })
                         return read(tx, id)
@@ -156,10 +138,8 @@ export function createPrismaContentCreatorRepository(
                 (db) =>
                     inTransaction(db, async (tx) => {
                         const creator = await read(tx, id)
-                        await tx.creator.delete({
-                            where: { legacyContentCreatorId: id },
-                        })
-                        await tx.contentCreator.delete({ where: { id } })
+                        // Cascades: roles and reviews.
+                        await tx.creator.delete({ where: { id } })
                         return creator
                     }),
                 id,

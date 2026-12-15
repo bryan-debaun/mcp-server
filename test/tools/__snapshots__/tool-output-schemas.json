@@ -479,11 +479,17 @@
           ]
         },
         "rating": {
-          "description": "The newest rating given in its reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in its reviews"
         },
         "review": {
           "description": "The newest text written in its reviews",
@@ -628,11 +634,17 @@
           "type": "string"
         },
         "rating": {
-          "description": "The newest rating given in their reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in their reviews"
         },
         "review": {
           "description": "The newest text written in their reviews",
@@ -905,9 +917,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -948,7 +966,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "number"
+          "type": "number",
+          "description": "The creator's id (since #233; before, the old table's)"
         },
         "name": {
           "type": "string"
@@ -1012,9 +1031,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -1139,11 +1164,17 @@
           "type": "string"
         },
         "rating": {
-          "description": "The newest rating given in its reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in its reviews"
         },
         "review": {
           "description": "The newest text written in its reviews",
@@ -1208,9 +1239,6 @@
             ]
           }
         },
-        "platform": {
-          "type": "string"
-        },
         "igdbId": {
           "type": "string"
         },
@@ -1224,9 +1252,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -1255,7 +1289,6 @@
         "title",
         "status",
         "platforms",
-        "platform",
         "createdAt",
         "updatedAt"
       ],
@@ -1319,11 +1352,17 @@
               ]
             },
             "rating": {
-              "description": "The newest rating given in its reviews",
-              "type": [
-                "number",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The newest rating given in its reviews"
             },
             "review": {
               "description": "The newest text written in its reviews",
@@ -1494,11 +1533,17 @@
               "type": "string"
             },
             "rating": {
-              "description": "The newest rating given in their reviews",
-              "type": [
-                "number",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The newest rating given in their reviews"
             },
             "review": {
               "description": "The newest text written in their reviews",
@@ -1810,9 +1855,15 @@
               "type": "string"
             },
             "rating": {
-              "type": [
-                "number",
-                "null"
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "review": {
@@ -1866,7 +1917,8 @@
           "type": "object",
           "properties": {
             "id": {
-              "type": "number"
+              "type": "number",
+              "description": "The creator's id (since #233; before, the old table's)"
             },
             "name": {
               "type": "string"
@@ -1943,9 +1995,15 @@
               "type": "string"
             },
             "rating": {
-              "type": [
-                "number",
-                "null"
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "review": {
@@ -2087,11 +2145,17 @@
               "type": "string"
             },
             "rating": {
-              "description": "The newest rating given in its reviews",
-              "type": [
-                "number",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The newest rating given in its reviews"
             },
             "review": {
               "description": "The newest text written in its reviews",
@@ -2169,9 +2233,6 @@
                 ]
               }
             },
-            "platform": {
-              "type": "string"
-            },
             "igdbId": {
               "type": "string"
             },
@@ -2185,9 +2246,15 @@
               "type": "string"
             },
             "rating": {
-              "type": [
-                "number",
-                "null"
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "review": {
@@ -2216,7 +2283,6 @@
             "title",
             "status",
             "platforms",
-            "platform",
             "createdAt",
             "updatedAt"
           ],
@@ -2518,11 +2584,17 @@
           ]
         },
         "rating": {
-          "description": "The newest rating given in its reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in its reviews"
         },
         "review": {
           "description": "The newest text written in its reviews",
@@ -2715,11 +2787,17 @@
           "type": "string"
         },
         "rating": {
-          "description": "The newest rating given in their reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in their reviews"
         },
         "review": {
           "description": "The newest text written in their reviews",
@@ -3011,9 +3089,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -3073,7 +3157,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "number"
+          "type": "number",
+          "description": "The creator's id (since #233; before, the old table's)"
         },
         "name": {
           "type": "string"
@@ -3137,9 +3222,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -3529,11 +3620,17 @@
           "type": "string"
         },
         "rating": {
-          "description": "The newest rating given in its reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in its reviews"
         },
         "review": {
           "description": "The newest text written in its reviews",
@@ -3651,9 +3748,6 @@
             ]
           }
         },
-        "platform": {
-          "type": "string"
-        },
         "igdbId": {
           "type": "string"
         },
@@ -3667,9 +3761,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -3698,7 +3798,6 @@
         "title",
         "status",
         "platforms",
-        "platform",
         "createdAt",
         "updatedAt"
       ],
@@ -3761,11 +3860,17 @@
                 ]
               },
               "rating": {
-                "description": "The newest rating given in its reviews",
-                "type": [
-                  "number",
-                  "null"
-                ]
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The newest rating given in its reviews"
               },
               "review": {
                 "description": "The newest text written in its reviews",
@@ -3964,11 +4069,17 @@
                 "type": "string"
               },
               "rating": {
-                "description": "The newest rating given in their reviews",
-                "type": [
-                  "number",
-                  "null"
-                ]
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The newest rating given in their reviews"
               },
               "review": {
                 "description": "The newest text written in their reviews",
@@ -4344,9 +4455,15 @@
                 "type": "string"
               },
               "rating": {
-                "type": [
-                  "number",
-                  "null"
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "review": {
@@ -4436,7 +4553,8 @@
             "type": "object",
             "properties": {
               "id": {
-                "type": "number"
+                "type": "number",
+                "description": "The creator's id (since #233; before, the old table's)"
               },
               "name": {
                 "type": "string"
@@ -4587,9 +4705,15 @@
                 "type": "string"
               },
               "rating": {
-                "type": [
-                  "number",
-                  "null"
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "review": {
@@ -4846,11 +4970,17 @@
                 "type": "string"
               },
               "rating": {
-                "description": "The newest rating given in its reviews",
-                "type": [
-                  "number",
-                  "null"
-                ]
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The newest rating given in its reviews"
               },
               "review": {
                 "description": "The newest text written in its reviews",
@@ -5062,9 +5192,6 @@
                   ]
                 }
               },
-              "platform": {
-                "type": "string"
-              },
               "igdbId": {
                 "type": "string"
               },
@@ -5078,9 +5205,15 @@
                 "type": "string"
               },
               "rating": {
-                "type": [
-                  "number",
-                  "null"
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "review": {
@@ -5109,7 +5242,6 @@
               "title",
               "status",
               "platforms",
-              "platform",
               "createdAt",
               "updatedAt"
             ],
@@ -5495,11 +5627,17 @@
           ]
         },
         "rating": {
-          "description": "The newest rating given in its reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in its reviews"
         },
         "review": {
           "description": "The newest text written in its reviews",
@@ -5644,11 +5782,17 @@
           "type": "string"
         },
         "rating": {
-          "description": "The newest rating given in their reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in their reviews"
         },
         "review": {
           "description": "The newest text written in their reviews",
@@ -5921,9 +6065,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -5964,7 +6114,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "number"
+          "type": "number",
+          "description": "The creator's id (since #233; before, the old table's)"
         },
         "name": {
           "type": "string"
@@ -6028,9 +6179,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -6221,11 +6378,17 @@
           "type": "string"
         },
         "rating": {
-          "description": "The newest rating given in its reviews",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The newest rating given in its reviews"
         },
         "review": {
           "description": "The newest text written in its reviews",
@@ -6290,9 +6453,6 @@
             ]
           }
         },
-        "platform": {
-          "type": "string"
-        },
         "igdbId": {
           "type": "string"
         },
@@ -6306,9 +6466,15 @@
           "type": "string"
         },
         "rating": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
@@ -6337,7 +6503,6 @@
         "title",
         "status",
         "platforms",
-        "platform",
         "createdAt",
         "updatedAt"
       ],

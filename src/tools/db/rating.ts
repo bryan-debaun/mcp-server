@@ -1,91 +1,51 @@
-// My rating and review of a work, shared by every catalog kind that carries
-// them (books, movies, video games). One definition, so a kind can't quietly
-// lose the fields or the bounds again (#227). ADR 0011 moves these into a
-// `Review` aggregate later; until then this is the single place they're defined.
+// A rating as every catalog kind publishes it, on input and output, and the
+// `minRating` filter: a whole number from 1 to 10 (#227). One definition, so
+// a kind can't quietly lose the fields or the bounds. The bounds come from
+// the domain (#228), so Zod, the use cases and the `Rating` value object
+// can't disagree, and they are in the spec as `integer`, `minimum` and
+// `maximum` since the contract change (#233).
 import { z } from 'zod'
 import {
     INVALID_RATING_MESSAGE,
-    isRating,
     RATING_MAX,
     RATING_MIN,
 } from '../../domain/rating'
 
-// The bounds come from the domain (#228), so Zod, the handlers and the
-// `Rating` value object can't disagree.
 export { RATING_MAX, RATING_MIN }
 
-const ratingMessage = INVALID_RATING_MESSAGE
+const bounded = { message: INVALID_RATING_MESSAGE }
 
-/**
- * A rating as accepted on input. The bound is a refinement, not `.int()` /
- * `.min()` / `.max()`, so it is enforced at runtime without changing the
- * published spec: there the type stays `number` and the range lives in the
- * description. Publishing `minimum`/`maximum` would make the oasdiff gate count
- * it as breaking and force a major client release for values the book tools
- * already rejected. The bounds go into the spec with ADR 0011's contract
- * change (#233), which is a major release anyway. ADR 0010 also makes number
- * type tightening a deliberate change of its own.
- */
-const RatingInput = z
+/** A rating: a whole number from 1 to 10. */
+export const RatingSchema = z
     .number()
-    .refine((value) => ratingError(value) === undefined, {
-        message: ratingMessage,
-    })
+    .int(bounded)
+    .min(RATING_MIN, bounded)
+    .max(RATING_MAX, bounded)
+
+const WHOLE = `a whole number from ${RATING_MIN} to ${RATING_MAX}`
 
 /** Fields for a create input: set a rating and review, or leave them out. */
 export const CreateRatingInputFields = {
-    rating: RatingInput.optional().describe(
-        `Your rating (${RATING_MIN}-${RATING_MAX}, whole numbers, optional)`,
-    ),
-    review: z.string().optional().describe('Your review text (optional)'),
+    rating: RatingSchema.optional().describe(`Your rating, ${WHOLE}`),
+    review: z.string().optional().describe('Your review text'),
 }
 
 /** Fields for an update input: as for create, and `null` clears them. */
 export const UpdateRatingInputFields = {
-    rating: RatingInput.nullable()
+    rating: RatingSchema.nullable()
         .optional()
-        .describe(
-            `Your rating (${RATING_MIN}-${RATING_MAX}, whole numbers); null clears it`,
-        ),
+        .describe(`Your rating, ${WHOLE}. \`null\` clears it`),
     review: z
         .string()
         .nullable()
         .optional()
-        .describe('Your review text; null clears it'),
+        .describe('Your review text. `null` clears it'),
 }
 
-/**
- * Check a rating: an error message, or undefined when the value is acceptable
- * (including undefined and null). The input schemas refine with it.
- */
-export function ratingError(rating: unknown): string | undefined {
-    if (rating === undefined || rating === null) return undefined
-    return isRating(rating) ? undefined : ratingMessage
-}
+/** The `minRating` filter: works whose newest rating is at least this. */
+export const MinRatingField = RatingSchema.optional().describe(
+    `Only those whose newest rating is at least this (${WHOLE})`,
+)
 
-type RatingData = {
-    rating?: number | null
-    ratedAt?: Date | null
-    review?: string | null
-}
-
-/**
- * The Prisma `data` fragment for a rating/review change. Setting a rating
- * stamps `ratedAt`; clearing it (null) clears `ratedAt` too. Fields left
- * undefined are left alone.
- */
-export function ratingData(
-    args: { rating?: number | null; review?: string | null },
-    now: Date = new Date(),
-): RatingData {
-    const data: RatingData = {}
-    if (args.rating === null) {
-        data.rating = null
-        data.ratedAt = null
-    } else if (args.rating !== undefined) {
-        data.rating = args.rating
-        data.ratedAt = now
-    }
-    if (args.review !== undefined) data.review = args.review
-    return data
-}
+/** A rating as shown on a work or creator: the newest one in its reviews. */
+export const ShownRatingSchema = RatingSchema.nullable()

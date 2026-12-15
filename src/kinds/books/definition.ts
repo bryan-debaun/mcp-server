@@ -4,6 +4,8 @@ import { z } from 'zod'
 import '../../openapi/extend'
 import {
     CreateRatingInputFields,
+    MinRatingField,
+    ShownRatingSchema,
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
 import { pageCount, pageTotal } from '../page'
@@ -66,7 +68,7 @@ export const UpdateBookInput = {
 /** Without `limit`/`offset`: the factory adds them. */
 export const BookFilterInput = {
     authorId: z.number().optional().describe('Filter by author ID'),
-    minRating: z.number().optional().describe('Minimum average rating (1-10)'),
+    minRating: MinRatingField,
     search: z.string().optional().describe('Search in title and description'),
     status: StatusEnum.optional().describe(
         'Filter by status (Not started, In progress, Completed)',
@@ -90,8 +92,8 @@ const BookFields = {
     status: ItemStatusSchema,
     createdAt: z.string(),
     updatedAt: z.string(),
-    // Embedded rating fields
-    rating: z.number().nullable().optional(),
+    // The newest rating and text in its reviews (#238)
+    rating: ShownRatingSchema.optional(),
     review: z.string().nullable().optional(),
     ratedAt: z.string().nullable().optional(),
     ...PlacementResourceFields,

@@ -46,7 +46,7 @@ export function createPrismaVideoGameRepository(
             releasedField: 'releasedAt',
             entity: 'Video game',
             conflict: VIDEO_GAME_CONFLICT_MESSAGE,
-            // In the enum's order, so "the first" is the same every read.
+            // In the enum's order, as the domain keeps them.
             include: { platforms: { orderBy: { platform: 'asc' } } },
             toView: (row, work): VideoGame => ({
                 id: row.id,
@@ -55,7 +55,6 @@ export function createPrismaVideoGameRepository(
                 platforms: row.platforms.map(
                     (p: { platform: Platform }) => p.platform,
                 ),
-                platform: row.platforms[0]?.platform as Platform,
                 igdbId: row.igdbId ?? null,
                 releasedAt: work.released,
                 status: work.status,

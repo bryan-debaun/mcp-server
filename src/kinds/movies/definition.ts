@@ -2,15 +2,17 @@
 // the REST request shapes (ADR 0011, #229).
 //
 // The REST shapes are spelled out rather than derived from the tool inputs
-// because they reproduce what TSOA published for `MoviesController`, quirks
-// included, so the contract doesn't move (#219, oasdiff empty). They are
-// candidates for ADR 0011's contract change (#233).
+// because they reproduce what TSOA published for `MoviesController` (#219),
+// with `status` as a plain string. The contract change (#233) published the
+// rating's bounds and made the PUT body's `id` optional and deprecated.
 
 import { z } from 'zod'
 import '../../openapi/extend'
 import { ITEM_STATUSES } from '../../domain/item-status'
 import {
     CreateRatingInputFields,
+    MinRatingField,
+    ShownRatingSchema,
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
 import {
@@ -19,10 +21,7 @@ import {
     PlacementResourceFields,
     UpdatePlacementFields,
 } from '../series-placement'
-import {
-    TsoaCreateRatingFields,
-    TsoaUpdateRatingFields,
-} from '../tsoa-contract'
+import { deprecatedBodyId } from '../tsoa-contract'
 
 const StatusEnum = z.enum(ITEM_STATUSES)
 
@@ -71,7 +70,7 @@ export const UpdateMovieInput = {
 }
 
 export const MovieFilterInput = {
-    minRating: z.number().optional().describe('Minimum average rating (1-10)'),
+    minRating: MinRatingField,
     search: z.string().optional().describe('Search in title and description'),
     status: StatusEnum.optional().describe('Filter by status'),
     ...PlacementFilterFields,
@@ -98,8 +97,8 @@ export const MovieSchema = z
         releasedAt: z.string().optional(),
         createdAt: z.string(),
         updatedAt: z.string(),
-        // Embedded rating fields
-        rating: z.number().nullable().optional(),
+        // The newest rating and text in its reviews (#238)
+        rating: ShownRatingSchema.optional(),
         review: z.string().nullable().optional(),
         ratedAt: z.string().nullable().optional(),
         ...PlacementResourceFields,
@@ -120,19 +119,16 @@ export const CreateMovieRequestSchema = z
         tmdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         status: z.string().optional(),
-        ...TsoaCreateRatingFields,
+        ...CreateRatingInputFields,
         ...CreatePlacementFields,
     })
     .strict()
     .openapi('CreateMovieRequest')
 
-/**
- * `PUT /api/movies/{id}`. The body's `id` is required, as TSOA published it,
- * but the path decides which movie changes.
- */
+/** `PUT /api/movies/{id}`. The path decides which movie changes. */
 export const UpdateMovieRequestSchema = z
     .object({
-        id: z.number(),
+        id: deprecatedBodyId(),
         title: z.string().optional(),
         description: z.string().optional(),
         iasn: z.string().optional(),
@@ -140,7 +136,7 @@ export const UpdateMovieRequestSchema = z
         tmdbId: z.string().optional(),
         releasedAt: z.string().optional(),
         status: z.string().optional(),
-        ...TsoaUpdateRatingFields,
+        ...UpdateRatingInputFields,
         ...UpdatePlacementFields,
     })
     .strict()
@@ -149,7 +145,7 @@ export const UpdateMovieRequestSchema = z
 /** `GET /api/movies`. */
 export const ListMoviesQuerySchema = z.object({
     status: z.string().optional(),
-    minRating: z.number().optional(),
+    minRating: MinRatingField,
     search: z.string().optional(),
     ...PlacementFilterFields,
     limit: z.number().optional(),

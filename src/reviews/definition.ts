@@ -1,12 +1,10 @@
-// The review shapes, shared by the MCP tools and the REST routes (#238).
-// New in the contract, so the rating's bounds are published, unlike the
-// kinds' embedded `rating` (see `src/tools/db/rating.ts`).
+// The review shapes, shared by the MCP tools and the REST routes (#238). The
+// rating is the one every kind publishes (`src/tools/db/rating.ts`).
 
 import { z } from 'zod'
 import '../openapi/extend'
 import { RATING_MAX, RATING_MIN } from '../domain/rating'
-
-const Rating = z.number().int().min(RATING_MIN).max(RATING_MAX)
+import { RatingSchema as Rating } from '../tools/db/rating'
 
 /** Fields a review is written with, for the tools and the request bodies. */
 export const ReviewInputFields = {

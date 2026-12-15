@@ -88,7 +88,7 @@ describe('Content creators over REST', () => {
         expect((await create({ name: 'A', handle: '@a' })).status).toBe(400)
     })
 
-    it('updates the creator in the path; the body must carry an id, as published', async () => {
+    it('updates the creator in the path; a body id is optional and ignored (#233)', async () => {
         const { body: creator } = await create({
             name: 'Veritasium',
             website: 'https://example.com',
@@ -97,7 +97,7 @@ describe('Content creators over REST', () => {
             .put(`/api/content-creators/${creator.id}`)
             .set(admin)
             .send({ description: 'Science' })
-        expect(withoutId.status).toBe(400)
+        expect(withoutId.status, JSON.stringify(withoutId.body)).toBe(200)
 
         const changed = await request(app)
             .put(`/api/content-creators/${creator.id}`)

@@ -10,13 +10,13 @@ const RUN_DB_TESTS = process.env.RUN_DB_INTEGRATION === 'true'
  *
  *  - Every `Work` has its detail row. The database can't require one: that
  *    would take a deferred trigger, and ADR 0011 chose a test instead.
- *  - Content creators are still written to both shapes, because their old
- *    rows hand out the API's ids until #233 step 4 switches them.
+ *  - Every `Creator` holds a role. A kind finds its creators by role, so one
+ *    without any is out of reach of every tool and route.
  *
- * The old shape's other columns and tables stopped being written in #233
- * step 3, so they drift by design. The queries that compared them with the
- * new shape are in docs/runbooks/catalog-contract.md, run read-only against
- * production before that step deployed.
+ * The old shape stopped being written in #233 (steps 3 and 4), so it drifts
+ * by design. The queries that compared it with the new shape are in
+ * docs/runbooks/catalog-contract.md, run read-only against production before
+ * each step deployed.
  *
  * Each query returns the offending rows, so a failure names them.
  */
@@ -58,23 +58,11 @@ describe('catalog integrity (#232)', () => {
         ).toEqual([])
     })
 
-    it('keeps every content creator as a Creator holding its old id', async () => {
+    it('gives every creator a role', async () => {
         expect(
             await offenders(`
-                SELECT cc.id, 'content creator without its creator' AS problem
-                FROM "ContentCreator" cc
-                LEFT JOIN "Creator" c ON c."legacyContentCreatorId" = cc.id
-                LEFT JOIN "CreatorRole" r ON r."creatorId" = c.id AND r.role = 'CONTENT_CREATOR'
-                WHERE r."creatorId" IS NULL
-                   OR c.name IS DISTINCT FROM cc.name
-                   OR c.bio IS DISTINCT FROM cc.description
-                   OR c.website IS DISTINCT FROM cc.website
-                UNION ALL
-                SELECT r."creatorId", 'content-creator creator without its old row'
-                FROM "CreatorRole" r JOIN "Creator" c ON c.id = r."creatorId"
-                WHERE r.role = 'CONTENT_CREATOR'
-                  AND NOT EXISTS (SELECT 1 FROM "ContentCreator" cc
-                                  WHERE cc.id = c."legacyContentCreatorId")
+                SELECT c.id FROM "Creator" c
+                WHERE NOT EXISTS (SELECT 1 FROM "CreatorRole" r WHERE r."creatorId" = c.id)
             `),
         ).toEqual([])
     })

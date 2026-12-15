@@ -4,6 +4,7 @@
 
 import { z } from 'zod'
 import '../../openapi/extend'
+import { ShownRatingSchema } from '../../tools/db/rating'
 
 /** The work kinds a series may be of, by their registered names. */
 export const SeriesKindEnum = z.enum(['book', 'movie', 'videogame'])
@@ -44,10 +45,9 @@ export const SeriesSchema = z
         kind: SeriesKindEnum,
         title: z.string(),
         description: z.string().optional(),
-        rating: z
-            .number()
-            .nullable()
-            .describe('The newest rating given in its reviews'),
+        rating: ShownRatingSchema.describe(
+            'The newest rating given in its reviews',
+        ),
         review: z
             .string()
             .nullable()

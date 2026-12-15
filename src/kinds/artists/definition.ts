@@ -4,6 +4,7 @@
 
 import { z } from 'zod'
 import '../../openapi/extend'
+import { ShownRatingSchema } from '../../tools/db/rating'
 
 const SPOTIFY_ID =
     'Spotify artist id, `spotify:artist:` URI or open.spotify.com link; stored as the id. Unique'
@@ -57,10 +58,9 @@ export const ArtistSchema = z
         website: z.string().optional(),
         imageUrl: z.string().optional(),
         spotifyId: z.string().optional(),
-        rating: z
-            .number()
-            .nullable()
-            .describe('The newest rating given in their reviews'),
+        rating: ShownRatingSchema.describe(
+            'The newest rating given in their reviews',
+        ),
         review: z
             .string()
             .nullable()

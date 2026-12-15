@@ -121,14 +121,12 @@ describe('RLS enforcement (ORR gap #7)', () => {
     })
 
     it('allows reads without any identity (public catalog, fast path)', async () => {
-        await expect(
-            db.contentCreator.findMany({ take: 1 }),
-        ).resolves.toBeDefined()
+        await expect(db.creator.findMany({ take: 1 })).resolves.toBeDefined()
     })
 
     it('BLOCKS a write with no identity', async () => {
         await expect(
-            db.contentCreator.create({
+            db.creator.create({
                 data: { name: 'no-context' },
             }),
         ).rejects.toThrow(/row-level security/i)
@@ -141,7 +139,7 @@ describe('RLS enforcement (ORR gap #7)', () => {
             runWithDbContext(
                 { role: 'user', email: 'someone@example.com' },
                 async () =>
-                    await db.contentCreator.create({
+                    await db.creator.create({
                         data: { name: 'non-admin' },
                     }),
             ),
@@ -152,7 +150,7 @@ describe('RLS enforcement (ORR gap #7)', () => {
         const created = await runWithDbContext(
             { role: 'admin', email: 'brn.dbn@gmail.com' },
             async () =>
-                await db.contentCreator.create({
+                await db.creator.create({
                     data: { name: 'admin-write' },
                 }),
         )
@@ -160,8 +158,7 @@ describe('RLS enforcement (ORR gap #7)', () => {
 
         await runWithDbContext(
             { role: 'admin', email: 'brn.dbn@gmail.com' },
-            async () =>
-                await db.contentCreator.delete({ where: { id: created.id } }),
+            async () => await db.creator.delete({ where: { id: created.id } }),
         )
     })
 
@@ -169,15 +166,14 @@ describe('RLS enforcement (ORR gap #7)', () => {
         const created = await runWithDbContext(
             { ...TRUSTED_SERVICE_CONTEXT },
             async () =>
-                await db.contentCreator.create({
+                await db.creator.create({
                     data: { name: 'service-write' },
                 }),
         )
         expect(created?.id).toBeDefined()
         await runWithDbContext(
             { ...TRUSTED_SERVICE_CONTEXT },
-            async () =>
-                await db.contentCreator.delete({ where: { id: created.id } }),
+            async () => await db.creator.delete({ where: { id: created.id } }),
         )
     })
 
@@ -186,21 +182,20 @@ describe('RLS enforcement (ORR gap #7)', () => {
         const created = await runWithDbContext(
             admin,
             async () =>
-                await db.contentCreator.create({
+                await db.creator.create({
                     data: { name: 'scoped' },
                 }),
         )
         // Same connection, no scope — must be refused again.
         await expect(
-            db.contentCreator.create({
+            db.creator.create({
                 data: { name: 'after-scope' },
             }),
         ).rejects.toThrow(/row-level security/i)
-        // An old-shape row only: leave none behind for the integrity checks.
+        // Leave nothing behind.
         await runWithDbContext(
             admin,
-            async () =>
-                await db.contentCreator.delete({ where: { id: created.id } }),
+            async () => await db.creator.delete({ where: { id: created.id } }),
         )
     })
 
@@ -212,7 +207,7 @@ describe('RLS enforcement (ORR gap #7)', () => {
             runWithDbContext(
                 { role: 'admin', email: 'brn.dbn@gmail.com' },
                 () =>
-                    db.contentCreator.create({
+                    db.creator.create({
                         data: { name: 'unawaited' },
                     }),
             ),

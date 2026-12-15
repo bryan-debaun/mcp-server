@@ -104,7 +104,7 @@ describe('Review routes (#238)', () => {
         const subjects: [string, string, object][] = [
             ['book', 'books', { title: 'Dune' }],
             ['movie', 'movies', { title: 'Arrival' }],
-            ['videogame', 'videogames', { title: 'Hades', platform: 'PC' }],
+            ['videogame', 'videogames', { title: 'Hades', platforms: ['PC'] }],
             ['author', 'authors', { name: 'Ursula K. Le Guin' }],
             ['content-creator', 'content-creators', { name: 'A channel' }],
             ['series', 'series', { kind: 'book', title: 'Earthsea' }],

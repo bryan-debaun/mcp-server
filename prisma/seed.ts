@@ -298,21 +298,21 @@ export async function runSeed(
         {
             title: 'The Witcher 3',
             description: 'Open world RPG',
-            platform: 'PC',
+            platforms: ['PC'],
             igdbId: 'wg-001',
             releasedAt: new Date('2015-05-18'),
         },
         {
             title: 'God of War',
             description: 'Action-adventure',
-            platform: 'PlayStation',
+            platforms: ['PlayStation'],
             igdbId: 'wg-002',
             releasedAt: new Date('2018-04-20'),
         },
         {
             title: 'Halo Infinite',
             description: 'First-person shooter',
-            platform: 'Xbox',
+            platforms: ['Xbox'],
             igdbId: 'wg-003',
             releasedAt: new Date('2021-12-08'),
         },
@@ -365,7 +365,6 @@ export async function runSeed(
     const sequenceResets = [
         { table: 'Movie', sequence: 'Movie_id_seq' },
         { table: 'VideoGame', sequence: 'VideoGame_id_seq' },
-        { table: 'ContentCreator', sequence: 'ContentCreator_id_seq' },
         { table: 'Article', sequence: 'Article_id_seq' },
     ]
 

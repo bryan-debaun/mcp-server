@@ -158,10 +158,11 @@ if (!RUN_DB_TESTS) {
             expect(page.movies.map((m: any) => m.id)).toEqual([risen.id])
         })
 
-        it('reviews creators: authors by id, content creators by their old id', async () => {
+        it("reviews creators by the creator's id, within the kind's role (#233)", async () => {
             const creator = await create('content-creator', {
                 name: `${tag()} channel`,
             })
+            const author = await create('author', { name: `${tag()} Woolf` })
             const added = await reviews().add('content-creator', creator.id, {
                 rating: 7,
             })
@@ -173,11 +174,14 @@ if (!RUN_DB_TESTS) {
                 where: { id: added.id },
             })
             expect(row.workId).toBeNull()
-            const filedUnder = await prisma.creator.findUnique({
-                where: { id: row.creatorId },
-                select: { legacyContentCreatorId: true },
-            })
-            expect(filedUnder.legacyContentCreatorId).toBe(creator.id)
+            expect(row.creatorId).toBe(creator.id)
+            // An author is a creator too, but not a content creator.
+            await expect(
+                reviews().add('content-creator', author.id, { rating: 7 }),
+            ).rejects.toThrow(/not found/i)
+            await expect(ops('content-creator').get(author.id)).rejects.toThrow(
+                /not found/i,
+            )
             // Edited by review id, it still names the content creator.
             const edited = await reviews().update(added.id, {
                 body: 'Prolific',
