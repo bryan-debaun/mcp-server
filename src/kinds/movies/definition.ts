@@ -4,7 +4,7 @@
 // The REST shapes are spelled out rather than derived from the tool inputs
 // because they reproduce what TSOA published for `MoviesController` (#219),
 // with `status` as a plain string. The contract change (#233) published the
-// rating's bounds and made the PUT body's `id` optional and deprecated.
+// rating's bounds (2.0) and removed the `id` the PUT body carried (3.0).
 
 import { z } from 'zod'
 import '../../openapi/extend'
@@ -21,7 +21,6 @@ import {
     PlacementResourceFields,
     UpdatePlacementFields,
 } from '../series-placement'
-import { deprecatedBodyId } from '../tsoa-contract'
 
 const StatusEnum = z.enum(ITEM_STATUSES)
 
@@ -128,7 +127,6 @@ export const CreateMovieRequestSchema = z
 /** `PUT /api/movies/{id}`. The path decides which movie changes. */
 export const UpdateMovieRequestSchema = z
     .object({
-        id: deprecatedBodyId(),
         title: z.string().optional(),
         description: z.string().optional(),
         iasn: z.string().optional(),

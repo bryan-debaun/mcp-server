@@ -23,7 +23,6 @@ import {
     PlacementResourceFields,
     UpdatePlacementFields,
 } from '../series-placement'
-import { deprecatedBodyId } from '../tsoa-contract'
 import { PLATFORMS } from './domain'
 
 const StatusEnum = z.enum(ITEM_STATUSES)
@@ -126,7 +125,6 @@ export const CreateVideoGameRequestSchema = z
 /** `PUT /api/videogames/{id}`. The path decides which game changes. */
 export const UpdateVideoGameRequestSchema = z
     .object({
-        id: deprecatedBodyId(),
         title: z.string().optional(),
         platforms: z.array(PlatformEnum).min(1).optional().openapi({
             description: 'Replaces the platforms the game is played on.',

@@ -71,10 +71,7 @@ const read = (path: string) =>
 const create = (body: object) =>
     request(app).post('/api/videogames').set(admin).send(body)
 const update = (id: number, body: object) =>
-    request(app)
-        .put(`/api/videogames/${id}`)
-        .set(admin)
-        .send({ id, ...body })
+    request(app).put(`/api/videogames/${id}`).set(admin).send(body)
 
 describe('Video games over REST', () => {
     it('creates a game', async () => {
