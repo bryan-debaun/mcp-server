@@ -1,24 +1,9 @@
-// What TSOA published for the catalog controllers, which the kinds moved onto
-// the factory reproduce (#219, #229, #230): the route docs, and the `id` its
-// PUT bodies required. The rating fields it published went with the contract
-// change (#233); the kinds share `src/tools/db/rating.ts` now.
+// The route docs TSOA published for the catalog controllers, which the kinds
+// moved onto the factory reproduce (#219, #229, #230). The request fields it
+// published went with the contract change (#233): the rating fields in 2.0,
+// the `id` its PUT bodies carried in 3.0.
 
-import { z } from 'zod'
-import '../openapi/extend'
 import type { KindDocs } from './resource-kind'
-
-/**
- * The `id` TSOA required in a PUT body. The path has always decided which
- * row changes, so the body's is ignored. Optional and deprecated since #233;
- * it goes in a later major release, once the website stops sending it
- * (docs/api-deprecation.md).
- */
-export const deprecatedBodyId = () =>
-    z.number().optional().openapi({
-        deprecated: true,
-        description:
-            'Ignored: the path says which one changes. Deprecated: leave it out. Removed in a later major release.',
-    })
 
 /**
  * The route docs a TSOA catalog controller published: the same summaries,

@@ -2061,12 +2061,6 @@
 			"UpdateContentCreatorRequest": {
 				"type": "object",
 				"properties": {
-					"id": {
-						"type": "number",
-						"deprecated": true,
-						"description": "Ignored: the path says which one changes. Deprecated: leave it out. Removed in a later major release.",
-						"format": "double"
-					},
 					"name": {
 						"type": "string"
 					},
@@ -2227,12 +2221,6 @@
 			"UpdateMovieRequest": {
 				"type": "object",
 				"properties": {
-					"id": {
-						"type": "number",
-						"deprecated": true,
-						"description": "Ignored: the path says which one changes. Deprecated: leave it out. Removed in a later major release.",
-						"format": "double"
-					},
 					"title": {
 						"type": "string"
 					},
@@ -2571,12 +2559,6 @@
 			"UpdateVideoGameRequest": {
 				"type": "object",
 				"properties": {
-					"id": {
-						"type": "number",
-						"deprecated": true,
-						"description": "Ignored: the path says which one changes. Deprecated: leave it out. Removed in a later major release.",
-						"format": "double"
-					},
 					"title": {
 						"type": "string"
 					},

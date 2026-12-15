@@ -132,7 +132,7 @@ describe('Movies over REST', () => {
         expect(res.body.error).toBe('IASN, IMDB ID or TMDB ID already exists')
     })
 
-    it('updates the movie in the path; a body id is optional and ignored (#233)', async () => {
+    it('updates the movie in the path, and refuses an id in the body (#233)', async () => {
         const { body: movie } = await create({ title: 'Arrival', rating: 6 })
 
         const withoutId = await request(app)
@@ -141,16 +141,13 @@ describe('Movies over REST', () => {
             .send({ rating: 7 })
         expect(withoutId.status, JSON.stringify(withoutId.body)).toBe(200)
 
-        const changed = await request(app)
+        // The path decides which one changes; the body's `id`, deprecated in
+        // 2.0, is refused since 3.0.
+        const withId = await request(app)
             .put(`/api/movies/${movie.id}`)
             .set(admin)
-            .send({ id: 999, rating: 8, status: 'COMPLETED' })
-        expect(changed.status).toBe(200)
-        expect(changed.body).toMatchObject({
-            id: movie.id,
-            rating: 8,
-            status: 'COMPLETED',
-        })
+            .send({ id: movie.id, rating: 8, status: 'COMPLETED' })
+        expect(withId.status).toBe(400)
     })
 
     it('clears a rating, its date and the review with null', async () => {
@@ -162,7 +159,7 @@ describe('Movies over REST', () => {
         const res = await request(app)
             .put(`/api/movies/${movie.id}`)
             .set(admin)
-            .send({ id: movie.id, rating: null, review: null })
+            .send({ rating: null, review: null })
         expect(res.body).toMatchObject({
             rating: null,
             ratedAt: null,

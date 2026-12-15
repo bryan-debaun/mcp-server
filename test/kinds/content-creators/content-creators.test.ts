@@ -88,7 +88,7 @@ describe('Content creators over REST', () => {
         expect((await create({ name: 'A', handle: '@a' })).status).toBe(400)
     })
 
-    it('updates the creator in the path; a body id is optional and ignored (#233)', async () => {
+    it('updates the creator in the path, and refuses an id in the body (#233)', async () => {
         const { body: creator } = await create({
             name: 'Veritasium',
             website: 'https://example.com',
@@ -99,15 +99,13 @@ describe('Content creators over REST', () => {
             .send({ description: 'Science' })
         expect(withoutId.status, JSON.stringify(withoutId.body)).toBe(200)
 
-        const changed = await request(app)
+        // The path decides which one changes; the body's `id`, deprecated in
+        // 2.0, is refused since 3.0.
+        const withId = await request(app)
             .put(`/api/content-creators/${creator.id}`)
             .set(admin)
-            .send({ id: 999, description: 'Science' })
-        expect(changed.body).toMatchObject({
-            id: creator.id,
-            description: 'Science',
-            website: 'https://example.com',
-        })
+            .send({ id: creator.id, description: 'Science' })
+        expect(withId.status).toBe(400)
     })
 
     it('lists under creators, searching name and description', async () => {

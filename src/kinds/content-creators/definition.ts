@@ -2,12 +2,11 @@
 // resource, and the REST request shapes (ADR 0011, #230).
 //
 // The REST shapes reproduce what TSOA published for
-// `ContentCreatorsController`; the PUT body's `id` is optional and deprecated
-// since #233.
+// `ContentCreatorsController`, less the `id` its PUT body carried (removed
+// in client 3.0, #233: the path decides).
 
 import { z } from 'zod'
 import '../../openapi/extend'
-import { deprecatedBodyId } from '../tsoa-contract'
 
 // ---------------------------------------------------------------------------
 // MCP tool inputs
@@ -70,7 +69,6 @@ export const CreateContentCreatorRequestSchema = z
 /** `PUT /api/content-creators/{id}`. The path decides which creator changes. */
 export const UpdateContentCreatorRequestSchema = z
     .object({
-        id: deprecatedBodyId(),
         name: z.string().optional(),
         description: z.string().optional(),
         website: z.string().optional(),
