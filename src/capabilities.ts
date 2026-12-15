@@ -68,7 +68,7 @@ export function resolveCapabilities(): Capability[] {
             name: 'writing',
             enabled: config.writing.enabled,
             requires:
-                'WRITING_REPO + WRITING_GITHUB_TOKEN (and MCP_API_KEY in production)',
+                'MANUSCRIPT_REPO + MANUSCRIPT_GITHUB_TOKEN (and MCP_API_KEY in production)',
             impact: 'the manuscript tools fail at call time',
         },
         {

@@ -79,7 +79,7 @@ were removed in #210, so it is no longer a secret this server uses.)
 | `INTERNAL_ADMIN_KEY` | No | Second factor on the service-role path | Rotate alongside the service-role key. |
 | `SPOTIFY_REFRESH_TOKEN` | Revocable, not time-boxed | Invalidated if the Spotify app's secret is regenerated | Re-run the auth flow in `docs/runbooks/spotify.md`. |
 | `SENTRY_DSN`, `ODDS_API_KEY`, `SENDGRID_API_KEY` | No | Vendor-revocable only | Set in Doppler, redeploy. |
-| `WRITING_GITHUB_TOKEN` | **Yes**, on the date chosen when it was made | Fine-grained, one repository, Contents read and write. `prd` only, never `dev` | Make a new token, set it, redeploy ([writing.md](runbooks/writing.md)). |
+| `MANUSCRIPT_GITHUB_TOKEN` | **Yes**, on the date chosen when it was made | Fine-grained, one repository, Contents read and write | Make a new token, set it in `dev` and `prd`, redeploy ([writing.md](runbooks/writing.md)). |
 | `TMDB_READ_ACCESS_TOKEN` | No | Read-only TMDB API token for movie lookups (#285) | Regenerate in TMDB's API settings, set in Doppler, redeploy. |
 | `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID` | The token, after 60 days unless refreshed. The server refreshes it and keeps the current one in the database, so this value is only the seed | Read-only `instagram_business_basic` token for one account, and that account's id (#286) | Issue a new token, set both in Doppler, restart: the server adopts it. See `docs/runbooks/instagram.md`. |
 | `TOKEN_ENCRYPTION_KEY` | No | Encrypts outside-account tokens stored in the database (#286) | Rotate together with a newly issued `INSTAGRAM_ACCESS_TOKEN`: the stored token can't be read with the new key. |

@@ -18,13 +18,16 @@ and reach `main` only when the author merges them.
 2. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new):
    - **Repository access:** only the manuscript repository.
    - **Permissions:** Contents, read and write. Nothing else (Metadata, read-only, is added by itself).
-3. Set both variables in the Render service's environment, and redeploy:
-   - `WRITING_REPO`: the repository, as `owner/name`
-   - `WRITING_GITHUB_TOKEN`: the token
+3. Set both variables in Doppler (`prd`, and `dev` for local runs), make sure
+   they reach the Render service, and redeploy:
+   - `MANUSCRIPT_REPO`: the repository, as `owner/name`
+   - `MANUSCRIPT_GITHUB_TOKEN`: the token
 
-   The token belongs in production's environment and nowhere else: not in this
-   repository, `.env.local`, or Doppler's `dev` config. If Doppler syncs to the
-   service, set them in `prd`, or the sync may drop them.
+   Never put the token in this repository. There is no test copy of the
+   manuscript: a local server with the `dev` values proposes to the real one.
+
+   The branch names are not configuration. They are constants in
+   `src/domain/writing/manuscript.ts`, so no setting can point a write at `main`.
 4. Check that `writing` is `true` under `capabilities` in `/healthz?deep=1`.
 
 In production the tools stay off unless `MCP_API_KEY` is set too: without it

@@ -112,7 +112,7 @@ Check `capabilities` in `/healthz?deep=1` and the boot logs
 |---|---|---|
 | Odds | Odds and event tools fail | `ODDS_API_KEY` unset |
 | Spotify | Playback routes error | [spotify.md](spotify.md) — re-run the OAuth flow |
-| Writing | Manuscript tools fail | [writing.md](writing.md) — `WRITING_REPO` or `WRITING_GITHUB_TOKEN` unset, or the token expired |
+| Writing | Manuscript tools fail | [writing.md](writing.md) — `MANUSCRIPT_REPO` or `MANUSCRIPT_GITHUB_TOKEN` unset, or the token expired |
 | Sentry | No error reports | `SENTRY_DSN` unset; errors only in Render logs |
 
 Note the capability check only catches an **unset** variable. A token that is

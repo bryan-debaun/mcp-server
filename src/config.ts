@@ -180,13 +180,13 @@ const envSchema = z.object({
     // ── Writing ───────────────────────────────────────────────────────────
     // The author's private manuscript repository (`owner/name`) and a
     // fine-grained token for it alone: Contents, read and write.
-    WRITING_REPO: z
+    MANUSCRIPT_REPO: z
         .string()
         .optional()
         .refine((repo) => !repo || /^[\w.-]+\/[\w.-]+$/.test(repo), {
-            message: 'WRITING_REPO must be owner/name',
+            message: 'MANUSCRIPT_REPO must be owner/name',
         }),
-    WRITING_GITHUB_TOKEN: z.string().optional(),
+    MANUSCRIPT_GITHUB_TOKEN: z.string().optional(),
 
     // ── OAuth Protected Resource Metadata (RFC 9728, #152) ────────────────
     // Public origin of this deployment. Pin it in production so the advertised
@@ -429,10 +429,10 @@ export const config = {
     // The manuscript tools. They serve private text, and without a gateway key
     // `/mcp` is open to anyone, so in production they need the key as well.
     writing: {
-        repository: env.WRITING_REPO,
-        token: env.WRITING_GITHUB_TOKEN,
+        repository: env.MANUSCRIPT_REPO,
+        token: env.MANUSCRIPT_GITHUB_TOKEN,
         enabled:
-            Boolean(env.WRITING_REPO && env.WRITING_GITHUB_TOKEN) &&
+            Boolean(env.MANUSCRIPT_REPO && env.MANUSCRIPT_GITHUB_TOKEN) &&
             (env.NODE_ENV !== 'production' || Boolean(env.MCP_API_KEY)),
     },
 

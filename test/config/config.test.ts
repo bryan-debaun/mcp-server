@@ -163,8 +163,8 @@ describe('writing', () => {
     const enabledWith = async (env: Record<string, string>) => {
         vi.resetModules()
         for (const name of [
-            'WRITING_REPO',
-            'WRITING_GITHUB_TOKEN',
+            'MANUSCRIPT_REPO',
+            'MANUSCRIPT_GITHUB_TOKEN',
             'MCP_API_KEY',
         ]) {
             vi.stubEnv(name, env[name] ?? '')
@@ -173,12 +173,12 @@ describe('writing', () => {
         return (await import('../../src/config')).config.writing.enabled
     }
 
-    const configured = { WRITING_REPO: 'a/b', WRITING_GITHUB_TOKEN: 't' }
+    const configured = { MANUSCRIPT_REPO: 'a/b', MANUSCRIPT_GITHUB_TOKEN: 't' }
 
     it('needs the repository and the token', async () => {
         expect(await enabledWith(configured)).toBe(true)
-        expect(await enabledWith({ WRITING_REPO: 'a/b' })).toBe(false)
-        expect(await enabledWith({ WRITING_GITHUB_TOKEN: 't' })).toBe(false)
+        expect(await enabledWith({ MANUSCRIPT_REPO: 'a/b' })).toBe(false)
+        expect(await enabledWith({ MANUSCRIPT_GITHUB_TOKEN: 't' })).toBe(false)
     })
 
     it('stays off in production while /mcp is open to anyone', async () => {
