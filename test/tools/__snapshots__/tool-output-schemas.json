@@ -377,6 +377,59 @@
     }
   },
   {
+    "name": "build-parlay",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "legCount": {
+          "type": "number"
+        },
+        "combinedDecimal": {
+          "type": "number"
+        },
+        "combinedAmerican": {
+          "type": "number"
+        },
+        "impliedProb": {
+          "type": "number"
+        },
+        "fairProb": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ev": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "edgePct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "caveat": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "legCount",
+        "combinedDecimal",
+        "combinedAmerican",
+        "impliedProb",
+        "fairProb",
+        "ev",
+        "edgePct",
+        "caveat"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
     "name": "create-album",
     "outputSchema": {
       "type": "object",
@@ -2222,6 +2275,176 @@
     }
   },
   {
+    "name": "devig",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "impliedProbs": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "fairProbs": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "holdPct": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "impliedProbs",
+        "fairProbs",
+        "holdPct"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "find-arbitrage",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "arbitrage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "market": {
+                "type": "string"
+              },
+              "isArb": {
+                "type": "boolean"
+              },
+              "sumImplied": {
+                "type": "number"
+              },
+              "profitPct": {
+                "type": "number"
+              },
+              "stakes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "stakeFraction": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "stakeFraction"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "event",
+              "market",
+              "isArb",
+              "sumImplied",
+              "profitPct",
+              "stakes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "arbitrage",
+        "note"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "find-positive-ev",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "threshold": {
+          "type": "number"
+        },
+        "count": {
+          "type": "number"
+        },
+        "opportunities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "market": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string"
+              },
+              "book": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number"
+              },
+              "fairProb": {
+                "type": "number"
+              },
+              "ev": {
+                "type": "number"
+              },
+              "edgePct": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "event",
+              "market",
+              "outcome",
+              "book",
+              "price",
+              "fairProb",
+              "ev",
+              "edgePct"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "threshold",
+        "count",
+        "opportunities",
+        "note"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
     "name": "get-album",
     "outputSchema": {
       "type": "object",
@@ -2928,6 +3151,101 @@
     }
   },
   {
+    "name": "get-odds",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "eventId": {
+                "type": "string"
+              },
+              "commenceTime": {
+                "type": "string"
+              },
+              "matchup": {
+                "type": "string"
+              },
+              "books": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "book": {
+                      "type": "string"
+                    },
+                    "markets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "market": {
+                            "type": "string"
+                          },
+                          "outcomes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "number"
+                                },
+                                "point": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "price"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "market",
+                          "outcomes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "book",
+                    "markets"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "eventId",
+              "commenceTime",
+              "matchup",
+              "books"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "count",
+        "events"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
     "name": "get-resume",
     "outputSchema": {
       "type": "object",
@@ -3064,6 +3382,101 @@
         "status",
         "downloadCount",
         "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "get-scores",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "sport_key": {
+                "type": "string"
+              },
+              "sport_title": {
+                "type": "string"
+              },
+              "commence_time": {
+                "type": "string"
+              },
+              "home_team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "away_team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "completed": {
+                "type": "boolean"
+              },
+              "scores": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "score"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last_update": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "sport_key",
+              "commence_time",
+              "home_team",
+              "away_team",
+              "completed",
+              "scores",
+              "last_update"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "count",
+        "scores"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": {}
@@ -4041,6 +4454,63 @@
     }
   },
   {
+    "name": "list-events",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "sport_key": {
+                "type": "string"
+              },
+              "sport_title": {
+                "type": "string"
+              },
+              "commence_time": {
+                "type": "string"
+              },
+              "home_team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "away_team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "sport_key",
+              "commence_time",
+              "home_team",
+              "away_team"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "count",
+        "events"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
     "name": "list-movies",
     "outputSchema": {
       "type": "object",
@@ -4404,6 +4874,58 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-sports",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "sports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "has_outcomes": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "key",
+              "group",
+              "title",
+              "description",
+              "active",
+              "has_outcomes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "count",
+        "sports"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
     }
   },
   {

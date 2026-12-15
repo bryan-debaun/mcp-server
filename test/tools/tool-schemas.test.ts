@@ -28,21 +28,6 @@ import { registerTools } from '../../src/tools/index'
  * tool declares an output schema, which the SDK checks each result against.
  */
 const WITHOUT_OUTPUT_SCHEMA: Record<string, string> = {
-    'build-parlay':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
-    devig: 'not backed by the database: The Odds API and pure odds math, a follow-up',
-    'find-arbitrage':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
-    'find-positive-ev':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
-    'get-odds':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
-    'get-scores':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
-    'list-events':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
-    'list-sports':
-        'not backed by the database: The Odds API and pure odds math, a follow-up',
     'lookup-title':
         'its draft is a different object for each kind; an output schema is one object',
     'prepare-bet-slip': 'computes a slip from its input; nothing is stored',

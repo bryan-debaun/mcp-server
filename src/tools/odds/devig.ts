@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { DevigResultSchema } from '../../odds/definition'
 import { devig } from './odds-math'
 import { registerOddsTool } from './register'
 import { DevigInputSchema } from './schemas'
@@ -9,6 +10,7 @@ const config = {
     description:
         'Strip the vig from a market: fair implied probabilities + the book hold (no API)',
     inputSchema: DevigInputSchema,
+    outputSchema: DevigResultSchema.loose(),
 }
 
 export function registerDevigTool(server: McpServer): void {
