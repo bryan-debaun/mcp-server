@@ -16,7 +16,7 @@ No rows means the migration's guard will pass. Fix any rows it returns by hand b
 
 ## If the migration fails on deploy
 
-Postgres runs the whole migration as one transaction, so a failure leaves the schema exactly as it was. The container exits rather than start against a half-migrated database (`scripts/docker-entrypoint.sh`), and Render keeps the previous deploy running.
+**Don't assume a failure changed nothing.** Prisma doesn't run a migration as one transaction: the statements before the failing one stay applied (seen on 2026-12-15 with `20261220120000_drop_legacy_catalog`, see [catalog-contract.md](catalog-contract.md)). Check what is there before retrying, and write a retried migration so it can run again from wherever the failure left it (`IF EXISTS`, `IF NOT EXISTS`). The container exits rather than start against a half-migrated database (`scripts/docker-entrypoint.sh`), and Render keeps the previous deploy running.
 
 Prisma records the attempt as failed, and refuses later deploys until you clear it:
 
