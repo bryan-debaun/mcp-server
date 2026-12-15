@@ -37,22 +37,15 @@ export function toPlatform(input: string): Platform {
 }
 
 /**
- * A game's platforms from `platforms`, the singular `platform` (deprecated,
- * #233), or both: merged, without repeats, in `PLATFORMS` order, so the first
- * is the same every time. `undefined` when neither was given; a
- * `ValidationError` when they come to nothing (`platforms: []`).
+ * A game's platforms, without repeats, in `PLATFORMS` order. `undefined` when
+ * none were given; a `ValidationError` when they come to nothing
+ * (`platforms: []`).
  */
 export function toPlatforms(
     platforms: readonly string[] | undefined,
-    platform: string | undefined,
 ): Platform[] | undefined {
-    if (platforms === undefined && platform === undefined) return undefined
-    const given = new Set(
-        [
-            ...(platforms ?? []),
-            ...(platform === undefined ? [] : [platform]),
-        ].map(toPlatform),
-    )
+    if (platforms === undefined) return undefined
+    const given = new Set(platforms.map(toPlatform))
     if (given.size === 0) {
         throw new ValidationError('Invalid platforms: at least one is required')
     }
@@ -66,8 +59,6 @@ export interface VideoGame extends SeriesPlacement {
     description: string | null
     /** Where it's played, in `PLATFORMS` order; never empty. */
     platforms: Platform[]
-    /** The first of `platforms`. Deprecated: removed from the API in #233. */
-    platform: Platform
     igdbId: string | null
     releasedAt: Date | null
     status: ItemStatus
@@ -83,8 +74,6 @@ export interface VideoGameDraft extends SeriesPlacement {
     title: string
     description: string | null
     platforms: Platform[]
-    /** Always `platforms[0]`, for the deprecated API field (#233). */
-    platform: Platform
     igdbId: string | null
     releasedAt: Date | null
     status: ItemStatus
@@ -115,8 +104,6 @@ export interface VideoGameChanges extends SeriesPlacementChanges {
     title?: string
     description?: string | null
     platforms?: string[]
-    /** Deprecated (#233): merged into `platforms`. */
-    platform?: string
     igdbId?: string | null
     releasedAt?: Date | null
     status?: ItemStatus
@@ -139,16 +126,15 @@ export function draftVideoGame(
     input: VideoGameChanges,
     now: Date,
 ): VideoGameDraft {
-    const platforms = toPlatforms(input.platforms, input.platform)
+    const platforms = toPlatforms(input.platforms)
     if (platforms === undefined) {
-        throw new ValidationError('Invalid platform: required')
+        throw new ValidationError('Invalid platforms: required')
     }
     const rated = ratingChange(input.rating, now)
     return {
         title: checkTitle(input.title),
         description: input.description ?? null,
         platforms,
-        platform: platforms[0],
         igdbId: input.igdbId ?? null,
         releasedAt: toReleaseDate(input.releasedAt),
         status: input.status ?? 'NOT_STARTED',
@@ -170,12 +156,9 @@ export function patchVideoGame(
     }
     if (input.title !== undefined) patch.title = checkTitle(input.title)
     if (input.description !== undefined) patch.description = input.description
-    // Either replaces the whole set, as `platform` always has.
-    const platforms = toPlatforms(input.platforms, input.platform)
-    if (platforms !== undefined) {
-        patch.platforms = platforms
-        patch.platform = platforms[0]
-    }
+    // Replaces the whole set.
+    const platforms = toPlatforms(input.platforms)
+    if (platforms !== undefined) patch.platforms = platforms
     if (input.igdbId !== undefined) patch.igdbId = input.igdbId
     if (input.releasedAt !== undefined) {
         patch.releasedAt = toReleaseDate(input.releasedAt)

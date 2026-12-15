@@ -1,34 +1,24 @@
-// Request fields as TSOA published them for the catalog controllers, which
-// the kinds moved onto the factory reproduce so the spec doesn't move (#219,
-// #229, #230). Candidates for ADR 0011's contract change (#233).
+// What TSOA published for the catalog controllers, which the kinds moved onto
+// the factory reproduce (#219, #229, #230): the route docs, and the `id` its
+// PUT bodies required. The rating fields it published went with the contract
+// change (#233); the kinds share `src/tools/db/rating.ts` now.
 
 import { z } from 'zod'
 import '../openapi/extend'
 import type { KindDocs } from './resource-kind'
 
-/** `rating` and `review` on a create body. */
-export const TsoaCreateRatingFields = {
-    rating: z
-        .number()
-        .optional()
-        .describe(
-            'Your rating, a whole number from 1 to 10. Checked by the server (#227).',
-        ),
-    review: z.string().optional().describe('Your review text.'),
-}
-
-/** `rating` and `review` on an update body; `null` clears them. */
-export const TsoaUpdateRatingFields = {
-    rating: z.number().nullable().optional().describe(
-        // The line break is TSOA's, from the JSDoc it was generated from.
-        'Your rating, a whole number from 1 to 10. `null` clears it. Checked\nby the server (#227).',
-    ),
-    review: z
-        .string()
-        .nullable()
-        .optional()
-        .describe('Your review text. `null` clears it.'),
-}
+/**
+ * The `id` TSOA required in a PUT body. The path has always decided which
+ * row changes, so the body's is ignored. Optional and deprecated since #233;
+ * it goes in a later major release, once the website stops sending it
+ * (docs/api-deprecation.md).
+ */
+export const deprecatedBodyId = () =>
+    z.number().optional().openapi({
+        deprecated: true,
+        description:
+            'Ignored: the path says which one changes. Deprecated: leave it out. Removed in a later major release.',
+    })
 
 /**
  * The route docs a TSOA catalog controller published: the same summaries,

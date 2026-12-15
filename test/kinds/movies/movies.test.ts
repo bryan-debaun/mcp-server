@@ -132,14 +132,14 @@ describe('Movies over REST', () => {
         expect(res.body.error).toBe('IASN, IMDB ID or TMDB ID already exists')
     })
 
-    it('updates the movie in the path; the body must carry an id, as published', async () => {
+    it('updates the movie in the path; a body id is optional and ignored (#233)', async () => {
         const { body: movie } = await create({ title: 'Arrival', rating: 6 })
 
         const withoutId = await request(app)
             .put(`/api/movies/${movie.id}`)
             .set(admin)
             .send({ rating: 7 })
-        expect(withoutId.status).toBe(400)
+        expect(withoutId.status, JSON.stringify(withoutId.body)).toBe(200)
 
         const changed = await request(app)
             .put(`/api/movies/${movie.id}`)

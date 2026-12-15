@@ -6,6 +6,8 @@ import { z } from 'zod'
 import '../../openapi/extend'
 import {
     CreateRatingInputFields,
+    MinRatingField,
+    ShownRatingSchema,
     UpdateRatingInputFields,
 } from '../../tools/db/rating'
 import { ItemStatusSchema } from '../books/definition'
@@ -86,7 +88,7 @@ export const AlbumFilterInput = {
         .optional()
         .describe('Only albums crediting this artist'),
     albumType: optionalAlbumType,
-    minRating: z.number().optional().describe('Minimum rating (1-10)'),
+    minRating: MinRatingField,
     search: z.string().optional().describe('Search in title and description'),
     status: optionalStatus,
 }
@@ -105,10 +107,9 @@ const albumFields = {
     coverUrl: z.string().optional(),
     releasedAt: z.string().optional(),
     status: ItemStatusSchema,
-    rating: z
-        .number()
-        .nullable()
-        .describe('The newest rating given in its reviews'),
+    rating: ShownRatingSchema.describe(
+        'The newest rating given in its reviews',
+    ),
     review: z
         .string()
         .nullable()

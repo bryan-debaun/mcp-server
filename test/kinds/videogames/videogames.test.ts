@@ -77,10 +77,10 @@ const update = (id: number, body: object) =>
         .send({ id, ...body })
 
 describe('Video games over REST', () => {
-    it('creates a game, accepting the platform in any case', async () => {
+    it('creates a game', async () => {
         const res = await create({
             title: 'Outer Wilds',
-            platform: 'pc',
+            platforms: ['PC'],
             status: 'Completed',
             rating: 9,
             review: 'Loved it',
@@ -90,7 +90,6 @@ describe('Video games over REST', () => {
             id: 1,
             title: 'Outer Wilds',
             platforms: ['PC'],
-            platform: 'PC',
             status: 'COMPLETED',
             statusLabel: 'Completed',
             createdAt: NOW.toISOString(),
@@ -101,33 +100,32 @@ describe('Video games over REST', () => {
         })
     })
 
-    it('requires a known platform', async () => {
+    it('requires its platforms', async () => {
         expect((await create({ title: 'Outer Wilds' })).status).toBe(400)
-        const unknown = await create({ title: 'Outer Wilds', platform: 'Wii' })
-        expect(unknown.status).toBe(400)
-        expect(unknown.body.error).toMatch(/Invalid platform/)
     })
 
     describe('platforms (#233)', () => {
-        it('takes the set, in a fixed order, and shows the first as platform', async () => {
+        it('takes the set, in a fixed order', async () => {
             const res = await create({
                 title: 'Hades',
                 platforms: ['PC', 'PlayStation'],
             })
             expect(res.status, JSON.stringify(res.body)).toBe(201)
-            expect(res.body).toMatchObject({
-                platforms: ['PlayStation', 'PC'],
-                platform: 'PlayStation',
-            })
+            expect(res.body.platforms).toEqual(['PlayStation', 'PC'])
+            expect(res.body).not.toHaveProperty('platform')
         })
 
-        it('merges the deprecated platform into platforms, without repeats', async () => {
-            const res = await create({
+        it('refuses the singular platform, removed in 2.0', async () => {
+            const { body: game } = await create({
                 title: 'Hades',
-                platform: 'pc',
-                platforms: ['Xbox', 'PC'],
+                platforms: ['PC'],
             })
-            expect(res.body.platforms).toEqual(['Xbox', 'PC'])
+            expect(
+                (await create({ title: 'Hades', platform: 'PC' })).status,
+            ).toBe(400)
+            expect((await update(game.id, { platform: 'Xbox' })).status).toBe(
+                400,
+            )
         })
 
         it('refuses an empty set or an unknown platform in it', async () => {
@@ -139,18 +137,15 @@ describe('Video games over REST', () => {
             ).toBe(400)
         })
 
-        it('replaces the set on update, from either field', async () => {
+        it('replaces the set on update', async () => {
             const { body: game } = await create({
                 title: 'Hades',
                 platforms: ['PlayStation', 'PC'],
             })
             const both = await update(game.id, { platforms: ['Xbox', 'PC'] })
             expect(both.body.platforms).toEqual(['Xbox', 'PC'])
-            const one = await update(game.id, { platform: 'PlayStation' })
-            expect(one.body).toMatchObject({
-                platforms: ['PlayStation'],
-                platform: 'PlayStation',
-            })
+            const one = await update(game.id, { platforms: ['PlayStation'] })
+            expect(one.body.platforms).toEqual(['PlayStation'])
             const untouched = await update(game.id, { title: 'Hades II' })
             expect(untouched.body.platforms).toEqual(['PlayStation'])
         })
@@ -168,8 +163,15 @@ describe('Video games over REST', () => {
     it.each([0, 11, 2.5])(
         'rejects a rating of %s on create and update',
         async (rating) => {
-            const { body: game } = await create({ title: 'A', platform: 'PC' })
-            const created = await create({ title: 'B', platform: 'PC', rating })
+            const { body: game } = await create({
+                title: 'A',
+                platforms: ['PC'],
+            })
+            const created = await create({
+                title: 'B',
+                platforms: ['PC'],
+                rating,
+            })
             const updated = await update(game.id, { rating })
             expect(created.status).toBe(400)
             expect(updated.status).toBe(400)
@@ -178,7 +180,7 @@ describe('Video games over REST', () => {
     )
 
     it('changes a rating on update, and clears it with null', async () => {
-        const { body: game } = await create({ title: 'A', platform: 'PC' })
+        const { body: game } = await create({ title: 'A', platforms: ['PC'] })
         const rated = await update(game.id, { rating: 6, review: 'Fine' })
         expect(rated.body).toMatchObject({
             rating: 6,
@@ -196,7 +198,7 @@ describe('Video games over REST', () => {
     it('leaves the rating alone on an update that does not mention it', async () => {
         const { body: game } = await create({
             title: 'A',
-            platform: 'PC',
+            platforms: ['PC'],
             rating: 7,
         })
         const renamed = await update(game.id, { title: 'Renamed' })
@@ -204,9 +206,9 @@ describe('Video games over REST', () => {
     })
 
     it('lists under videoGames, filtering by platform and minRating', async () => {
-        await create({ title: 'Halo', platform: 'Xbox', rating: 8 })
-        await create({ title: 'Forza', platform: 'Xbox', rating: 3 })
-        await create({ title: 'Doom', platform: 'PC', rating: 9 })
+        await create({ title: 'Halo', platforms: ['Xbox'], rating: 8 })
+        await create({ title: 'Forza', platforms: ['Xbox'], rating: 3 })
+        await create({ title: 'Doom', platforms: ['PC'], rating: 9 })
 
         const res = await read('/api/videogames?platform=Xbox&minRating=7')
         expect(res.status, JSON.stringify(res.body)).toBe(200)
@@ -219,8 +221,12 @@ describe('Video games over REST', () => {
     })
 
     it('answers a duplicate IGDB id with 400', async () => {
-        await create({ title: 'A', platform: 'PC', igdbId: '1234' })
-        const res = await create({ title: 'B', platform: 'PC', igdbId: '1234' })
+        await create({ title: 'A', platforms: ['PC'], igdbId: '1234' })
+        const res = await create({
+            title: 'B',
+            platforms: ['PC'],
+            igdbId: '1234',
+        })
         expect(res.status).toBe(400)
         expect(res.body.error).toBe('IGDB ID already exists')
     })
@@ -232,7 +238,7 @@ describe('Video games over REST', () => {
     })
 
     it('deletes a game', async () => {
-        const { body: game } = await create({ title: 'A', platform: 'PC' })
+        const { body: game } = await create({ title: 'A', platforms: ['PC'] })
         const res = await request(app)
             .delete(`/api/videogames/${game.id}`)
             .set(admin)
@@ -266,7 +272,11 @@ describe('Video games over MCP', () => {
     it('creates a game and normalises its status', async () => {
         const result = await tools()
             .get('create-videogame')!
-            .handler({ title: 'My Game', platform: 'PC', status: 'Completed' })
+            .handler({
+                title: 'My Game',
+                platforms: ['PC'],
+                status: 'Completed',
+            })
         expect(result.structuredContent).toMatchObject({
             title: 'My Game',
             status: 'COMPLETED',
@@ -276,14 +286,16 @@ describe('Video games over MCP', () => {
     it('rejects an out-of-range rating without writing', async () => {
         const result = await tools()
             .get('create-videogame')!
-            .handler({ title: 'A', platform: 'PC', rating: 11 })
+            .handler({ title: 'A', platforms: ['PC'], rating: 11 })
         expect(result.isError).toBe(true)
         expect(await repo.list({}, { limit: 50, offset: 0 })).toEqual([])
     })
 
     it('lists under videoGames and returns a deleted game under game', async () => {
         const t = tools()
-        await t.get('create-videogame')!.handler({ title: 'A', platform: 'PC' })
+        await t
+            .get('create-videogame')!
+            .handler({ title: 'A', platforms: ['PC'] })
         const listed = await t.get('list-videogames')!.handler({ minRating: 1 })
         expect(listed.structuredContent).toMatchObject({
             videoGames: [],

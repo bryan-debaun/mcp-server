@@ -207,11 +207,18 @@ describe('Books routes (Zod-first, #218; repository-backed, #228)', () => {
         await seedBook({ title: 'Unread' })
 
         const res = await read(
-            '/api/books?limit=10&offset=0&minRating=7.5&status=COMPLETED',
+            '/api/books?limit=10&offset=0&minRating=6&status=COMPLETED',
         )
         expect(res.status).toBe(200)
         expect(res.body).toMatchObject({ total: 1, limit: 10, offset: 0 })
         expect(res.body.books.map((b: any) => b.title)).toEqual(['High'])
+
+        // A rating is a whole number from 1 to 10, and so is the filter (#233).
+        for (const minRating of ['7.5', '0', '11']) {
+            expect(
+                (await read(`/api/books?minRating=${minRating}`)).status,
+            ).toBe(400)
+        }
     })
 
     it('counts every match, not just the page, for paging (#275)', async () => {

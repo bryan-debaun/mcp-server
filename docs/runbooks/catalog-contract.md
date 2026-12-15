@@ -79,8 +79,31 @@ UNION ALL
  JOIN "Book" b ON b.id = ba."bookId");
 ```
 
-Content creators aren't on this list. They're still written to both shapes until step 4, and `test/integration/catalog-integrity.test.ts` keeps checking them.
+Content creators weren't on this list: step 3 still wrote them to both shapes. They're checked before step 4.
 
-## After step 3
+## Before deploying step 4
 
-The old columns' `NOT NULL`s are relaxed (`20261219120000_relax_legacy_columns`). New rows leave them empty, and existing rows keep whatever they held when step 3 deployed. Nothing reads them. The drop migration comes after step 4, once no running revision knows these columns.
+Step 4 (client 2.0) stops writing the old `ContentCreator` table and addresses content creators by `Creator.id`, so the old table and `Creator.legacyContentCreatorId` drift from then on. Run this **read-only** against production first; an empty result is a pass:
+
+```sql
+SELECT cc.id, 'content creator without its creator' AS problem
+FROM "ContentCreator" cc
+LEFT JOIN "Creator" c ON c."legacyContentCreatorId" = cc.id
+LEFT JOIN "CreatorRole" r ON r."creatorId" = c.id AND r.role = 'CONTENT_CREATOR'
+WHERE r."creatorId" IS NULL
+   OR c.name IS DISTINCT FROM cc.name
+   OR c.bio IS DISTINCT FROM cc.description
+   OR c.website IS DISTINCT FROM cc.website
+UNION ALL
+SELECT r."creatorId", 'content-creator creator without its old row'
+FROM "CreatorRole" r JOIN "Creator" c ON c.id = r."creatorId"
+WHERE r.role = 'CONTENT_CREATOR'
+  AND NOT EXISTS (SELECT 1 FROM "ContentCreator" cc
+                  WHERE cc.id = c."legacyContentCreatorId");
+```
+
+The ids change value, which no schema diff can see: a URL or bookmark holding an old content-creator id stops resolving (decided on #233: they 404, with no redirect).
+
+## After step 4: the drop
+
+The old columns' `NOT NULL`s were relaxed in step 3 (`20261219120000_relax_legacy_columns`). New rows leave them empty, existing rows keep whatever they held when each step deployed, and nothing reads them. Once step 4 is live, no running revision knows the old shape, so a later release can drop it: the per-kind columns and their indexes, the `Author`, `BookAuthor` and `ContentCreator` tables, and `Creator.legacyContentCreatorId`. Take a `pnpm db:snapshot` first, since the drop can't be undone from the old tables.

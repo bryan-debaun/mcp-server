@@ -209,11 +209,13 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number"
+          "description": "Your rating, a whole number from 1 to 10",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "review": {
-          "description": "Your review text (optional)",
+          "description": "Your review text",
           "type": "string"
         },
         "artistIds": {
@@ -498,11 +500,13 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number"
+          "description": "Your rating, a whole number from 1 to 10",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "review": {
-          "description": "Your review text (optional)",
+          "description": "Your review text",
           "type": "string"
         },
         "seriesId": {
@@ -592,11 +596,13 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number"
+          "description": "Your rating, a whole number from 1 to 10",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "review": {
-          "description": "Your review text (optional)",
+          "description": "Your review text",
           "type": "string"
         },
         "seriesId": {
@@ -682,7 +688,6 @@
           "description": "Video game title"
         },
         "platforms": {
-          "description": "Platforms the game is played on (one or more; required unless `platform` is given)",
           "minItems": 1,
           "type": "array",
           "items": {
@@ -692,16 +697,8 @@
               "Xbox",
               "PC"
             ]
-          }
-        },
-        "platform": {
-          "description": "One platform (PlayStation, Xbox, PC). Deprecated: use `platforms`. Removed in the next major release (#233).",
-          "type": "string",
-          "enum": [
-            "PlayStation",
-            "Xbox",
-            "PC"
-          ]
+          },
+          "description": "Platforms the game is played on (one or more)"
         },
         "status": {
           "description": "Status",
@@ -725,11 +722,13 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers, optional)",
-          "type": "number"
+          "description": "Your rating, a whole number from 1 to 10",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "review": {
-          "description": "Your review text (optional)",
+          "description": "Your review text",
           "type": "string"
         },
         "seriesId": {
@@ -742,7 +741,8 @@
         }
       },
       "required": [
-        "title"
+        "title",
+        "platforms"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
@@ -1348,8 +1348,10 @@
           ]
         },
         "minRating": {
-          "description": "Minimum rating (1-10)",
-          "type": "number"
+          "description": "Only those whose newest rating is at least this (a whole number from 1 to 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "search": {
           "description": "Search in title and description",
@@ -1521,8 +1523,10 @@
           "type": "number"
         },
         "minRating": {
-          "description": "Minimum average rating (1-10)",
-          "type": "number"
+          "description": "Only those whose newest rating is at least this (a whole number from 1 to 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "search": {
           "description": "Search in title and description",
@@ -1600,8 +1604,10 @@
       "type": "object",
       "properties": {
         "minRating": {
-          "description": "Minimum average rating (1-10)",
-          "type": "number"
+          "description": "Only those whose newest rating is at least this (a whole number from 1 to 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "search": {
           "description": "Search in title and description",
@@ -1771,8 +1777,10 @@
           ]
         },
         "minRating": {
-          "description": "Minimum average rating (1-10)",
-          "type": "number"
+          "description": "Only those whose newest rating is at least this (a whole number from 1 to 10)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         },
         "search": {
           "description": "Search in title and description",
@@ -2092,14 +2100,20 @@
           ]
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers); null clears it",
-          "type": [
-            "number",
-            "null"
+          "description": "Your rating, a whole number from 1 to 10. `null` clears it",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
-          "description": "Your review text; null clears it",
+          "description": "Your review text. `null` clears it",
           "type": [
             "string",
             "null"
@@ -2395,14 +2409,20 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers); null clears it",
-          "type": [
-            "number",
-            "null"
+          "description": "Your rating, a whole number from 1 to 10. `null` clears it",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
-          "description": "Your review text; null clears it",
+          "description": "Your review text. `null` clears it",
           "type": [
             "string",
             "null"
@@ -2517,14 +2537,20 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers); null clears it",
-          "type": [
-            "number",
-            "null"
+          "description": "Your rating, a whole number from 1 to 10. `null` clears it",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
-          "description": "Your review text; null clears it",
+          "description": "Your review text. `null` clears it",
           "type": [
             "string",
             "null"
@@ -2737,15 +2763,6 @@
             ]
           }
         },
-        "platform": {
-          "description": "One platform (PlayStation, Xbox, PC). Deprecated: use `platforms`. Removed in the next major release (#233).",
-          "type": "string",
-          "enum": [
-            "PlayStation",
-            "Xbox",
-            "PC"
-          ]
-        },
         "igdbId": {
           "description": "IGDB ID (optional, unique)",
           "type": "string"
@@ -2755,14 +2772,20 @@
           "type": "string"
         },
         "rating": {
-          "description": "Your rating (1-10, whole numbers); null clears it",
-          "type": [
-            "number",
-            "null"
+          "description": "Your rating, a whole number from 1 to 10. `null` clears it",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "review": {
-          "description": "Your review text; null clears it",
+          "description": "Your review text. `null` clears it",
           "type": [
             "string",
             "null"

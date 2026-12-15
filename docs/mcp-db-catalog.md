@@ -351,7 +351,7 @@ List video games with optional filters (platform, search).
 
 ### `get-videogame`, `create-videogame`, `update-videogame`, `delete-videogame`
 
-CRUD tools for video games. A game has one or more `platforms` (PlayStation|Xbox|PC), returned in that order; `create-videogame` needs at least one, and `update-videogame` replaces the set. The singular `platform` is deprecated (#233, [api-deprecation.md](api-deprecation.md)): it is still accepted, merged into `platforms`, and returned as the first of them, until the next major release. Both support `igdbId`.
+CRUD tools for video games. A game has one or more `platforms` (PlayStation|Xbox|PC), returned in that order; `create-videogame` needs at least one, and `update-videogame` replaces the set. The singular `platform`, deprecated in client 1.15, was removed in 2.0 (#233, [api-deprecation.md](api-deprecation.md)); `list-videogames` still filters by one `platform`. Both support `igdbId`.
 
 ---
 
@@ -395,7 +395,7 @@ List content creators with optional search and pagination.
 
 ### `get-content-creator`, `create-content-creator`, `update-content-creator`, `delete-content-creator`
 
-CRUD tools for `ContentCreator` including `description` and `website` fields.
+CRUD tools for content creators, with `description` and `website` fields. A content creator is a `Creator` with the content-creator role, and its id is the creator's id since client 2.0 (#233); ids from before then no longer resolve.
 
 **Parameters:**
 

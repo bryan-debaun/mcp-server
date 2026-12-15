@@ -21,8 +21,8 @@ params:query {
   ~albumType: SINGLE
   ~albumType: COMPILATION
   ~albumType: LIVE
-  @description('Minimum rating (1-10)')
-  ~minRating: 
+  @description('Only those whose newest rating is at least this (a whole number from 1 to 10)')
+  ~minRating: 1
   @description('Search in title and description')
   ~search: 
   ~status: NOT_STARTED
@@ -62,7 +62,7 @@ example {
       ~albumType: SINGLE
       ~albumType: COMPILATION
       ~albumType: LIVE
-      ~minRating: 
+      ~minRating: 1
       ~search: 
       ~status: NOT_STARTED
       ~status: IN_PROGRESS

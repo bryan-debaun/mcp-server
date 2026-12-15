@@ -37,13 +37,7 @@ import {
 /** Turn loose input into the domain's terms. Only present fields are copied. */
 function changesFrom(input: KindInput): VideoGameChanges {
     const changes: VideoGameChanges = placementChanges(input)
-    for (const field of [
-        'title',
-        'description',
-        'platform',
-        'igdbId',
-        'review',
-    ] as const) {
+    for (const field of ['title', 'description', 'igdbId', 'review'] as const) {
         if (input[field] !== undefined) {
             changes[field] = input[field] as string
         }
@@ -75,7 +69,6 @@ function toVideoGameResource(game: VideoGame) {
         statusLabel: itemStatusLabel(game.status),
         ...(game.description !== null && { description: game.description }),
         platforms: game.platforms,
-        platform: game.platform,
         ...(game.igdbId !== null && { igdbId: game.igdbId }),
         ...(game.releasedAt !== null && {
             releasedAt: game.releasedAt.toISOString(),
