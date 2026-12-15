@@ -455,7 +455,9 @@ Delete a rating. Users can only delete their own ratings unless they're an admin
 
 ## Results
 
-A tool that succeeds returns its value twice: as JSON text, and as `structuredContent` matching the tool's advertised `outputSchema` (#206). Every tool declares one except the odds tools, `prepare-bet-slip` and `lookup-title` (whose draft is a different object for each kind). The schemas are the REST contract's response schemas, open to added fields.
+A tool that succeeds returns its value twice: as JSON text, and as `structuredContent` matching the tool's advertised `outputSchema` (#206). Every tool declares one except `prepare-bet-slip` and `lookup-title` (whose draft is a different object for each kind). The schemas are the REST contract's response schemas, open to added fields.
+
+The odds tools (#293) use their routes' response schemas from `src/odds/definition.ts`. Each result is parsed through its schema before it's returned, so a field The Odds API adds is dropped rather than failing the call. `get-odds` always returns `{ count, events }`: with an `eventId`, that's a list of one.
 
 `list-users` returns `{ users: [...] }` (structured content is an object), and `get-user` takes the profile's string `id` or an `email`.
 

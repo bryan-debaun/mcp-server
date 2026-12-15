@@ -12,7 +12,7 @@ Set `ODDS_API_KEY` (free tier at the-odds-api.com). When unset, the API-backed t
 |------|------|---------|
 | `list-sports` | yes | In-season sports + their keys (e.g. `basketball_nba`) |
 | `list-events` | yes | Upcoming events for a sport |
-| `get-odds` | yes | A game's odds across books (incl. DraftKings); `markets=h2h,spreads,totals` |
+| `get-odds` | yes | A sport's games, or one game with `eventId`, with odds across books (incl. DraftKings); `markets=h2h,spreads,totals`. Always `{ count, events }` |
 | `devig` | no | Strip vig from a market → fair probabilities + book hold |
 | `find-positive-ev` | yes | Prices that beat the no-vig **consensus** across books |
 | `find-arbitrage` | yes | Cross-book h2h arbitrage (best price per side summing < 100%) |

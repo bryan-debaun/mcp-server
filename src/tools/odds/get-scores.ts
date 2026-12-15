@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { recentScores } from '../../odds/analysis'
+import { ScoresResponseSchema } from '../../odds/definition'
 import { registerOddsTool } from './register'
 import { GetScoresInputSchema } from './schemas'
 
@@ -9,6 +10,7 @@ const config = {
     description:
         'Recent + upcoming scores for a sport (results feed) — use to reconcile/settle pending bets',
     inputSchema: GetScoresInputSchema,
+    outputSchema: ScoresResponseSchema.loose(),
 }
 
 export function registerGetScoresTool(server: McpServer): void {
