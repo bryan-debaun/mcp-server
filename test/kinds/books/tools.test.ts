@@ -7,6 +7,7 @@ import {
     createMemoryBookRepository,
     type MemoryBookRepository,
 } from '../../../src/kinds/books/memory-repository'
+import { createWritingOperations } from '../../../src/writing/operations'
 import { offlineCatalogOperations } from '../../support/catalog-fixtures'
 import {
     memoryArticleOperations,
@@ -39,6 +40,7 @@ function toolsOver(repo: BookRepository): Map<string, Handler> {
         downloadRequests: memoryDownloadRequestOperations(systemClock),
         catalog: offlineCatalogOperations(),
         instagram: unconfiguredInstagram(systemClock),
+        writing: createWritingOperations(null),
     })
     return handlers
 }

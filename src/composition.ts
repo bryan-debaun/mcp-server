@@ -55,6 +55,11 @@ import {
     type ReviewOperations,
 } from './reviews/operations'
 import { createPrismaReviewRepository } from './reviews/prisma-repository'
+import { createGitHubManuscript, type Manuscript } from './writing/github'
+import {
+    createWritingOperations,
+    type WritingOperations,
+} from './writing/operations'
 
 /** The adapters the application depends on. */
 export interface Dependencies {
@@ -86,6 +91,8 @@ export interface Dependencies {
         tokens?: IntegrationTokenRepository
         graph?: InstagramGraph
     }
+    /** The manuscript (null: not configured). Defaults to GitHub's. */
+    manuscript?: Manuscript | null
 }
 
 /** The use cases built on them, shared by tools and routes. */
@@ -106,6 +113,8 @@ export interface Services {
     catalog: CatalogLookupOperations
     /** Recent Instagram posts and the token behind them (#286). */
     instagram: InstagramOperations
+    /** The manuscript: reads, search, proposed edits. */
+    writing: WritingOperations
 }
 
 /** Production wiring: Prisma-backed repositories and the system clock. */
@@ -160,7 +169,19 @@ export function createServices(
             ...instagramDependencies(deps.instagram),
             clock: deps.clock,
         }),
+        writing: createWritingOperations(
+            deps.manuscript !== undefined
+                ? deps.manuscript
+                : productionManuscript(),
+        ),
     }
+}
+
+function productionManuscript(): Manuscript | null {
+    const { enabled, repository, token } = config.writing
+    return enabled && repository && token
+        ? createGitHubManuscript({ repository, token })
+        : null
 }
 
 /** Instagram's settings and adapters: the given ones, else production's. */

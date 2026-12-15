@@ -22,6 +22,7 @@ const ORIGINAL = {
     tmdbEnabled: config.catalog.tmdbEnabled,
     igdbEnabled: config.catalog.igdbEnabled,
     instagramEnabled: config.instagram.enabled,
+    writingEnabled: config.writing.enabled,
 }
 
 /** Configure every capability so tests can turn exactly one off. */
@@ -33,6 +34,7 @@ function enableAll() {
     ;(config as any).catalog.tmdbEnabled = true
     ;(config as any).catalog.igdbEnabled = true
     ;(config as any).instagram.enabled = true
+    ;(config as any).writing.enabled = true
 }
 
 afterEach(() => {
@@ -43,6 +45,7 @@ afterEach(() => {
     ;(config as any).catalog.tmdbEnabled = ORIGINAL.tmdbEnabled
     ;(config as any).catalog.igdbEnabled = ORIGINAL.igdbEnabled
     ;(config as any).instagram.enabled = ORIGINAL.instagramEnabled
+    ;(config as any).writing.enabled = ORIGINAL.writingEnabled
     mockWarn.mockReset()
 })
 
@@ -72,6 +75,7 @@ describe('resolveCapabilities', () => {
             tmdb: true,
             igdb: true,
             instagram: true,
+            writing: true,
             sentry: true,
         })
     })

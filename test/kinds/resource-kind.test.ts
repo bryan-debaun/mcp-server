@@ -38,6 +38,7 @@ import {
     type ResourceKindDefinition,
 } from '../../src/kinds/resource-kind'
 import { registry } from '../../src/openapi/registry'
+import { createWritingOperations } from '../../src/writing/operations'
 import { offlineCatalogOperations } from '../support/catalog-fixtures'
 import {
     memoryArticleOperations,
@@ -154,6 +155,7 @@ function servicesFor(kind: ResourceKind, repository: WidgetRepo): Services {
         downloadRequests: memoryDownloadRequestOperations(clock),
         catalog: offlineCatalogOperations(),
         instagram: unconfiguredInstagram(clock),
+        writing: createWritingOperations(null),
     }
 }
 

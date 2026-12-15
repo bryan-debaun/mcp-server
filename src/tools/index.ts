@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { registerCatalogLookupTools } from '../catalog-lookup/tools'
 import { createServices, type Services } from '../composition'
+import { registerWritingTools } from '../writing/tools'
 import { registerDbTools } from './db/index'
 import { registerOddsTools } from './odds/index'
 
@@ -25,4 +26,7 @@ export function registerTools(
 
     // Suggestions and drafts from outside catalogs — #285
     registerCatalogLookupTools(server, services)
+
+    // The manuscript: read, search, propose edits
+    registerWritingTools(server, services)
 }

@@ -1,6 +1,6 @@
 # @bryan-debaun/mcp-server
 
-The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog (books, authors, movies, video games, content creators, series, albums and artists), articles, the résumé, and betting-odds tools. GitHub issue and project work goes through the `gh` CLI; the GitHub tools this server once had were removed in #210.
+The MCP server and HTTP API behind bryandebaun.dev: the reading library catalog (books, authors, movies, video games, content creators, series, albums and artists), articles, the résumé, betting-odds tools, and tools for reading a private manuscript and proposing edits to it ([docs/runbooks/writing.md](docs/runbooks/writing.md)). GitHub issue and project work goes through the `gh` CLI; the GitHub tools this server once had were removed in #210.
 
 ## Features
 
@@ -403,6 +403,7 @@ mcp-server/
 │   ├── publishing/           # Articles, the résumé, résumé download requests: same shape
 │   ├── reviews/              # Reviews of any work or creator
 │   ├── odds/                 # Odds analysis (The Odds API), REST routes
+│   ├── writing/              # The manuscript on GitHub: reads, search, proposed edits
 │   ├── tools/                # MCP tool registration and input schemas; the user tools
 │   ├── http/
 │   │   ├── server.ts         # Express app: health, metrics, MCP over HTTP, REST

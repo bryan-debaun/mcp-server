@@ -65,6 +65,13 @@ export function resolveCapabilities(): Capability[] {
             impact: 'video game suggestions and lookups answer 503',
         },
         {
+            name: 'writing',
+            enabled: config.writing.enabled,
+            requires:
+                'MANUSCRIPT_REPO + MANUSCRIPT_GITHUB_TOKEN (and MCP_API_KEY in production)',
+            impact: 'the manuscript tools fail at call time',
+        },
+        {
             name: 'sentry',
             enabled: Boolean(config.sentry.dsn),
             requires: 'SENTRY_DSN',
