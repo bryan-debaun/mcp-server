@@ -1,14 +1,15 @@
 // BookRepository backed by Prisma. Prisma's types and error codes stay in this
 // file: callers see domain types and domain errors only (ADR 0011).
 //
-// Writes go to both shapes and reads come from the new one (#232): see
-// `../prisma-works`. A book's authors are `BookAuthor` rows in the old shape
-// and `Contribution`s in the new, where an author's creator id is its own id.
+// See `../prisma-works` for the shape. A book's authors are its AUTHOR
+// `Contribution`s, where an author's creator id is its own id.
 
 import type { PrismaClientSource } from '../prisma-support'
 import { sharedPrismaClient } from '../prisma-support'
 import {
+    checkCreatorRole,
     createPrismaWorkRepository,
+    ownColumns,
     workReviewTargets,
     workWhere,
 } from '../prisma-works'
@@ -20,9 +21,11 @@ import type {
     BookRepository,
 } from './domain'
 
-/** The Prisma models this kind owns: the book, and its links to authors. */
+/**
+ * The Prisma model this kind owns. A book's authors are its AUTHOR
+ * contributions; the old `BookAuthor` links are no longer written (#233).
+ */
 export const BOOK_MODEL = 'book'
-export const BOOK_AUTHOR_MODEL = 'bookAuthor'
 
 /** Where the review adapter files a book's reviews (#238). */
 export const bookReviewTargets = () => workReviewTargets(BOOK_MODEL, 'Book')
@@ -35,11 +38,11 @@ export function createPrismaBookRepository(
     return createPrismaWorkRepository<Book, BookDraft, BookPatch, BookFilter>(
         {
             model: BOOK_MODEL,
-            models: [BOOK_AUTHOR_MODEL],
             kind: 'BOOK',
             releasedField: 'publishedAt',
             entity: 'Book',
             conflict: 'ISBN already exists',
+            // An author deleted between the role check and the insert.
             missingReference: 'Invalid authorIds: an author does not exist',
             workInclude: {
                 contributions: {
@@ -77,20 +80,16 @@ export function createPrismaBookRepository(
                     }),
                 },
             }),
-            detailData: ({ authorIds, ...fields }, creating) => ({
-                ...fields,
-                ...(authorIds !== undefined && {
-                    authors: {
-                        // Replace the set in the same statement.
-                        ...(!creating && { deleteMany: {} }),
-                        create: authorIds.map((authorId: number) => ({
-                            authorId,
-                        })),
-                    },
-                }),
-            }),
+            detailData: (change) => ownColumns(change, ['isbn']),
             async writeRelations(tx, workId, { authorIds }, creating) {
                 if (authorIds === undefined) return
+                await checkCreatorRole(
+                    tx,
+                    authorIds,
+                    AUTHOR,
+                    'authorIds',
+                    'author',
+                )
                 if (!creating) {
                     await tx.contribution.deleteMany({
                         where: { workId, role: AUTHOR },

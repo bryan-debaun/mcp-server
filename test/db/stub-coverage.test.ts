@@ -38,7 +38,7 @@ describe('Prisma stub coverage', () => {
         ])
 
         for (const model of models) {
-            // Prisma exposes models camel-cased (Profile -> profile, BookAuthor -> bookAuthor).
+            // Prisma exposes models camel-cased (Profile -> profile, VideoGamePlatform -> videoGamePlatform).
             const key = model.charAt(0).toLowerCase() + model.slice(1)
             if (ownedByKinds.has(key)) continue
             expect(

@@ -1,14 +1,14 @@
 // VideoGameRepository backed by Prisma. Prisma's types and error codes stay
 // in the adapter: callers see domain types and domain errors only (ADR 0011).
 //
-// Writes go to both shapes and reads come from the new one (#232): see
-// `../prisma-works`. A game's platforms are `VideoGamePlatform` rows; the old
-// shape's single `VideoGame.platform` column gets the first of them until
-// #233 drops it.
+// See `../prisma-works` for the shape. A game's platforms are
+// `VideoGamePlatform` rows; the old `VideoGame.platform` column is no longer
+// written (#233).
 
 import { type PrismaClientSource, sharedPrismaClient } from '../prisma-support'
 import {
     createPrismaWorkRepository,
+    ownColumns,
     workReviewTargets,
     workWhere,
 } from '../prisma-works'
@@ -73,10 +73,9 @@ export function createPrismaVideoGameRepository(
                 }),
                 work: workWhere(filter),
             }),
-            // The column and the set, in the same statement. The domain
-            // keeps `platform` as `platforms[0]`, so they always agree.
+            // The game's own column and its platforms, in one statement.
             detailData: ({ platforms, ...change }, creating) => ({
-                ...change,
+                ...ownColumns(change, ['igdbId']),
                 ...(platforms !== undefined && {
                     platforms: {
                         ...(!creating && { deleteMany: {} }),

@@ -13,7 +13,7 @@ import { removeTaggedCatalogRows } from './helpers/catalog-cleanup'
 
 // Reviews against real Postgres (#238), in the db-integration job: the
 // repository contract, the exclusive-arc CHECK, and the latest review showing
-// through each kind's own fields, old shape included.
+// through each kind's own fields.
 const RUN_DB_TESTS = process.env.RUN_DB_INTEGRATION === 'true'
 const MISSING = 2_000_000_000
 
@@ -64,15 +64,8 @@ if (!RUN_DB_TESTS) {
         }
     })
 
-    /** The book's old-shape row, which must agree until #233. */
-    const oldBook = (id: number) =>
-        prisma.book.findUnique({
-            where: { id },
-            select: { rating: true, review: true, ratedAt: true },
-        })
-
     describe('reviews and the kinds (#238)', () => {
-        it("shows the newest rating and text through the kind's fields, both shapes", async () => {
+        it("shows the newest rating and text through the kind's fields", async () => {
             const book = await create('book', {
                 title: `${tag()} Hyperion`,
                 rating: 6,
@@ -89,11 +82,6 @@ if (!RUN_DB_TESTS) {
                 review: 'Better twice',
                 ratedAt: reread.reviewedAt,
             })
-            expect(await oldBook(book.id)).toEqual({
-                rating: 9,
-                review: 'Better twice',
-                ratedAt: new Date(reread.reviewedAt),
-            })
 
             // A newer note with no rating keeps the last rating showing, with
             // the note as the text (#238).
@@ -104,26 +92,16 @@ if (!RUN_DB_TESTS) {
                 review: 'Third pass',
                 ratedAt: reread.reviewedAt,
             })
-            expect(await oldBook(book.id)).toEqual({
-                rating: 9,
-                review: 'Third pass',
-                ratedAt: new Date(reread.reviewedAt),
-            })
 
             // Clearing the rating through the book clears it where it shows
             // from; the first read's rating then shows.
             shown = await ops('book').update(book.id, { rating: null })
             expect(shown).toMatchObject({ rating: 6, review: 'Third pass' })
-            expect((await oldBook(book.id))?.rating).toBe(6)
 
             // Deleting the note uncovers the earlier text.
             await r.remove(note.id)
             shown = await ops('book').get(book.id)
             expect(shown).toMatchObject({ rating: 6, review: 'Better twice' })
-            expect(await oldBook(book.id)).toMatchObject({
-                rating: 6,
-                review: 'Better twice',
-            })
 
             // A backdated review doesn't displace the latest.
             await r.add('book', book.id, {
@@ -157,10 +135,6 @@ if (!RUN_DB_TESTS) {
             // The later review, left with nothing, is gone; the first read
             // keeps its rating, which shows again, and loses its text.
             expect(cleared).toMatchObject({ rating: 6, review: null })
-            expect(await oldBook(book.id)).toMatchObject({
-                rating: 6,
-                review: null,
-            })
             const left = await reviews().list('book', book.id)
             expect(left.reviews.map((x) => x.id)).not.toContain(later.id)
         })
@@ -219,7 +193,7 @@ if (!RUN_DB_TESTS) {
         it('deleting the subject deletes its reviews', async () => {
             const game = await create('videogame', {
                 title: `${tag()} Hades`,
-                platform: 'PC',
+                platforms: ['PC'],
             })
             const added = await reviews().add('videogame', game.id, {
                 rating: 10,

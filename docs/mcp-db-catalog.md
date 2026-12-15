@@ -6,17 +6,19 @@ This document describes the MCP tools for managing a book catalog database with 
 
 ### Models
 
-- **Author**: Writers with name, bio, and website
-- **Book**: Books with title, description, ISBN, and publication date
-- **BookAuthor**: Join table for many-to-many relationship between books and authors
-- **Rating**: User ratings (1-10) with optional review text
+- **Work**: What every book, movie, game and album shares: title, description, release date. Each has a detail row (`Book`, `Movie`, `VideoGame`, `Album`) with only its own columns, such as `Book.isbn`; the API addresses a work by that row's id.
+- **LibraryEntry**: A work's status (`NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`).
+- **Review**: Ratings (1-10) and review text, of a work or a creator. They accumulate; a work shows the newest rating and the newest text.
+- **Creator** and **CreatorRole**: Authors, artists and content creators are creators with a role. An author's id is its creator's id.
+- **Contribution**: Who made a work in which role. A book's authors are its `AUTHOR` contributions.
+
+The old per-kind columns and the `Author` and `BookAuthor` tables are no longer written (#233) and will be dropped.
 
 ### Relationships
 
 - Books can have multiple authors
 - Authors can have multiple books  
-- Users can rate books (one rating per user per book)
-- Ratings, books, and authors track who created them
+- Works and creators can be reviewed many times; reviews accumulate
 
 ## Book Tools
 
@@ -166,7 +168,7 @@ Update an existing book's details.
 
 ### `delete-book` (Admin Only)
 
-Delete a book from the catalog. Also removes all associated BookAuthor relationships and ratings (cascade delete).
+Delete a book from the catalog. Also removes its author links and reviews (cascade delete).
 
 **Parameters:**
 
@@ -269,7 +271,7 @@ Update author details.
 
 ### `delete-author` (Admin Only)
 
-Delete an author. Also removes all BookAuthor relationships (books remain, just unlinked).
+Delete an author. Also removes its book contributions (books remain, just unlinked).
 
 **Parameters:**
 
