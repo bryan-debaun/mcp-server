@@ -15,7 +15,8 @@ get {
 
 params:query {
   ~platform: 
-  ~minRating: 
+  @description('Only those whose newest rating is at least this (a whole number from 1 to 10)')
+  ~minRating: 1
   ~search: 
   @description("Only this series' entries, in series order")
   ~seriesId: 
@@ -48,7 +49,7 @@ example {
     mode: none
     params:query: {
       ~platform: 
-      ~minRating: 
+      ~minRating: 1
       ~search: 
       ~seriesId: 
       ~limit: 
@@ -83,7 +84,6 @@ example {
               "platforms": [
                 "PlayStation"
               ],
-              "platform": "",
               "igdbId": "",
               "releasedAt": "",
               "createdAt": "",
