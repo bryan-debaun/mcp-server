@@ -141,6 +141,7 @@ export async function withInMemoryRepositories(
                         settings: null,
                         tokens: createMemoryTokenRepository(),
                     },
+                    manuscript: null,
                 },
             )
         },

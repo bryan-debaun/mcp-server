@@ -1804,6 +1804,24 @@
     }
   },
   {
+    "name": "list-writing-files",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list-writing-proposals",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "lookup-title",
     "inputSchema": {
       "type": "object",
@@ -1944,6 +1962,59 @@
     }
   },
   {
+    "name": "propose-writing-edit",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file, as list-writing-files gives it"
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The text to change, copied exactly, punctuation and quotes included. It must occur once in the file: include enough around it"
+        },
+        "replace": {
+          "type": "string",
+          "description": "What to put there. Empty removes the text"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why, for the author: it becomes the commit message"
+        }
+      },
+      "required": [
+        "path",
+        "find",
+        "replace",
+        "reason"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read-writing-file",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file, as list-writing-files gives it"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "record-resume-download",
     "inputSchema": {
       "type": "object",
@@ -1955,6 +2026,30 @@
       },
       "required": [
         "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search-writing",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "default": 50,
+          "description": "The most matches to return",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "query"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false

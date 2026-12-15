@@ -5275,6 +5275,167 @@
     }
   },
   {
+    "name": "list-writing-files",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number",
+                "description": "In bytes"
+              }
+            },
+            "required": [
+              "path",
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "list-writing-proposals",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "proposals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "commit": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "proposedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "commit",
+              "reason",
+              "proposedAt",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "additions": {
+                "type": "number"
+              },
+              "deletions": {
+                "type": "number"
+              },
+              "diff": {
+                "description": "Null when too large to show",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "additions",
+              "deletions",
+              "diff"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "url": {
+          "type": "string",
+          "description": "Where to review them on GitHub"
+        }
+      },
+      "required": [
+        "proposals",
+        "changes",
+        "url"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "propose-writing-edit",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "branch",
+        "commit",
+        "url"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "read-writing-file",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
     "name": "record-resume-download",
     "outputSchema": {
       "type": "object",
@@ -5336,6 +5497,48 @@
         "status",
         "downloadCount",
         "createdAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": {}
+    }
+  },
+  {
+    "name": "search-writing",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "number"
+              },
+              "excerpt": {
+                "type": "string",
+                "description": "The match and its surroundings, verbatim"
+              }
+            },
+            "required": [
+              "path",
+              "line",
+              "excerpt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "How many matches there are in all"
+        }
+      },
+      "required": [
+        "matches",
+        "total"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": {}

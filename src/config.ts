@@ -177,6 +177,17 @@ const envSchema = z.object({
     TWITCH_CLIENT_ID: z.string().optional(),
     TWITCH_CLIENT_SECRET: z.string().optional(),
 
+    // ── Writing ───────────────────────────────────────────────────────────
+    // The author's private manuscript repository (`owner/name`) and a
+    // fine-grained token for it alone: Contents, read and write.
+    WRITING_REPO: z
+        .string()
+        .optional()
+        .refine((repo) => !repo || /^[\w.-]+\/[\w.-]+$/.test(repo), {
+            message: 'WRITING_REPO must be owner/name',
+        }),
+    WRITING_GITHUB_TOKEN: z.string().optional(),
+
     // ── OAuth Protected Resource Metadata (RFC 9728, #152) ────────────────
     // Public origin of this deployment. Pin it in production so the advertised
     // resource identifier is stable rather than derived from the Host header.
@@ -413,6 +424,16 @@ export const config = {
         twitchClientId: env.TWITCH_CLIENT_ID,
         twitchClientSecret: env.TWITCH_CLIENT_SECRET,
         igdbEnabled: Boolean(env.TWITCH_CLIENT_ID && env.TWITCH_CLIENT_SECRET),
+    },
+
+    // The manuscript tools. They serve private text, and without a gateway key
+    // `/mcp` is open to anyone, so in production they need the key as well.
+    writing: {
+        repository: env.WRITING_REPO,
+        token: env.WRITING_GITHUB_TOKEN,
+        enabled:
+            Boolean(env.WRITING_REPO && env.WRITING_GITHUB_TOKEN) &&
+            (env.NODE_ENV !== 'production' || Boolean(env.MCP_API_KEY)),
     },
 
     // RFC 9728 Protected Resource Metadata (#152). Every value is configuration
