@@ -41,7 +41,6 @@ export const MODEL_NAMES = [
     'resume',
     'resumeDownloadRequest',
     'bet',
-    'rating',
     'integrationToken',
 ] as const
 

@@ -1,6 +1,6 @@
 # MCP Database Tools - Book Catalog
 
-This document describes the MCP tools for managing a book catalog database with authors, books, and ratings.
+This document describes the MCP tools for managing the catalog: books, authors, movies, games, albums, artists and content creators, and their reviews.
 
 ## Database Schema
 
@@ -20,6 +20,14 @@ The old per-kind columns and the `Author`, `BookAuthor` and `ContentCreator` tab
 - Authors can have multiple books  
 - Works and creators can be reviewed many times; reviews accumulate
 
+## Paging
+
+Every `list-*` tool takes `limit` (default 50) and `offset` (default 0) and returns its items under the kind's plural name with four paging fields: `count` is how many entries match the filter across every page, `total` is how many this page holds (not the number of matches; #275), and `limit` and `offset` echo the page asked for.
+
+## Ratings and Reviews
+
+A work or creator shows its newest review: `rating` (a whole number 1-10), `review` (text) and `ratedAt`. The create tools take `rating` and `review` as a first review. The update tools change the newest review (creating one if there is none), and `null` clears a value; to add a review alongside the old ones, use `add-review`. `minRating` (a whole number 1-10) filters on the newest rating. The full history is in the [review tools](#review-tools).
+
 ## Book Tools
 
 ### `list-books`
@@ -28,11 +36,12 @@ List books with optional filtering and pagination.
 
 **Parameters:**
 
-- `limit` (number, optional): Maximum number of results (default: 50)
-- `offset` (number, optional): Number of results to skip for pagination
-- `search` (string, optional): Search in title, description, ISBN
+- `limit`, `offset` (number, optional): Pagination
+- `search` (string, optional): Search in title and description
 - `authorId` (number, optional): Filter by author ID
-- `minRating` (number, optional): Minimum average rating (1-10)
+- `minRating` (number, optional): Minimum newest rating (1-10)
+- `status` (string, optional): `NOT_STARTED`, `IN_PROGRESS` or `COMPLETED`
+- `seriesId` (number, optional): Only this series' entries, in series order
 
 **Returns:**
 
@@ -40,79 +49,45 @@ List books with optional filtering and pagination.
 {
   "books": [
     {
-      "id": 1,
+      "id": 7,
       "title": "The Way of Kings",
-      "description": "Epic fantasy novel...",
-      "isbn": "978-0765326355",
-      "publishedAt": "2010-08-31",
-      "averageRating": 9.5,
-      "ratingCount": 2,
-      "authors": [
-        {
-          "id": 1,
-          "name": "Brandon Sanderson"
-        }
-      ],
-      "createdAt": "2026-02-01T...",
-      "createdBy": 1
-    }
-  ],
-  "total": 3
-}
-```
-
-**Example Usage (Copilot Chat):**
-
-- "List all books"
-- "Show me books by Brandon Sanderson"
-- "Find books with rating above 8"
-- "Search for books about 'fantasy'"
-
-### `get-book`
-
-Get detailed information about a specific book including authors and ratings.
-
-**Parameters:**
-
-- `id` (number, required): Book ID
-
-**Returns:**
-
-```json
-{
-  "id": 1,
-  "title": "The Way of Kings",
-  "description": "Epic fantasy novel...",
-  "isbn": "978-0765326355",
-  "publishedAt": "2010-08-31",
-  "authors": [
-    {
-      "id": 1,
-      "name": "Brandon Sanderson",
-      "bio": "American fantasy writer...",
-      "website": "https://brandonsanderson.com"
-    }
-  ],
-  "ratings": [
-    {
-      "id": 1,
+      "description": "First book in The Stormlight Archive series",
+      "isbn": "9780765326355",
+      "publishedAt": "2010-08-31T00:00:00.000Z",
+      "status": "COMPLETED",
+      "statusLabel": "Completed",
       "rating": 10,
-      "review": "Amazing book!",
-      "userId": 1,
-      "createdAt": "2026-02-01T..."
+      "review": "Epic fantasy masterpiece.",
+      "ratedAt": "2026-02-10T16:56:47.587Z",
+      "seriesId": 1,
+      "seriesPosition": 1,
+      "authors": [{ "id": 1, "name": "Brandon Sanderson" }],
+      "createdAt": "2026-02-10T16:56:47.587Z",
+      "updatedAt": "2026-02-10T16:56:47.587Z"
     }
   ],
-  "averageRating": 9.5,
-  "totalRatings": 2,
-  "createdAt": "2026-02-01T...",
-  "createdBy": 1
+  "total": 1,
+  "count": 18,
+  "limit": 50,
+  "offset": 0
 }
 ```
 
 **Example Usage:**
 
-- "Show me details for book #1"
-- "What are the ratings for The Way of Kings?"
+- "List all books"
+- "Show me books by Brandon Sanderson"
+- "Find books rated 8 or higher"
+
+### `get-book`
+
+Get one book, with its authors.
+
+**Parameters:**
+
+- `id` (number, required): Book ID
+
+**Returns:** a book, in the same shape as a `list-books` entry. Its reviews are in `list-reviews` (subject `book`).
 
 ### `create-book` (Admin Only)
 
@@ -122,25 +97,14 @@ Create a new book in the catalog.
 
 - `title` (string, required): Book title
 - `description` (string, optional): Book description
-- `isbn` (string, optional): ISBN number
+- `isbn` (string, optional): ISBN (must be unique)
 - `publishedAt` (string, optional): Publication date (ISO 8601 format)
+- `status` (string, optional): Reading status
+- `rating`, `review` (optional): A first review
 - `authorIds` (array of numbers, optional): Author IDs to link to this book
-- `createdBy` (number, optional): User ID of creator
+- `seriesId`, `seriesPosition` (number, optional): Its series and place in it
 
-**Returns:**
-
-```json
-{
-  "id": 4,
-  "title": "New Book",
-  "description": "A great book",
-  "isbn": "978-1234567890",
-  "publishedAt": "2024-01-01",
-  "authors": [...],
-  "createdAt": "2026-02-01T...",
-  "createdBy": 1
-}
-```
+**Returns:** the created book (same shape as `get-book`)
 
 **Example Usage:**
 
@@ -148,18 +112,14 @@ Create a new book in the catalog.
 
 ### `update-book` (Admin Only)
 
-Update an existing book's details.
+Update an existing book. Only the fields given change.
 
 **Parameters:**
 
 - `id` (number, required): Book ID
-- `title` (string, optional): New title
-- `description` (string, optional): New description
-- `isbn` (string, optional): New ISBN
-- `publishedAt` (string, optional): New publication date
-- `authorIds` (array of numbers, optional): New list of author IDs (replaces existing)
+- The `create-book` fields, all optional. `authorIds` replaces the set; a null `seriesId` takes it out of its series.
 
-**Returns:** Updated book object (same format as `get-book`)
+**Returns:** the updated book (same shape as `get-book`)
 
 **Example Usage:**
 
@@ -174,14 +134,7 @@ Delete a book from the catalog. Also removes its author links and reviews (casca
 
 - `id` (number, required): Book ID to delete
 
-**Returns:**
-
-```json
-{
-  "success": true,
-  "message": "Book deleted successfully"
-}
-```
+**Returns:** the deleted book, under the key `book`
 
 **Example Usage:**
 
@@ -195,9 +148,8 @@ List authors with optional search and pagination.
 
 **Parameters:**
 
-- `limit` (number, optional): Maximum number of results (default: 50)
-- `offset` (number, optional): Number of results to skip
-- `search` (string, optional): Search in name, bio
+- `limit`, `offset` (number, optional): Pagination
+- `search` (string, optional): Search in name and bio
 
 **Returns:**
 
@@ -207,45 +159,28 @@ List authors with optional search and pagination.
     {
       "id": 1,
       "name": "Brandon Sanderson",
-      "bio": "American fantasy writer...",
-      "website": "https://brandonsanderson.com",
-      "bookCount": 2,
-      "createdAt": "2026-02-01T...",
-      "createdBy": 1
+      "bio": "American fantasy and science fiction writer",
+      "website": "https://www.brandonsanderson.com",
+      "books": [{ "id": 7, "title": "The Way of Kings" }],
+      "bookCount": 1,
+      "createdAt": "2026-02-10T16:56:47.587Z",
+      "updatedAt": "2026-02-10T16:56:47.587Z"
     }
   ],
-  "total": 2
+  "total": 1,
+  "count": 3,
+  "limit": 50,
+  "offset": 0
 }
 ```
 
 ### `get-author`
 
-Get detailed author information including all their books.
+Get one author, with their books (`id` and `title`).
 
 **Parameters:**
 
 - `id` (number, required): Author ID
-
-**Returns:**
-
-```json
-{
-  "id": 1,
-  "name": "Brandon Sanderson",
-  "bio": "American fantasy writer...",
-  "website": "https://brandonsanderson.com",
-  "books": [
-    {
-      "id": 1,
-      "title": "The Way of Kings",
-      "publishedAt": "2010-08-31",
-      "averageRating": 9.5
-    }
-  ],
-  "createdAt": "2026-02-01T...",
-  "createdBy": 1
-}
-```
 
 ### `create-author` (Admin Only)
 
@@ -256,18 +191,15 @@ Create a new author.
 - `name` (string, required): Author name
 - `bio` (string, optional): Biography
 - `website` (string, optional): Website URL
-- `createdBy` (number, optional): User ID of creator
 
 ### `update-author` (Admin Only)
 
-Update author details.
+Update author details. Only the fields given change.
 
 **Parameters:**
 
 - `id` (number, required): Author ID
-- `name` (string, optional): New name
-- `bio` (string, optional): New bio
-- `website` (string, optional): New website
+- `name`, `bio`, `website` (string, optional)
 
 ### `delete-author` (Admin Only)
 
@@ -277,11 +209,27 @@ Delete an author. Also removes its book contributions (books remain, just unlink
 
 - `id` (number, required): Author ID
 
-## Rating Tools
+**Returns:** the deleted author, under the key `author`
 
-### `list-ratings`
+## Review Tools
 
-List ratings with optional filtering.
+Reviews belong to a subject: `subject` names the kind (`book`, `author`, `movie`, `videogame`, `content-creator`, `series`, `album` or `artist`) and `id` the record. They accumulate; the subject shows the newest rating and the newest text.
+
+### `list-reviews`
+
+List a work's or a creator's reviews, newest first (public). Takes `subject`, `id`, and `limit`/`offset`.
+
+### `add-review` (Admin Only)
+
+Add a review: `subject`, `id`, and a `rating` (whole number 1-10), a text `body`, or both; `reviewedAt` dates it.
+
+### `update-review` (Admin Only)
+
+Edit a review by `reviewId`: `rating`, `body` or `reviewedAt`; only the fields given change. A review must keep a rating or some text.
+
+### `delete-review` (Admin Only)
+
+Delete a review by `reviewId`. An older rating or text may then show on the subject.
 
 ---
 
@@ -296,7 +244,7 @@ List movies with optional filtering and pagination.
 - `limit` (number, optional): Maximum number of results (default: 50)
 - `offset` (number, optional): Number of results to skip for pagination
 - `search` (string, optional): Search in title and description
-- `minRating` (number, optional): Minimum average rating (1-10)
+- `minRating` (number, optional): Minimum newest rating (1-10)
 - `status` (string, optional): Filter by status
 
 **Returns:**
@@ -325,7 +273,7 @@ Create a new movie (IASN, IMDB ID supported).
 - `imdbId` (string, optional, unique)
 - `tmdbId` (string of digits, optional, unique; `lookup-title` gives it)
 - `releasedAt` (string, optional)
-- `createdBy` (number, optional)
+- `status`, `rating`, `review`, `seriesId`, `seriesPosition` (optional)
 
 ### `update-movie` (Admin Only)
 
@@ -397,63 +345,10 @@ List content creators with optional search and pagination.
 
 CRUD tools for content creators, with `description` and `website` fields. A content creator is a `Creator` with the content-creator role, and its id is the creator's id since client 2.0 (#233); ids from before then no longer resolve.
 
-**Parameters:**
-
-- `limit` (number, optional): Maximum results (default: 50)
-- `offset` (number, optional): Pagination offset
-- `bookId` (number, optional): Filter by book
-- `userId` (number, optional): Filter by user
-
-**Returns:**
-
-```json
-{
-  "ratings": [
-    {
-      "id": 1,
-      "rating": 10,
-      "review": "Amazing book!",
-      "bookId": 1,
-      "bookTitle": "The Way of Kings",
-      "userId": 1,
-      "createdAt": "2026-02-01T..."
-    }
-  ],
-  "total": 2
-}
-```
-
-### `create-or-update-rating` (Authenticated Users)
-
-Create a new rating or update an existing one for a book. Users can only have one rating per book (upsert).
-
-**Parameters:**
-
-- `bookId` (number, required): Book to rate
-- `rating` (number, required): Rating value (1-10)
-- `review` (string, optional): Review text
-- `userId` (number, required): User creating the rating
-
-**Returns:** Created/updated rating object
-
-**Validation:**
-
-- Rating must be between 1 and 10
-- One rating per user per book
-
-### `delete-rating` (Owner or Admin)
-
-Delete a rating. Users can only delete their own ratings unless they're an admin.
-
-**Parameters:**
-
-- `id` (number, required): Rating ID
-
 ## Access Control
 
-- **Public Read**: List and get operations for books, authors, and ratings
-- **Authenticated Write**: Create/update/delete ratings (users can only modify their own)
-- **Admin**: Full CRUD on books and authors, can delete any rating
+- **Public read**: the list and get tools, and `list-reviews`
+- **Admin**: every create, update and delete, including reviews
 
 ## Results
 
@@ -483,11 +378,10 @@ A database that is down is an `UNAVAILABLE` error, never an empty list: "no book
 
 ## Database Seeding
 
-The seed script creates initial data:
+The seed script creates local development data:
 
-- Admin user (<brn.dbn@gmail.com>)
-- 2 authors (Brandon Sanderson, Patrick Rothfuss)
-- 3 books (The Way of Kings, The Name of the Wind, Mistborn: The Final Empire)
-- 2 sample ratings
+- Admin profiles (the owner's, and a test `admin@example.com`)
+- 2 authors and 3 books, two of them with a first review
+- A few sample movies, video games and content creators
 
 Run: `pnpm run prisma:seed`
