@@ -106,4 +106,18 @@ The ids change value, which no schema diff can see: a URL or bookmark holding an
 
 ## After step 4: the drop
 
-The old columns' `NOT NULL`s were relaxed in step 3 (`20261219120000_relax_legacy_columns`). New rows leave them empty, existing rows keep whatever they held when each step deployed, and nothing reads them. Once step 4 is live, no running revision knows the old shape, so a later release can drop it: the per-kind columns and their indexes, the `Author`, `BookAuthor` and `ContentCreator` tables, and `Creator.legacyContentCreatorId`. Take a `pnpm db:snapshot` first, since the drop can't be undone from the old tables.
+The old columns' `NOT NULL`s were relaxed in step 3 (`20261219120000_relax_legacy_columns`). New rows left them empty, existing rows kept whatever they held when each step deployed, and nothing read them. Once step 4 was live, no running revision knew the old shape, so `20261220120000_drop_legacy_catalog` drops it: the per-kind columns and their indexes, the `Author`, `BookAuthor` and `ContentCreator` tables, and `Creator.legacyContentCreatorId`. It was generated with `prisma migrate diff` from a migrated database to `schema.prisma`.
+
+Before deploying it:
+
+1. **Snapshot.** `pnpm db:snapshot`. The drop can't be undone from the old tables, so this dump is the only way back. Keep it private (it holds private data), and delete it once you're sure nothing is missed.
+2. **Check that production has what the migration drops.** Run `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` against production (read-only: it only reads the catalog). It should print the same statements as the migration and nothing else. Production has drifted from its migrations before (see [catalog-expand-rollback.md](catalog-expand-rollback.md)), and a drop of something that isn't there fails the deploy. A failed deploy is safe, since Postgres rolls the migration back and Render keeps the previous revision serving, but it then needs `prisma migrate resolve --rolled-back` before the next one.
+
+After it deploys, the deep health check (`/healthz?deep=1`) should report no pending migrations, and reads of each kind should work.
+
+## Results
+
+| Step | Checked | Result |
+|---|---|---|
+| 3 | 2026-12-15, while step 1's revision still served | Books 18, movies 9, games 15, platforms 15, authors 3, book-author links 18: no offending rows |
+| 4 | 2026-12-15 16:46 UTC, while step 3's revision still served | Content creators 4: no offending rows; the old table last written 2026-12-14 |

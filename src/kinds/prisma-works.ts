@@ -5,8 +5,7 @@
 // (status) and `Review`s (rating and text). Reads and writes use only that.
 //
 // The old shape, one row per kind with every field on it, was written too
-// until #233 step 3. Its columns stay in the database, unread and unwritten,
-// until the drop migration.
+// until #233 step 3, and dropped after step 4.
 
 import { registerPrismaModel } from '../db/index'
 import type { Page } from '../domain/catalog-repository'

@@ -12,7 +12,7 @@ This document describes the MCP tools for managing a book catalog database with 
 - **Creator** and **CreatorRole**: Authors, artists and content creators are creators with a role. An author's id is its creator's id.
 - **Contribution**: Who made a work in which role. A book's authors are its `AUTHOR` contributions.
 
-The old per-kind columns and the `Author` and `BookAuthor` tables are no longer written (#233) and will be dropped.
+The old per-kind columns and the `Author`, `BookAuthor` and `ContentCreator` tables were dropped in #233.
 
 ### Relationships
 
